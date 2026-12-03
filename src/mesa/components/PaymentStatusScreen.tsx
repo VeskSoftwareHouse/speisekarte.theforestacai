@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, Banknote, Loader2, Nfc, Smartphone } from 'lucide-react'
 import { formatCHF } from '@shared/format'
 import { useLanguage } from '../i18n/LanguageContext'
+import ReceiptQr from './ReceiptQr'
 
 interface Props {
   status: 'awaiting_tap' | 'awaiting_cash' | 'awaiting_twint' | 'confirming' | 'failed' | 'cash_timeout' | 'twint_timeout'
@@ -16,7 +17,11 @@ interface Props {
   amount?: number | null
 }
 
-const TWINT_PHONE = import.meta.env.VITE_TWINT_PHONE
+// Conteúdo do QR do adesivo TWINT da loja ("The Forest Açaí"), lido do próprio
+// adesivo. É um código fixo: o cliente digita o valor no app, e a equipe
+// confere o recebimento. Se o adesivo for trocado, atualizar aqui.
+const TWINT_QR_URL =
+  'https://www.twint.ch/info-qr-code/?sbsQrCode=02%3A64d38cac3e6d4b1686742ef5ac813bca%233bec43983fb681da8a92e6e0f9e7725fbb021cce%23'
 
 /**
  * Ações da tela de espera: trocar forma de pagamento (direto, sem
@@ -107,19 +112,17 @@ export default function PaymentStatusScreen({ status, onRetry, onBack, onCancel,
           <Smartphone size={44} strokeWidth={2.5} />
         </div>
         <h1>{t('awaitingTwintTitle')}</h1>
-        <p>{t('awaitingTwintBody', { phone: TWINT_PHONE })}</p>
+        <p>{t('awaitingTwintBody')}</p>
         {typeof amount === 'number' && (
           <div className="payment-status__payment-amount">
             <span className="payment-status__twint-phone-label">{t('amountToPayLabel')}</span>
             <strong className="payment-status__payment-amount-value">{formatCHF(amount)}</strong>
           </div>
         )}
-        {TWINT_PHONE && (
-          <div className="payment-status__twint-phone">
-            <span className="payment-status__twint-phone-label">{t('twintPhoneLabel')}</span>
-            <strong className="payment-status__twint-phone-number">{TWINT_PHONE}</strong>
-          </div>
-        )}
+        <div className="payment-status__twint-qr">
+          <ReceiptQr url={TWINT_QR_URL} size={300} label="TWINT QR code" />
+          <strong>The Forest Açaí · TWINT</strong>
+        </div>
         {onCancel && onChangePaymentMethod && (
           <PaymentActions onCancel={onCancel} onChangePaymentMethod={onChangePaymentMethod} />
         )}

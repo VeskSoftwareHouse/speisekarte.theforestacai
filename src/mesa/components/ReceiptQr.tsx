@@ -6,6 +6,8 @@ interface Props {
   url: string
   /** Lado do desenho em pixels. O QR é vetorial: escala sem borrar. */
   size?: number
+  /** Descrição para leitor de tela. */
+  label?: string
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * Correção de erro no nível médio: recupera cerca de 15% do desenho, o que dá
  * conta de reflexo de luz e do dedo de quem aponta a câmera torto.
  */
-export default function ReceiptQr({ url, size = 168 }: Props) {
+export default function ReceiptQr({ url, size = 168, label = 'QR code do comprovante' }: Props) {
   const path = useMemo(() => {
     const qr = qrcode(0, 'M')
     qr.addData(url)
@@ -44,7 +46,7 @@ export default function ReceiptQr({ url, size = 168 }: Props) {
       viewBox={`0 0 ${path.count} ${path.count}`}
       shapeRendering="crispEdges"
       role="img"
-      aria-label="QR code do comprovante"
+      aria-label={label}
     >
       <rect width={path.count} height={path.count} fill="#fff" />
       <path d={path.d} fill="var(--color-ink)" />

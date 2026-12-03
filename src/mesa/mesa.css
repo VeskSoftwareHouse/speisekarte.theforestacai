@@ -1724,16 +1724,23 @@
 .confirmation-screen__icon--twint {
   background: var(--color-twint);
 }
-.payment-status__twint-phone {
+/* QR do Twint: moldura branca larga, porque a câmera precisa da margem clara
+   em volta do código para reconhecê-lo. */
+.payment-status__twint-qr {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-5);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-twint) 12%, var(--color-surface));
-  border: 1.5px solid color-mix(in srgb, var(--color-twint) 45%, var(--color-border));
+  background: #fff;
+  border: 3px solid var(--color-twint);
+}
+.payment-status__twint-qr .receipt-qr {
+  width: min(300px, 60vw);
+  height: auto;
+  aspect-ratio: 1;
 }
 .payment-status__twint-phone-label {
   font-size: 0.82rem;
@@ -1750,12 +1757,6 @@
   font-size: 2.25rem;
   font-weight: 800;
   color: var(--color-text);
-}
-.payment-status__twint-phone-number {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #00728f;
 }
 .confirmation-screen__actions {
   display: flex;

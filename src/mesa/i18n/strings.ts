@@ -67,10 +67,9 @@ export interface StringDict {
   cashTimeoutBody: string
   /** Título da tela de espera do Twint — o cliente ainda precisa efetivamente pagar pelo app dele. */
   awaitingTwintTitle: string
-  /** Corpo com `{phone}` — o número Twint para o cliente pagar (ver VITE_TWINT_PHONE). */
+  /** Instrução da tela de espera do Twint: escanear o QR e digitar o valor. */
   awaitingTwintBody: string
   /** Rótulo acima do número de telefone Twint mostrado em destaque. */
-  twintPhoneLabel: string
   amountToPayLabel: string
   twintTimeoutTitle: string
   twintTimeoutBody: string
@@ -159,8 +158,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Noch nicht bestätigt',
     cashTimeoutBody: 'Wende dich an unser Team an der Kasse, um die Barzahlung zu bestätigen.',
     awaitingTwintTitle: 'Mit Twint bezahlen',
-    awaitingTwintBody: 'Zahle die Bestellung per Twint an diese Nummer. Sobald bestätigt, geht deine Bestellung in die Küche.',
-    twintPhoneLabel: 'Twint-Nummer',
+    awaitingTwintBody: "Scanne den QR-Code mit der TWINT-App und gib genau den unten angezeigten Betrag ein. Sobald bestätigt, geht deine Bestellung in die Küche.",
     amountToPayLabel: 'Zu bezahlender Betrag',
     twintTimeoutTitle: 'Noch nicht bestätigt',
     twintTimeoutBody: 'Wende dich an unser Team, um die Twint-Zahlung zu bestätigen.',
@@ -237,8 +235,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Toujours pas confirmé',
     cashTimeoutBody: "Adressez-vous à l'équipe à la caisse pour confirmer le paiement en espèces.",
     awaitingTwintTitle: 'Payez avec Twint',
-    awaitingTwintBody: "Payez la commande via Twint à ce numéro. Dès que c'est confirmé, votre commande part en cuisine.",
-    twintPhoneLabel: 'Numéro Twint',
+    awaitingTwintBody: "Scannez le code QR avec l'application TWINT et saisissez exactement le montant affiché ci-dessous. Dès que c'est confirmé, votre commande part en cuisine.",
     amountToPayLabel: 'Montant à payer',
     twintTimeoutTitle: 'Toujours pas confirmé',
     twintTimeoutBody: "Adressez-vous à notre équipe pour confirmer le paiement Twint.",
@@ -315,8 +312,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Ancora da confermare',
     cashTimeoutBody: 'Parla con il nostro team alla cassa per confermare il pagamento in contanti.',
     awaitingTwintTitle: 'Paga con Twint',
-    awaitingTwintBody: 'Paga l\'ordine tramite Twint a questo numero. Appena confermato, il tuo ordine passa in cucina.',
-    twintPhoneLabel: 'Numero Twint',
+    awaitingTwintBody: "Scansiona il codice QR con l'app TWINT e inserisci esattamente l'importo mostrato qui sotto. Appena confermato, il tuo ordine passa in cucina.",
     amountToPayLabel: 'Importo da pagare',
     twintTimeoutTitle: 'Ancora da confermare',
     twintTimeoutBody: 'Parla con il nostro team per confermare il pagamento Twint.',
@@ -393,8 +389,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Still waiting for confirmation',
     cashTimeoutBody: 'Please check with our team at the counter to confirm your cash payment.',
     awaitingTwintTitle: 'Pay with Twint',
-    awaitingTwintBody: 'Pay for the order via Twint to this number. Once confirmed, your order goes to the kitchen.',
-    twintPhoneLabel: 'Twint number',
+    awaitingTwintBody: "Scan the QR code with the TWINT app and enter exactly the amount shown below. Once confirmed, your order goes to the kitchen.",
     amountToPayLabel: 'Amount to pay',
     twintTimeoutTitle: 'Still waiting for confirmation',
     twintTimeoutBody: 'Please check with our team to confirm your Twint payment.',
@@ -471,8 +466,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Ainda aguardando confirmação',
     cashTimeoutBody: 'Fale com a equipe no caixa para confirmar o pagamento em dinheiro.',
     awaitingTwintTitle: 'Pague com Twint',
-    awaitingTwintBody: 'Pague o pedido pelo Twint para este número. Assim que confirmarem, seu pedido segue para a cozinha.',
-    twintPhoneLabel: 'Número Twint',
+    awaitingTwintBody: "Escaneie o QR Code com o app TWINT e digite exatamente o valor mostrado abaixo. Assim que confirmarem, seu pedido segue para a cozinha.",
     amountToPayLabel: 'Valor a pagar',
     twintTimeoutTitle: 'Ainda aguardando confirmação',
     twintTimeoutBody: 'Fale com a equipe para confirmar o pagamento por Twint.',
@@ -549,8 +543,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     cashTimeoutTitle: 'Aún sin confirmar',
     cashTimeoutBody: 'Habla con el equipo en caja para confirmar el pago en efectivo.',
     awaitingTwintTitle: 'Paga con Twint',
-    awaitingTwintBody: 'Paga el pedido por Twint a este número. En cuanto lo confirmen, tu pedido pasa a cocina.',
-    twintPhoneLabel: 'Número Twint',
+    awaitingTwintBody: "Escanea el código QR con la app TWINT e introduce exactamente el importe que aparece abajo. En cuanto lo confirmen, tu pedido pasa a cocina.",
     amountToPayLabel: 'Importe a pagar',
     twintTimeoutTitle: 'Aún sin confirmar',
     twintTimeoutBody: 'Habla con el equipo para confirmar el pago por Twint.',
