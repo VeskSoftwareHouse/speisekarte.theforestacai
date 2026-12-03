@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_http'
 import { createClient } from '@supabase/supabase-js'
 import { baixarEstoqueDoPedido, fechamentoAutomaticoAtivo } from './_estoqueConsumo.js'
 

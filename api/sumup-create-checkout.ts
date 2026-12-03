@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_http'
 import { createClient } from '@supabase/supabase-js'
 import { resolveItems, resolveTip } from './_orderPricing.js'
 import { CURRENCY, startReaderCheckout, sumupError } from './_sumupReader.js'

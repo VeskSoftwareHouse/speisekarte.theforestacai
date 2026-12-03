@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_http'
 import { createClient } from '@supabase/supabase-js'
 import { requireCaller } from './_auth.js'
 
