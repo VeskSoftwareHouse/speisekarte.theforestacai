@@ -909,6 +909,18 @@
   flex-direction: column;
   gap: var(--space-1);
   flex: 1;
+  /* O corpo nunca passa da largura do card. Sem isto, no WebView antigo do
+     totem uma descrição sem espaços ("milchpulver,banane,erdbeeren") alargava
+     o conteúdo e o botão + saía cortado pela borda. */
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.item-card__name,
+.item-card__desc {
+  max-width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 .item-card__name {
   margin: 0;
@@ -939,6 +951,7 @@
   color: var(--color-primary-dark);
 }
 .item-card__add {
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   border-radius: 50%;
