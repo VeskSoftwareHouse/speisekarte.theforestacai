@@ -41,14 +41,68 @@ const RETRY_DELAYS_MS = [400, 900, 2_000]
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
+ * Depois de esgotar as tentativas rápidas, continua tentando a cada 15 s. Num
+ * totem ninguém aperta F5: uma queda de Wi-Fi mais longa deixava a tela parada
+ * em "Failed to fetch" mesmo depois de a internet voltar.
+ */
+const BACKGROUND_RETRY_MS = 15_000
+
+/**
+ * Última versão boa do cardápio, guardada no aparelho. Se a rede falhar ao
+ * abrir, a mesa mostra esta cópia em vez de uma tela vazia. Preço não é risco:
+ * o servidor recalcula tudo pelo banco ao criar o pedido.
+ */
+const CACHE_KEY = 'menu:cache:v1'
+
+interface RawMenu {
+  cats: Category[]
+  items: MenuItem[]
+  mods: Modifier[]
+  opts: ModifierOption[]
+  links: MenuItemModifier[]
+  ingredientes: MenuItemIngrediente[]
+}
+
+function readCache(): RawMenu | null {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')
+    return parsed && Array.isArray(parsed.items) ? (parsed as RawMenu) : null
+  } catch {
+    return null
+  }
+}
+
+function writeCache(menu: RawMenu) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(menu))
+  } catch {
+    /* sem espaço ou modo privado: segue sem cópia */
+  }
+}
+
+function assembleRaw(m: RawMenu) {
+  return assemble(m.cats, m.items, m.mods, m.opts, m.links, m.ingredientes)
+}
+
+/**
  * Carrega cardápio completo (categorias, itens disponíveis e seus grupos de
  * modifier) em uma leva só, e mantém tudo sincronizado via Supabase Realtime:
  * qualquer edição feita no Painel da Equipe reflete aqui sem precisar recarregar.
  */
 export function useMenu(): MenuData {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [itemsByCategory, setItemsByCategory] = useState<Record<string, MenuItemWithModifiers[]>>({})
-  const [loading, setLoading] = useState(true)
+  // Abre já com a cópia do aparelho, se houver: a tela aparece cheia na hora
+  // e a versão nova do banco substitui quando chegar.
+  const [initial] = useState(() => {
+    const cached = readCache()
+    return cached ? assembleRaw(cached) : null
+  })
+  const [categories, setCategories] = useState<Category[]>(initial?.categories ?? [])
+  const [itemsByCategory, setItemsByCategory] = useState<Record<string, MenuItemWithModifiers[]>>(
+    initial?.itemsByCategory ?? {},
+  )
+  const [loading, setLoading] = useState(!initial)
+  const hasData = useRef(Boolean(initial))
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   // Cada carga recebe um número. Se outra começar no meio — o Realtime dispara
@@ -58,6 +112,10 @@ export function useMenu(): MenuData {
 
   const load = useCallback(async () => {
     const mine = ++generation.current
+    if (retryTimer.current) {
+      clearTimeout(retryTimer.current)
+      retryTimer.current = null
+    }
 
     for (let attempt = 0; ; attempt++) {
       const [catsRes, itemsRes, modsRes, optsRes, linksRes, ingredientesRes] = await Promise.all([
@@ -74,14 +132,17 @@ export function useMenu(): MenuData {
         catsRes.error ?? itemsRes.error ?? modsRes.error ?? optsRes.error ?? linksRes.error ?? ingredientesRes.error
 
       if (!firstError) {
-        const { categories: cats, itemsByCategory: grouped } = assemble(
-          (catsRes.data ?? []) as Category[],
-          (itemsRes.data ?? []) as MenuItem[],
-          (modsRes.data ?? []) as Modifier[],
-          (optsRes.data ?? []) as ModifierOption[],
-          (linksRes.data ?? []) as MenuItemModifier[],
-          (ingredientesRes.data ?? []) as MenuItemIngrediente[],
-        )
+        const rawMenu: RawMenu = {
+          cats: (catsRes.data ?? []) as Category[],
+          items: (itemsRes.data ?? []) as MenuItem[],
+          mods: (modsRes.data ?? []) as Modifier[],
+          opts: (optsRes.data ?? []) as ModifierOption[],
+          links: (linksRes.data ?? []) as MenuItemModifier[],
+          ingredientes: (ingredientesRes.data ?? []) as MenuItemIngrediente[],
+        }
+        writeCache(rawMenu)
+        hasData.current = true
+        const { categories: cats, itemsByCategory: grouped } = assembleRaw(rawMenu)
         setCategories(cats)
         setItemsByCategory(grouped)
         setError(null)
@@ -90,8 +151,11 @@ export function useMenu(): MenuData {
       }
 
       if (attempt >= RETRY_DELAYS_MS.length) {
-        setError(firstError.message)
+        // Com cardápio na tela (do banco ou da cópia), o cliente nem precisa
+        // ver o erro: segue pedindo, e a recarga acontece por trás.
+        if (!hasData.current) setError(firstError.message)
         setLoading(false)
+        retryTimer.current = setTimeout(() => load(), BACKGROUND_RETRY_MS)
         return
       }
 
@@ -111,7 +175,13 @@ export function useMenu(): MenuData {
     }
     channel.subscribe()
 
+    // A rede do aparelho voltou: recarrega na hora, sem esperar os 15 s.
+    const onOnline = () => load()
+    window.addEventListener('online', onOnline)
+
     return () => {
+      window.removeEventListener('online', onOnline)
+      if (retryTimer.current) clearTimeout(retryTimer.current)
       supabase.removeChannel(channel)
     }
   }, [load])
