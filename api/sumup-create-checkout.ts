@@ -22,10 +22,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const { items, customerName, tip } = req.body ?? {}
+  const { items, customerName, tip, method } = req.body ?? {}
   // Quem decide a forma de cobrança é o servidor, não o app: com uma maquininha
   // pareada o pedido vai para ela; sem maquininha, cai no checkout hospedado.
   const useReader = Boolean(sumupReaderId && sumupAffiliateKey)
+
+  // TWINT com valor automático só existe na maquininha: a cobrança vai sem
+  // `payment_type` e a Solo oferece TWINT, mostrando um QR que já leva o valor.
+  // Sem maquininha, avisa antes de criar pedido — o totem cai no QR do adesivo.
+  if (method === 'twint' && !useReader) {
+    res.status(409).json({ code: 'twint_reader_unavailable', error: 'Sem maquininha configurada para TWINT.' })
+    return
+  }
   if (typeof customerName !== 'string' || !customerName.trim()) {
     res.status(400).json({ error: 'Nome do pedido é obrigatório.' })
     return

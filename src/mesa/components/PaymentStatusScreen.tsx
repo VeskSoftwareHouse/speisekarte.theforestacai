@@ -5,7 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import ReceiptQr from './ReceiptQr'
 
 interface Props {
-  status: 'awaiting_tap' | 'awaiting_cash' | 'awaiting_twint' | 'confirming' | 'failed' | 'cash_timeout' | 'twint_timeout'
+  status: 'awaiting_tap' | 'awaiting_twint_reader' | 'awaiting_cash' | 'awaiting_twint' | 'confirming' | 'failed' | 'cash_timeout' | 'twint_timeout'
   onRetry?: () => void
   onBack?: () => void
   /** Só nas telas de espera de dinheiro/Twint — cliente desiste do pedido. */
@@ -80,6 +80,20 @@ export default function PaymentStatusScreen({ status, onRetry, onBack, onCancel,
         </div>
         <h1>{t('awaitingTapTitle')}</h1>
         <p>{t('awaitingTapBody')}</p>
+      </div>
+    )
+  }
+
+  // TWINT na maquininha: o QR com o valor aparece na tela da Solo, e a
+  // confirmação chega sozinha, como no cartão.
+  if (status === 'awaiting_twint_reader') {
+    return (
+      <div className="confirmation-screen">
+        <div className="confirmation-screen__icon confirmation-screen__icon--twint confirmation-screen__icon--waves">
+          <Smartphone size={44} strokeWidth={2.5} />
+        </div>
+        <h1>{t('awaitingTwintReaderTitle')}</h1>
+        <p>{t('awaitingTwintReaderBody')}</p>
       </div>
     )
   }

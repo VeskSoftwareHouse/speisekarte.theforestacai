@@ -2558,7 +2558,10 @@ var PAYMENT_TYPE_LABEL = {
 function describePaymentMethod(source) {
   if (!source) return null;
   const tx = source.transactions?.[0] ?? source;
-  const entryMode = typeof tx.entry_mode === "string" ? ENTRY_MODE_LABEL[tx.entry_mode] : null;
+  if ([tx.entry_mode, tx.payment_type].some((v) => typeof v === "string" && v.toLowerCase() === "twint")) {
+    return "TWINT";
+  }
+  const entryMode = typeof tx.entry_mode === "string" ? ENTRY_MODE_LABEL[tx.entry_mode.toUpperCase()] : null;
   const paymentType = typeof tx.payment_type === "string" ? PAYMENT_TYPE_LABEL[tx.payment_type] : null;
   const base = entryMode ?? paymentType;
   if (!base) return null;
@@ -2676,8 +2679,12 @@ async function handler11(req, res) {
     res.status(500).json({ error: "Servidor n\xE3o configurado (vari\xE1veis de ambiente do SumUp ausentes)." });
     return;
   }
-  const { items, customerName, tip } = req.body ?? {};
+  const { items, customerName, tip, method } = req.body ?? {};
   const useReader = Boolean(sumupReaderId && sumupAffiliateKey2);
+  if (method === "twint" && !useReader) {
+    res.status(409).json({ code: "twint_reader_unavailable", error: "Sem maquininha configurada para TWINT." });
+    return;
+  }
   if (typeof customerName !== "string" || !customerName.trim()) {
     res.status(400).json({ error: "Nome do pedido \xE9 obrigat\xF3rio." });
     return;

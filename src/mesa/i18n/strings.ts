@@ -41,6 +41,8 @@ export interface StringDict {
   receiptQrLabel: string
   awaitingTapTitle: string
   awaitingTapBody: string
+  awaitingTwintReaderTitle: string
+  awaitingTwintReaderBody: string
   languageLabel: string
   confirmingPayment: string
   paymentFailedTitle: string
@@ -134,6 +136,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Beleg mitnehmen: Code scannen',
     awaitingTapTitle: 'Karte ans Terminal halten',
     awaitingTapBody: 'Der Betrag steht bereits auf dem Kartenlesegerät neben dir.',
+    awaitingTwintReaderTitle: "TWINT am Terminal",
+    awaitingTwintReaderBody: "Wähle am Kartenlesegerät neben dir „TWINT“ und scanne den QR-Code mit der TWINT-App. Der Betrag ist schon eingetragen.",
     languageLabel: 'Sprache',
     confirmingPayment: 'Zahlung wird bestätigt…',
     paymentFailedTitle: 'Zahlung nicht bestätigt',
@@ -211,6 +215,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Reçu à emporter : scannez le code',
     awaitingTapTitle: 'Approchez votre carte du terminal',
     awaitingTapBody: 'Le montant est déjà affiché sur le terminal à côté de vous.',
+    awaitingTwintReaderTitle: "TWINT sur le terminal",
+    awaitingTwintReaderBody: "Choisissez « TWINT » sur le terminal à côté de vous et scannez le code QR avec l'application TWINT. Le montant est déjà indiqué.",
     languageLabel: 'Langue',
     confirmingPayment: 'Confirmation du paiement…',
     paymentFailedTitle: 'Paiement non confirmé',
@@ -288,6 +294,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Ricevuta con te: scansiona il codice',
     awaitingTapTitle: 'Avvicina la carta al terminale',
     awaitingTapBody: "L'importo è già sul lettore di carte accanto a te.",
+    awaitingTwintReaderTitle: "TWINT sul terminale",
+    awaitingTwintReaderBody: "Scegli «TWINT» sul terminale accanto a te e scansiona il codice QR con l'app TWINT. L'importo è già inserito.",
     languageLabel: 'Lingua',
     confirmingPayment: 'Conferma del pagamento…',
     paymentFailedTitle: 'Pagamento non confermato',
@@ -365,6 +373,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Take your receipt: scan the code',
     awaitingTapTitle: 'Tap your card on the terminal',
     awaitingTapBody: 'The amount is already showing on the card reader next to you.',
+    awaitingTwintReaderTitle: "TWINT on the terminal",
+    awaitingTwintReaderBody: "Choose “TWINT” on the card reader next to you and scan the QR code with the TWINT app. The amount is already filled in.",
     languageLabel: 'Language',
     confirmingPayment: 'Confirming payment…',
     paymentFailedTitle: 'Payment not confirmed',
@@ -442,6 +452,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Leve seu comprovante: escaneie o código',
     awaitingTapTitle: 'Aproxime o cartão da maquininha',
     awaitingTapBody: 'O valor já está na tela da maquininha ao seu lado.',
+    awaitingTwintReaderTitle: "TWINT na maquininha",
+    awaitingTwintReaderBody: "Escolha “TWINT” na maquininha ao lado e escaneie o QR Code com o app TWINT. O valor já vem preenchido.",
     languageLabel: 'Idioma',
     confirmingPayment: 'Confirmando pagamento…',
     paymentFailedTitle: 'Pagamento não confirmado',
@@ -519,6 +531,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     receiptQrLabel: 'Llévate el comprobante: escanea el código',
     awaitingTapTitle: 'Acerca tu tarjeta al terminal',
     awaitingTapBody: 'El importe ya aparece en el datáfono que está a tu lado.',
+    awaitingTwintReaderTitle: "TWINT en el terminal",
+    awaitingTwintReaderBody: "Elige «TWINT» en el terminal a tu lado y escanea el código QR con la app TWINT. El importe ya viene indicado.",
     languageLabel: 'Idioma',
     confirmingPayment: 'Confirmando el pago…',
     paymentFailedTitle: 'Pago no confirmado',

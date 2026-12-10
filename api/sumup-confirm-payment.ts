@@ -67,7 +67,11 @@ function describePaymentMethod(source: Record<string, any> | null | undefined): 
   if (!source) return null
   const tx = source.transactions?.[0] ?? source
 
-  const entryMode = typeof tx.entry_mode === 'string' ? ENTRY_MODE_LABEL[tx.entry_mode] : null
+  // TWINT pela maquininha chega como payment_type "APM" e entry_mode "twint".
+  if ([tx.entry_mode, tx.payment_type].some((v) => typeof v === 'string' && v.toLowerCase() === 'twint')) {
+    return 'TWINT'
+  }
+  const entryMode = typeof tx.entry_mode === 'string' ? ENTRY_MODE_LABEL[tx.entry_mode.toUpperCase()] : null
   const paymentType = typeof tx.payment_type === 'string' ? PAYMENT_TYPE_LABEL[tx.payment_type] : null
   const base = entryMode ?? paymentType
   if (!base) return null

@@ -12,6 +12,7 @@ type View =
   | 'dashboard'
   | 'resumo'
   | 'awaiting_tap'
+  | 'awaiting_twint_reader'
   | 'confirming_payment'
   | 'payment_failed'
   | 'awaiting_cash'
@@ -129,9 +130,9 @@ export default function App() {
    * Maquininha: a cobrança já está na tela do aparelho, então aqui só ficamos
    * perguntando ao servidor até o cliente aproximar o cartão (ou desistir).
    */
-  async function waitForTap(orderId: string) {
+  async function waitForTap(orderId: string, screen: 'awaiting_tap' | 'awaiting_twint_reader' = 'awaiting_tap') {
     setConfirmingOrderId(orderId)
-    setView('awaiting_tap')
+    setView(screen)
     // Libera o botão do resumo: se o cliente voltar para lá depois, ele não
     // pode estar travado em "Enviando…".
     setSending(false)
@@ -301,6 +302,33 @@ export default function App() {
       preco_unitario: item.unitPrice,
     }))
 
+    // TWINT: a cobrança vai para a maquininha, que mostra um QR com o valor e
+    // confirma sozinha. Só sem maquininha configurada (409) o totem cai no QR
+    // fixo do adesivo, em que o cliente digita o valor e a equipe confere.
+    if (paymentMethod === 'twint') {
+      try {
+        const res = await fetch('/api/sumup-create-checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: itemsPayload, customerName, tip, method: 'twint' }),
+        })
+        const data = await res.json()
+        if (res.ok && data.mode === 'reader' && data.orderId) {
+          await waitForTap(data.orderId, 'awaiting_twint_reader')
+          return
+        }
+        if (data?.code !== 'twint_reader_unavailable') {
+          setSendError(errorMessage(data?.code))
+          setSending(false)
+          return
+        }
+      } catch {
+        setSendError(t('paymentStartError'))
+        setSending(false)
+        return
+      }
+    }
+
     if (paymentMethod === 'dinheiro' || paymentMethod === 'twint') {
       const endpoint = paymentMethod === 'dinheiro' ? '/api/create-cash-order' : '/api/create-twint-order'
       try {
@@ -362,6 +390,10 @@ export default function App() {
   function currentScreen() {
     if (view === 'awaiting_tap') {
       return <PaymentStatusScreen status="awaiting_tap" />
+    }
+
+    if (view === 'awaiting_twint_reader') {
+      return <PaymentStatusScreen status="awaiting_twint_reader" />
     }
 
     if (view === 'confirming_payment') {
@@ -478,7 +510,7 @@ export default function App() {
   // são folga de sobra para quem ficou esperando: ao primeiro toque a tela
   // desperta normalmente, como em qualquer outra — o pedido continua
   // pendente no painel da equipe, e quem confirma o troco tira ele dali.
-  const PAYMENT_VIEWS: View[] = ['awaiting_tap', 'confirming_payment', 'awaiting_cash', 'awaiting_twint']
+  const PAYMENT_VIEWS: View[] = ['awaiting_tap', 'awaiting_twint_reader', 'confirming_payment', 'awaiting_cash', 'awaiting_twint']
 
   return (
     <>
