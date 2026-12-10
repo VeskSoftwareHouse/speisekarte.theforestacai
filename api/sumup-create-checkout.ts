@@ -30,7 +30,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // TWINT com valor automático só existe na maquininha: a cobrança vai sem
   // `payment_type` e a Solo oferece TWINT, mostrando um QR que já leva o valor.
   // Sem maquininha, avisa antes de criar pedido — o totem cai no QR do adesivo.
-  if (method === 'twint' && !useReader) {
+  // Desligado por padrão: no teste de 10/12 a Solo da loja não ofereceu TWINT
+  // (a cobrança morreu como FAILED). Liga com SUMUP_TWINT_READER=1 quando a
+  // SumUp ativar TWINT na maquininha.
+  const twintOnReader = process.env.SUMUP_TWINT_READER === '1'
+  if (method === 'twint' && !(useReader && twintOnReader)) {
     res.status(409).json({ code: 'twint_reader_unavailable', error: 'Sem maquininha configurada para TWINT.' })
     return
   }
