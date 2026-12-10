@@ -2681,7 +2681,7 @@ async function handler11(req, res) {
   }
   const { items, customerName, tip, method } = req.body ?? {};
   const useReader = Boolean(sumupReaderId && sumupAffiliateKey2);
-  const twintOnReader = process.env.SUMUP_TWINT_READER === "1";
+  const twintOnReader = process.env.SUMUP_TWINT_READER !== "0";
   if (method === "twint" && !(useReader && twintOnReader)) {
     res.status(409).json({ code: "twint_reader_unavailable", error: "Sem maquininha configurada para TWINT." });
     return;
