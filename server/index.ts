@@ -6,6 +6,8 @@
  * Build:  npm run build   (gera dist/ e server-dist/index.mjs)
  * Start:  npm start       (lê PORT do ambiente; Hostinger define sozinha)
  */
+// Primeiro de tudo: limpa as variáveis antes de as rotas lerem process.env.
+import './env'
 import http, { type IncomingMessage, type ServerResponse } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
@@ -18,6 +20,7 @@ import balancaPedido from '../api/balanca-pedido'
 import cancelOrder from '../api/cancel-order'
 import createCashOrder from '../api/create-cash-order'
 import createTwintOrder from '../api/create-twint-order'
+import health from '../api/health'
 import orderStatus from '../api/order-status'
 import receipt from '../api/receipt'
 import sumupConfirmPayment from '../api/sumup-confirm-payment'
@@ -34,6 +37,7 @@ const routes: Record<string, Handler> = {
   'cancel-order': cancelOrder,
   'create-cash-order': createCashOrder,
   'create-twint-order': createTwintOrder,
+  health,
   'order-status': orderStatus,
   receipt,
   'sumup-confirm-payment': sumupConfirmPayment,

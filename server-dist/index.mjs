@@ -1,3 +1,15 @@
+// server/env.ts
+for (const [key, value] of Object.entries(process.env)) {
+  if (typeof value !== "string") continue;
+  let clean = value.trim();
+  if (clean.length >= 2 && /^(['"]).*\1$/s.test(clean)) clean = clean.slice(1, -1).trim();
+  if (/SUPABASE_URL$/.test(key)) {
+    clean = clean.replace(/\/+$/, "");
+    if (clean && !/^https?:\/\//i.test(clean)) clean = `https://${clean}`;
+  }
+  if (clean !== value) process.env[key] = clean;
+}
+
 // server/index.ts
 import http from "node:http";
 import { createReadStream } from "node:fs";
@@ -2347,11 +2359,48 @@ async function handler6(req, res) {
   res.status(200).json({ orderId: order.id, total });
 }
 
+// api/health.ts
+async function handler7(req, res) {
+  if (req.method !== "GET") {
+    res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
+    return;
+  }
+  const env = process.env;
+  const url = env.SUPABASE_URL ?? env.VITE_SUPABASE_URL ?? "";
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const urlOk = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
+  const keyFormatOk = serviceKey.startsWith("sb_secret_") || serviceKey.split(".").length === 3;
+  let database = "n\xE3o testado";
+  if (urlOk && serviceKey) {
+    try {
+      const r = await fetch(`${url}/rest/v1/orders?select=id&limit=1`, {
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+        signal: AbortSignal.timeout(8e3)
+      });
+      database = r.ok ? "ok" : `recusou (HTTP ${r.status})`;
+    } catch (e) {
+      database = `sem conex\xE3o (${e instanceof Error ? e.message : "erro"})`;
+    }
+  }
+  const has = (k) => Boolean(env[k]);
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({
+    supabaseUrl: url ? urlOk ? "ok" : "formato inv\xE1lido" : "ausente",
+    serviceRoleKey: serviceKey ? keyFormatOk ? "ok" : "formato inesperado" : "ausente",
+    database,
+    anonKey: has("VITE_SUPABASE_ANON_KEY") ? "ok" : "ausente",
+    sumupApiKey: has("SUMUP_API_KEY") ? "ok" : "ausente",
+    sumupMerchantCode: has("SUMUP_MERCHANT_CODE") ? "ok" : "ausente",
+    maquininhaTotem: has("SUMUP_READER_ID") && has("SUMUP_AFFILIATE_KEY") ? "configurada" : "n\xE3o (checkout no navegador)",
+    gemini: has("GEMINI_API_KEY") ? "ok" : "ausente"
+  });
+}
+
 // api/order-status.ts
 import { createClient as createClient8 } from "@supabase/supabase-js";
 var supabaseUrl8 = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 var serviceRoleKey7 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-async function handler7(req, res) {
+async function handler8(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2380,7 +2429,7 @@ async function handler7(req, res) {
 import { createClient as createClient9 } from "@supabase/supabase-js";
 var supabaseUrl9 = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 var serviceRoleKey8 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-async function handler8(req, res) {
+async function handler9(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2511,7 +2560,7 @@ function describePaymentMethod(source) {
   const brand = typeof tx.card?.type === "string" ? tx.card.type : null;
   return brand ? `${base} \xB7 ${brand}` : base;
 }
-async function handler9(req, res) {
+async function handler10(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2613,7 +2662,7 @@ var sumupApiKey4 = process.env.SUMUP_API_KEY;
 var sumupMerchantCode4 = process.env.SUMUP_MERCHANT_CODE;
 var sumupReaderId = process.env.SUMUP_READER_ID;
 var sumupAffiliateKey2 = process.env.SUMUP_AFFILIATE_KEY;
-async function handler10(req, res) {
+async function handler11(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2766,7 +2815,7 @@ function buildSchema(fields) {
     required: [...TARGET_LANGS]
   };
 }
-async function handler11(req, res) {
+async function handler12(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2823,7 +2872,7 @@ var geminiApiKey3 = process.env.GEMINI_API_KEY;
 var MODEL2 = "gemini-3.1-flash-tts-preview";
 var VOZ = "Puck";
 var MAX_CARACTERES = 1500;
-async function handler12(req, res) {
+async function handler13(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2893,12 +2942,13 @@ var routes = {
   "cancel-order": handler4,
   "create-cash-order": handler5,
   "create-twint-order": handler6,
-  "order-status": handler7,
-  receipt: handler8,
-  "sumup-confirm-payment": handler9,
-  "sumup-create-checkout": handler10,
-  translate: handler11,
-  "tuco-voz": handler12
+  health: handler7,
+  "order-status": handler8,
+  receipt: handler9,
+  "sumup-confirm-payment": handler10,
+  "sumup-create-checkout": handler11,
+  translate: handler12,
+  "tuco-voz": handler13
 };
 var root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 var distDir = path.join(root, "dist");
@@ -2966,8 +3016,8 @@ function decorate(res) {
 }
 async function handleApi(req, res, url) {
   const name = url.pathname.replace(/^\/api\//, "").replace(/\/$/, "");
-  const handler13 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
-  if (!handler13) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
+  const handler14 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
+  if (!handler14) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
   const r = req;
   r.query = Object.fromEntries(url.searchParams);
   r.body = void 0;
@@ -2984,7 +3034,7 @@ async function handleApi(req, res, url) {
     }
   }
   try {
-    await handler13(r, decorate(res));
+    await handler14(r, decorate(res));
   } catch (e) {
     console.error(`[api/${name}]`, e);
     if (!res.headersSent) sendJson(res, 500, { error: "Erro interno." });
