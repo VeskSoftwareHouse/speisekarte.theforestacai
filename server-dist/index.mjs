@@ -1,4 +1,5 @@
 // server/env.ts
+import { WebSocket as WebSocketPolyfill } from "ws";
 for (const [key, value] of Object.entries(process.env)) {
   if (typeof value !== "string") continue;
   let clean = value.trim();
@@ -8,6 +9,10 @@ for (const [key, value] of Object.entries(process.env)) {
     if (clean && !/^https?:\/\//i.test(clean)) clean = `https://${clean}`;
   }
   if (clean !== value) process.env[key] = clean;
+}
+if (typeof globalThis.WebSocket === "undefined") {
+  ;
+  globalThis.WebSocket = WebSocketPolyfill;
 }
 
 // server/index.ts

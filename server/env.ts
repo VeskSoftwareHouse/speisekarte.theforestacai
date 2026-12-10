@@ -1,3 +1,5 @@
+import { WebSocket as WebSocketPolyfill } from 'ws'
+
 /**
  * Limpa as variáveis de ambiente antes de qualquer rota ler. Importado
  * primeiro em server/index.ts: os módulos ES rodam na ordem dos imports, e as
@@ -16,6 +18,16 @@ for (const [key, value] of Object.entries(process.env)) {
     if (clean && !/^https?:\/\//i.test(clean)) clean = `https://${clean}`
   }
   if (clean !== value) process.env[key] = clean
+}
+
+/**
+ * O supabase-js (2.11x) exige o WebSocket nativo, que só existe a partir do
+ * Node 22. No Node 20 o createClient lança "native WebSocket not found" e toda
+ * rota que fala com o banco cai — foi o que derrubou os pedidos do totem na
+ * Hostinger, que roda Node 20. Aqui emprestamos o do pacote `ws`.
+ */
+if (typeof (globalThis as { WebSocket?: unknown }).WebSocket === 'undefined') {
+  ;(globalThis as { WebSocket?: unknown }).WebSocket = WebSocketPolyfill
 }
 
 export {}
