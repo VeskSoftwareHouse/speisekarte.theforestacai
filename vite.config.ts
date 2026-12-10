@@ -26,6 +26,9 @@ export default defineConfig({
     // Com este alvo o esbuild reescreve CSS novo na forma antiga — ex.: `inset`
     // vira top/right/bottom/left —, senão as camadas de tela cheia quebravam lá.
     cssTarget: ['chrome80', 'safari14'],
+    // JS no mesmo alvo do Vite 6 ("modules"). O Vite 7 subiu o padrão para
+    // navegadores de 2022 (~Chrome 107), o que quebraria o WebView do totem.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
