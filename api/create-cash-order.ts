@@ -18,6 +18,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(405).json({ error: 'Método não permitido.' })
     return
   }
+  // Pagamento em dinheiro desativado a pedido da loja (11/12/2026).
+  // Para religar: CASH_ENABLED=1 no ambiente (e devolver o botão no totem).
+  if (process.env.CASH_ENABLED !== '1') {
+    res.status(410).json({ code: 'cash_disabled', error: 'Pagamento em dinheiro desativado.' })
+    return
+  }
+
   if (!supabaseUrl || !serviceRoleKey) {
     res.status(500).json({ error: 'Servidor não configurado (SUPABASE_SERVICE_ROLE_KEY ausente).' })
     return

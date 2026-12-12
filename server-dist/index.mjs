@@ -2243,6 +2243,10 @@ async function handler5(req, res) {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
   }
+  if (process.env.CASH_ENABLED !== "1") {
+    res.status(410).json({ code: "cash_disabled", error: "Pagamento em dinheiro desativado." });
+    return;
+  }
   if (!supabaseUrl6 || !serviceRoleKey5) {
     res.status(500).json({ error: "Servidor n\xE3o configurado (SUPABASE_SERVICE_ROLE_KEY ausente)." });
     return;

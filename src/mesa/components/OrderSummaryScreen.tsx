@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, CreditCard, Banknote, Smartphone } from 'lucide-react'
+import { ArrowLeft, CreditCard, Smartphone } from 'lucide-react'
 import { formatCHF, formatSelectedOptionLabel, formatTipLabel } from '@shared/format'
 import { FallbackPhotoIcon } from '../categoryIcons'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -113,14 +113,8 @@ export default function OrderSummaryScreen({ items, sending, onConfirm, onBack }
                 <CreditCard size={18} strokeWidth={2} aria-hidden />
                 {t('paymentMethodCard')}
               </button>
-              <button
-                type="button"
-                className={`option-pill option-pill--cash ${paymentMethod === 'dinheiro' ? 'option-pill--active' : ''}`}
-                onClick={() => setPaymentMethod('dinheiro')}
-              >
-                <Banknote size={18} strokeWidth={2} aria-hidden />
-                {t('paymentMethodCash')}
-              </button>
+              {/* Dinheiro desativado a pedido da loja (11/12). Para religar, volte
+                  este botão e remova o bloqueio em api/create-cash-order.ts. */}
               <button
                 type="button"
                 className={`option-pill option-pill--twint ${paymentMethod === 'twint' ? 'option-pill--active' : ''}`}
