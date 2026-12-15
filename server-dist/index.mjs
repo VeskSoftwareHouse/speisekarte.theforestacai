@@ -2391,6 +2391,19 @@ async function handler7(req, res) {
       database = `sem conex\xE3o (${e instanceof Error ? e.message : "erro"})`;
     }
   }
+  let maquininhaEstado = "n\xE3o configurada";
+  if (env.SUMUP_READER_ID && env.SUMUP_API_KEY && env.SUMUP_MERCHANT_CODE) {
+    try {
+      const r = await fetch(
+        `https://api.sumup.com/v0.1/merchants/${env.SUMUP_MERCHANT_CODE}/readers/${env.SUMUP_READER_ID}/status`,
+        { headers: { Authorization: `Bearer ${env.SUMUP_API_KEY}` }, signal: AbortSignal.timeout(8e3) }
+      );
+      const j = await r.json().catch(() => null);
+      maquininhaEstado = r.ok ? `${j?.data?.status ?? "?"} / ${j?.data?.state ?? "?"}` : `SumUp recusou (HTTP ${r.status})`;
+    } catch (e) {
+      maquininhaEstado = `sem resposta (${e instanceof Error ? e.message : "erro"})`;
+    }
+  }
   const has = (k) => Boolean(env[k]);
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
@@ -2401,6 +2414,7 @@ async function handler7(req, res) {
     sumupApiKey: has("SUMUP_API_KEY") ? "ok" : "ausente",
     sumupMerchantCode: has("SUMUP_MERCHANT_CODE") ? "ok" : "ausente",
     maquininhaTotem: has("SUMUP_READER_ID") && has("SUMUP_AFFILIATE_KEY") ? "configurada" : "n\xE3o (checkout no navegador)",
+    maquininhaEstado,
     gemini: has("GEMINI_API_KEY") ? "ok" : "ausente"
   });
 }

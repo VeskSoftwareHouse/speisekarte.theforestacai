@@ -32,6 +32,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
+  // Estado da maquininha que o site está de fato usando (nunca devolve o ID).
+  let maquininhaEstado = 'não configurada'
+  if (env.SUMUP_READER_ID && env.SUMUP_API_KEY && env.SUMUP_MERCHANT_CODE) {
+    try {
+      const r = await fetch(
+        `https://api.sumup.com/v0.1/merchants/${env.SUMUP_MERCHANT_CODE}/readers/${env.SUMUP_READER_ID}/status`,
+        { headers: { Authorization: `Bearer ${env.SUMUP_API_KEY}` }, signal: AbortSignal.timeout(8000) },
+      )
+      const j = (await r.json().catch(() => null)) as { data?: { status?: string; state?: string } } | null
+      maquininhaEstado = r.ok ? `${j?.data?.status ?? '?'} / ${j?.data?.state ?? '?'}` : `SumUp recusou (HTTP ${r.status})`
+    } catch (e) {
+      maquininhaEstado = `sem resposta (${e instanceof Error ? e.message : 'erro'})`
+    }
+  }
+
   const has = (k: string) => Boolean(env[k])
   res.setHeader('Cache-Control', 'no-store')
   res.status(200).json({
@@ -42,6 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     sumupApiKey: has('SUMUP_API_KEY') ? 'ok' : 'ausente',
     sumupMerchantCode: has('SUMUP_MERCHANT_CODE') ? 'ok' : 'ausente',
     maquininhaTotem: has('SUMUP_READER_ID') && has('SUMUP_AFFILIATE_KEY') ? 'configurada' : 'não (checkout no navegador)',
+    maquininhaEstado,
     gemini: has('GEMINI_API_KEY') ? 'ok' : 'ausente',
   })
 }
