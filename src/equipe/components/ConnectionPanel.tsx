@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Activity, Battery, Check, Clock, Cpu, Fingerprint, Hash, Loader, Monitor, RefreshCw, Smartphone, Tablet, Tag,
+  Activity, Battery, Check, Clock, Cpu, Fingerprint, Hash, Link2, Loader, Monitor, RefreshCw, Smartphone, Tablet, Tag,
   TriangleAlert, Wifi, type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '@shared/supabaseClient'
@@ -90,6 +90,7 @@ function ReaderArt({ tom }: { tom: Tom }) {
 }
 
 const ICONES: Record<string, LucideIcon> = {
+  'Pareamento': Link2,
   'Situação': Activity,
   'Tela do cliente': Monitor,
   'Último sinal': Clock,
@@ -322,7 +323,22 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
     ...falhasServidor.map((f) => ({ em: f.em, origem: 'Servidor' as const, texto: f.texto })),
   ].sort((a, b) => b.em.localeCompare(a.em))
 
+  // Quedas que voltaram sozinhas na última hora (vistas com esta aba aberta).
+  const quedas = memoria.eventos.filter(
+    (e) => /^Resolvido: Maquininha (sem conexão|apagada)/.test(e.texto) && Date.now() - Date.parse(e.em) < 3_600_000,
+  ).length
+
+  const pareamento = (r: Reader): [Tom, string] => {
+    if (r.pareamento === 'expired') return ['ruim', 'Expirado: parear de novo']
+    if (r.pareamento === 'processing') return ['espera', 'Em andamento']
+    if (r.pareamento !== 'paired') return ['espera', 'Não informado pela SumUp']
+    if (!r.online) return ['ruim', 'Pareada, mas sem conexão agora']
+    if (r.papel === 'totem' && quedas >= 2) return ['espera', `Ativo, mas instável: ${quedas} quedas na última hora`]
+    return ['ok', 'Ativo e estável']
+  }
+
   const fatosLeitor = (r: Reader): [string, ReactNode][] => [
+    ['Pareamento', <Selo tom={pareamento(r)[0]}>{pareamento(r)[1]}</Selo>],
     ['Situação', r.online ? (ESTADO[r.estado ?? ''] ?? r.estado) : 'Desligada ou fora da tela API'],
     ['Bateria', r.bateria == null ? '—' : `${r.bateria}%${r.bateria < 20 ? ' — carregar' : ''}`],
     ['Rede', r.rede],
