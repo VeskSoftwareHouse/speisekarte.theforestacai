@@ -1391,7 +1391,10 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
   color: var(--color-primary-dark);
   transition: transform 0.3s ease, background-color 0.2s ease;
 }
-.diag__toggle:hover .diag__seta { background: var(--tint-2); }
+.diag__toggle:hover .diag__seta, .diag__seta--botao:hover { background: var(--tint-2); }
+.diag__seta--botao { flex: 0 0 auto; padding: 0; border: none; }
+.diag__seta--botao[aria-expanded='true'] { transform: rotate(180deg); }
+.diag__resumo--neutro { background: var(--tint); color: var(--color-primary-dark); }
 .diag__toggle[aria-expanded='true'] .diag__seta { transform: rotate(180deg); }
 /* 1fr -> 0fr: a altura anima sem precisar medir o conteúdo */
 .diag__corpo { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s ease, opacity 0.25s ease, margin 0.35s ease; }

@@ -14,6 +14,7 @@ const quando = (iso: string) =>
 
 /** Cada aparelho lembra se o diagnóstico foi deixado recolhido. */
 const CHAVE_FECHADO = 'painel-diagnostico-fechado'
+const CHAVE_REGISTRO_FECHADO = 'painel-registro-fechado'
 
 const BLOCOS = [
   { grupo: 'loja', titulo: 'Loja' },
@@ -36,6 +37,7 @@ export default function DiagnosticPanel({
   const [filtro, setFiltro] = useState<(typeof ORIGENS)[number]>('Tudo')
   const [copiado, setCopiado] = useState(false)
   const [aberto, setAberto] = useState(() => localStorage.getItem(CHAVE_FECHADO) !== '1')
+  const [registro, setRegistro] = useState(() => localStorage.getItem(CHAVE_REGISTRO_FECHADO) !== '1')
   const graves = problemas.some((p) => p.grave)
   const resumo =
     problemas.length === 0 ? 'Tudo certo' : `${problemas.length} ${problemas.length === 1 ? 'problema' : 'problemas'}`
@@ -44,6 +46,10 @@ export default function DiagnosticPanel({
   useEffect(() => {
     localStorage.setItem(CHAVE_FECHADO, aberto ? '0' : '1')
   }, [aberto])
+
+  useEffect(() => {
+    localStorage.setItem(CHAVE_REGISTRO_FECHADO, registro ? '0' : '1')
+  }, [registro])
 
   useEffect(() => {
     if (!copiado) return
@@ -132,39 +138,62 @@ export default function DiagnosticPanel({
         </div>
       </section>
 
-      <section className="device-card diag">
+      <section className={`device-card diag ${registro ? '' : 'diag--fechado'}`}>
         <div className="diag__head">
           <h2>Registro de falhas</h2>
-          <div className="diag__filters">
-            {ORIGENS.map((o) => (
-              <button key={o} type="button" aria-pressed={filtro === o} onClick={() => setFiltro(o)}>
-                {o}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="diag__action" onClick={copiar}>
-            <ClipboardCopy size={16} aria-hidden /> {copiado ? 'Copiado' : 'Copiar relatório'}
-          </button>
-          <button type="button" className="diag__action" onClick={onClear}>
-            Limpar painel
+          {!registro && (
+            <span className="diag__resumo diag__resumo--neutro">
+              {eventos.length} {eventos.length === 1 ? 'registro' : 'registros'}
+            </span>
+          )}
+          {registro && (
+            <>
+            <div className="diag__filters">
+              {ORIGENS.map((o) => (
+                <button key={o} type="button" aria-pressed={filtro === o} onClick={() => setFiltro(o)}>
+                  {o}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="diag__action" onClick={copiar}>
+              <ClipboardCopy size={16} aria-hidden /> {copiado ? 'Copiado' : 'Copiar relatório'}
+            </button>
+            <button type="button" className="diag__action" onClick={onClear}>
+              Limpar painel
+            </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="diag__seta diag__seta--botao"
+            onClick={() => setRegistro((v) => !v)}
+            aria-expanded={registro}
+            aria-label={registro ? 'Recolher o registro de falhas' : 'Abrir o registro de falhas'}
+          >
+            <ChevronDown size={18} strokeWidth={2.5} aria-hidden />
           </button>
         </div>
-        {lista.length === 0 ? (
-          <p className="device-card__hint">Nada registrado.</p>
-        ) : (
-          <ol className="diag__log">
-            {lista.slice(0, 60).map((e, i) => (
-              <li key={`${e.em}-${i}`}>
-                <time>{quando(e.em)}</time>
-                <span className={`diag__tag diag__tag--${e.origem.toLowerCase()}`}>{e.origem}</span>
-                <span>
-                  {e.texto}
-                  {e.vezes && e.vezes > 1 ? ` (${e.vezes}x)` : ''}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
+
+        <div className="diag__corpo" {...(registro ? {} : { inert: '' })}>
+          <div>
+            {lista.length === 0 ? (
+              <p className="device-card__hint">Nada registrado.</p>
+            ) : (
+              <ol className="diag__log">
+                {lista.slice(0, 60).map((e, i) => (
+                  <li key={`${e.em}-${i}`}>
+                    <time>{quando(e.em)}</time>
+                    <span className={`diag__tag diag__tag--${e.origem.toLowerCase()}`}>{e.origem}</span>
+                    <span>
+                      {e.texto}
+                      {e.vezes && e.vezes > 1 ? ` (${e.vezes}x)` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
       </section>
     </>
   )
