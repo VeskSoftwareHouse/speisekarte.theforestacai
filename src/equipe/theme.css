@@ -1168,3 +1168,110 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
 @media (prefers-reduced-motion: reduce) {
   .signin *, .signin *::before, .signin *::after { animation: none !important; transition: none !important; }
 }
+
+/* Divisão em ondas que correm devagar, no lugar da linha reta. */
+.signin__waves {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 140px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.signin__waves svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 200%;
+  fill: var(--color-bg);
+  animation: signin-wave 16s linear infinite;
+}
+.signin__waves svg:nth-child(1) { opacity: 0.12; }
+.signin__waves svg:nth-child(2) { opacity: 0.3; animation-duration: 23s; animation-direction: reverse; }
+.signin__waves svg:nth-child(3) { animation-duration: 30s; }
+/* 400 dos 1600 do desenho: um período exato, então o laço não dá tranco. */
+@keyframes signin-wave { to { transform: translateY(-25%); } }
+
+.signin__decor { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.signin__float {
+  position: absolute;
+  animation-name: signin-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.signin__float--bago {
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #b99cff, #5b2ea8 48%, #2a0f52 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  opacity: 0.75;
+}
+.signin__float--folha { color: #6fbf8a; opacity: 0.4; }
+@keyframes signin-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(14px, -28px) rotate(28deg); }
+  66% { transform: translate(-12px, -10px) rotate(-18deg); }
+}
+.signin__logo { position: relative; }
+.signin__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 132%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(190, 165, 255, 0.35);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: signin-ring 6s ease-out infinite;
+}
+.signin__ring--2 { animation-delay: 3s; }
+@keyframes signin-ring {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+}
+.signin__tagline { animation: page-in 0.7s ease 0.15s backwards; }
+.signin__features li { animation: signin-item 0.6s ease backwards; }
+@keyframes signin-item { from { opacity: 0; transform: translateX(-24px); } }
+/* Luzes suaves do lado claro, para os dois lados conversarem. */
+.signin__side { position: relative; isolation: isolate; overflow: hidden; }
+.signin__side::before,
+.signin__side::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.signin__side::before {
+  right: -180px;
+  top: -140px;
+  background: radial-gradient(closest-side, rgba(138, 92, 240, 0.2), transparent);
+  animation: aurora 16s ease-in-out infinite alternate-reverse;
+}
+.signin__side::after {
+  right: 0;
+  bottom: -260px;
+  background: radial-gradient(closest-side, rgba(214, 169, 59, 0.16), transparent);
+  animation: aurora 19s ease-in-out infinite alternate;
+}
+@media (max-width: 860px) {
+  .signin__waves { display: none; }
+  .signin__brand { border-radius: 0 0 50% 50% / 0 0 36px 36px; }
+  .signin__ring { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signin__side::before, .signin__side::after { animation: none; }
+}
+
+@media (max-width: 860px) {
+  /* sem recorte, senão o cartão perde o topo que sobe sobre a faixa */
+  .signin__side { z-index: 1; overflow: visible; }
+  .signin__side::before, .signin__side::after { display: none; }
+}
