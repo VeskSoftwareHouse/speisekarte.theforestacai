@@ -1482,19 +1482,56 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
 
 /* ----- Instalar o painel como app ----- */
 .side-nav__install,
-.banner-install {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: none;
-  background: none;
-  cursor: pointer;
+.banner-install { display: flex; align-items: center; cursor: pointer; }
+.install-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+
+/* No menu: cartão de vidro com borda em degradê, acima da conta. */
+.side-nav__install {
+  flex: 0 0 auto;
+  gap: 10px;
+  margin-top: auto;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(#24163d, #24163d) padding-box,
+    linear-gradient(120deg, rgba(176, 140, 255, 0.75), rgba(236, 201, 110, 0.55), rgba(176, 140, 255, 0.2)) border-box;
+  color: #fff;
+  font-family: var(--font-ui);
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.side-nav__install { flex: 0 0 auto; margin-top: auto; padding: 6px; color: #9d8ec4; font: 600 0.78rem var(--font-ui); }
-.side-nav__install:hover { color: #fff; }
-.side-nav__install + .side-nav__user { margin-top: 8px; }
-.side-collapsed .side-nav__install span { display: none; }
-.banner-install { width: 40px; height: 40px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; color: var(--color-text-muted); }
-.banner-install span { display: none; }
+.side-nav__install:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(120, 80, 230, 0.35); }
+.side-nav__install .install-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #a47cff, #6c3ce6);
+  box-shadow: 0 6px 14px rgba(108, 60, 230, 0.45);
+}
+.side-nav__install:hover .install-icon svg { animation: install-arrow 0.8s ease infinite; }
+@keyframes install-arrow { 50% { transform: translateY(3px); } }
+.install-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.install-text strong { font-size: 0.86rem; font-weight: 700; }
+.install-text small { color: #b4a6da; font-size: 0.7rem; font-weight: 500; white-space: nowrap; }
+.side-nav__install + .side-nav__user { margin-top: 10px; }
+.side-collapsed .side-nav__install { justify-content: center; padding: 6px 0; }
+.side-collapsed .side-nav__install .install-text { display: none; }
+
+/* No cabeçalho do celular: só o ícone. */
+.banner-install {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+}
+.banner-install .install-text { display: none; }
 .install-help { margin: 0; padding: 0 var(--space-5) var(--space-5); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .side-nav__install { transition: none; }
+  .side-nav__install:hover .install-icon svg { animation: none; }
+}

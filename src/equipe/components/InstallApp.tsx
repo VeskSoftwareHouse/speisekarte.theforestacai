@@ -19,8 +19,13 @@ export default function InstallApp({ className }: { className: string }) {
           if (!(await instalarApp())) setAjuda(true)
         }}
       >
-        <Download size={16} strokeWidth={2} aria-hidden />
-        <span>Baixar o app</span>
+        <i className="install-icon" aria-hidden>
+          <Download size={16} strokeWidth={2.25} />
+        </i>
+        <span className="install-text">
+          <strong>Baixar o app</strong>
+          <small>Instalar neste aparelho</small>
+        </span>
       </button>
       {/* no <body>: dentro do menu ou do cabeçalho a janela ficaria por baixo de outras camadas */}
       {ajuda && createPortal(
