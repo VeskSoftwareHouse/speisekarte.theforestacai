@@ -18,8 +18,7 @@ interface Props {
   cupsPorPedido: Record<string, OrderCup[]>
   ocupados: Set<string>
   newOrderIds: Set<string>
-  onAcao: (acao: AcaoCopo, cupId: string, paraId?: string) => void
-  onIniciar: (cupIds: string[]) => void
+  onAcao: (acao: AcaoCopo, cupIds: string[], paraId?: string) => void
   onSeen: (orderId: string) => void
   onPrint: (order: OrderWithItems) => void
   onRequestDelete: (order: OrderWithItems) => void
@@ -110,7 +109,6 @@ export default function PreparoBoard(props: Props) {
         ocupados={props.ocupados}
         isNew={newOrderIds.has(orderId)}
         onAcao={props.onAcao}
-        onIniciar={props.onIniciar}
         onSeen={props.onSeen}
         onPrint={props.onPrint}
         onRequestDelete={props.onRequestDelete}

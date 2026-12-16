@@ -27,24 +27,30 @@ interface Props {
   equipe: AdminUser[]
   ocupados: Set<string>
   isNew: boolean
-  onAcao: (acao: AcaoCopo, cupId: string, paraId?: string) => void
-  /** Pega todos os copos livres da comanda num toque só. */
-  onIniciar: (cupIds: string[]) => void
+  /** A ação vale para todos os copos da comanda que estão nesta coluna. */
+  onAcao: (acao: AcaoCopo, cupIds: string[], paraId?: string) => void
   onSeen: (orderId: string) => void
   onPrint: (order: OrderWithItems) => void
   onRequestDelete: (order: OrderWithItems) => void
   ingredientesCopoPronto: Record<string, IngredienteCopoPronto[]>
 }
 
-/** A comanda de um pedido: um cabeçalho só, e cada copo com a própria ação. */
-export default function CupCard({ copos, now, isNew, ...props }: Props) {
+/** A comanda de um pedido: os copos em sequência e um só conjunto de botões. */
+export default function CupCard({ copos, now, userId, equipe, ocupados, isNew, ...props }: Props) {
   const { order, prontos, total } = copos[0]
-  const livres = copos.filter((c) => c.cup.status === 'disponivel').map((c) => c.cup.id)
+  const ids = copos.map((c) => c.cup.id)
+  const ocupado = ids.some((id) => ocupados.has(id))
+  // Numa coluna os copos da comanda estão todos na mesma situação.
+  const dono = copos[0].cup.status === 'em_preparo' ? copos[0].cup : null
+  const cor = dono?.responsavel_cor ?? COR_PADRAO
+  const meu = dono?.responsavel_id === userId
+  const outros = equipe.filter((u) => u.id !== dono?.responsavel_id)
   const espera = Math.floor((now.getTime() - new Date(order.criado_em).getTime()) / 60000)
 
   return (
     <article
-      className={`order-card cup-card ${isNew ? 'order-card--new' : ''}`}
+      className={`order-card cup-card ${dono ? 'cup-card--assumido' : ''} ${isNew ? 'order-card--new' : ''}`}
+      style={dono ? { borderLeftColor: cor } : undefined}
       onClick={() => isNew && props.onSeen(order.id)}
     >
       {isNew && <span className="order-card__new-badge">NOVO</span>}
@@ -75,95 +81,70 @@ export default function CupCard({ copos, now, isNew, ...props }: Props) {
         </button>
       </header>
 
-      {prontos > 0 && (
+      {(dono || prontos > 0) && (
         <div className="cup-card__tags">
-          <span className="cup-card__tag cup-card__tag--ok">
-            {prontos} de {total} {prontos === 1 ? 'pronto' : 'prontos'}
-          </span>
+          {dono && (
+            <span className="cup-card__tag cup-card__tag--dono" style={{ background: cor }}>
+              {dono.responsavel_nome}
+              {dono.iniciado_em && ` · ${elapsedLabel(dono.iniciado_em, now)}`}
+            </span>
+          )}
+          {prontos > 0 && (
+            <span className="cup-card__tag cup-card__tag--ok">
+              {prontos} de {total} {prontos === 1 ? 'pronto' : 'prontos'}
+            </span>
+          )}
         </div>
       )}
 
-      {copos.map((copo) => (
-        <Copo key={copo.cup.id} copo={copo} now={now} {...props} />
+      {copos.map(({ cup, item, posicao }) => (
+        <section key={cup.id} className="cup-card__copo">
+          <div className="cup-card__tags">
+            <span className="cup-card__tag">
+              Copo {posicao} de {total}
+            </span>
+          </div>
+          <div className="order-card__items">
+            <div className="order-card__item">
+              <div className="order-card__item-row">
+                <span className="order-card__item-name">{item.nome_item}</span>
+              </div>
+              <CopoConteudo item={item} ingredientesCopoPronto={props.ingredientesCopoPronto} />
+            </div>
+          </div>
+        </section>
       ))}
 
-      {livres.length > 0 && (
-        <footer className="order-card__footer">
+      <footer className="order-card__footer">
+        {!dono && (
           <button
             className="btn btn-primary btn-block"
-            disabled={livres.some((id) => props.ocupados.has(id))}
+            disabled={ocupado}
             onClick={() => {
               props.onSeen(order.id)
-              props.onIniciar(livres)
+              props.onAcao('pegar_copo', ids)
             }}
           >
             Iniciar preparação →
           </button>
-        </footer>
-      )}
-    </article>
-  )
-}
-
-function Copo({
-  copo,
-  now,
-  userId,
-  equipe,
-  ocupados,
-  onAcao,
-  ingredientesCopoPronto,
-}: Omit<Props, 'copos' | 'isNew'> & { copo: CopoDaFila }) {
-  const { cup, item, posicao, total } = copo
-  const ocupado = ocupados.has(cup.id)
-  const meu = cup.responsavel_id === userId
-  const emPreparo = cup.status === 'em_preparo'
-  const cor = cup.responsavel_cor ?? COR_PADRAO
-  const outros = equipe.filter((u) => u.id !== cup.responsavel_id)
-
-  return (
-    <section
-      className={`cup-card__copo ${emPreparo ? 'cup-card__copo--assumido' : ''}`}
-      style={emPreparo ? { borderLeftColor: cor } : undefined}
-    >
-      <div className="cup-card__tags">
-        <span className="cup-card__tag">
-          Copo {posicao} de {total}
-        </span>
-        {emPreparo && (
-          <span className="cup-card__tag cup-card__tag--dono" style={{ background: cor }}>
-            {cup.responsavel_nome}
-            {cup.iniciado_em && ` · ${elapsedLabel(cup.iniciado_em, now)}`}
-          </span>
         )}
-      </div>
-
-      <div className="order-card__items">
-        <div className="order-card__item">
-          <div className="order-card__item-row">
-            <span className="order-card__item-name">{item.nome_item}</span>
-          </div>
-          <CopoConteudo item={item} ingredientesCopoPronto={ingredientesCopoPronto} />
-        </div>
-      </div>
-
-      {emPreparo && (
-        <footer className="order-card__footer">
+        {dono && (
+          <>
             {meu ? (
-              <button className="btn btn-primary btn-block" disabled={ocupado} onClick={() => onAcao('concluir_copo', cup.id)}>
-                Copo pronto ✓
+              <button className="btn btn-primary btn-block" disabled={ocupado} onClick={() => props.onAcao('concluir_copo', ids)}>
+                Pronto ✓
               </button>
             ) : (
               <button
                 className="btn btn-block cup-card__assumir"
                 disabled={ocupado}
-                onClick={() => onAcao('transferir_copo', cup.id, userId)}
+                onClick={() => props.onAcao('transferir_copo', ids, userId)}
               >
-                Assumir este copo
+                Assumir comanda
               </button>
             )}
             <div className="cup-card__extras">
-              <button type="button" disabled={ocupado} onClick={() => onAcao('devolver_copo', cup.id)}>
+              <button type="button" disabled={ocupado} onClick={() => props.onAcao('devolver_copo', ids)}>
                 <Undo2 size={14} aria-hidden /> Devolver à fila
               </button>
               {outros.length > 0 && (
@@ -171,7 +152,7 @@ function Copo({
                   aria-label="Transferir para outro funcionário"
                   value=""
                   disabled={ocupado}
-                  onChange={(e) => e.target.value && onAcao('transferir_copo', cup.id, e.target.value)}
+                  onChange={(e) => e.target.value && props.onAcao('transferir_copo', ids, e.target.value)}
                 >
                   <option value="">Transferir para…</option>
                   {outros.map((u) => (
@@ -182,8 +163,9 @@ function Copo({
                 </select>
               )}
             </div>
-        </footer>
-      )}
-    </section>
+          </>
+        )}
+      </footer>
+    </article>
   )
 }

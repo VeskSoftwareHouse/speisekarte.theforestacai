@@ -22,10 +22,10 @@ export interface OrderCup {
 export type AcaoCopo = 'pegar_copo' | 'concluir_copo' | 'devolver_copo' | 'transferir_copo'
 
 const RECUSA: Record<AcaoCopo, string> = {
-  pegar_copo: 'Esse copo já foi pego por outra pessoa.',
-  concluir_copo: 'Esse copo não está mais com você.',
-  devolver_copo: 'Esse copo mudou de situação. Confira a tela.',
-  transferir_copo: 'Não deu para transferir: o copo mudou de situação.',
+  pegar_copo: 'Essa comanda já foi pega por outra pessoa.',
+  concluir_copo: 'Essa comanda não está mais com você.',
+  devolver_copo: 'Essa comanda mudou de situação. Confira a tela.',
+  transferir_copo: 'Não deu para transferir: a comanda mudou de situação.',
 }
 
 /**
@@ -82,36 +82,19 @@ export function useCups(selectedDateKey: string) {
     return () => clearTimeout(id)
   }, [aviso])
 
-  const agir = useCallback(
-    async (acao: AcaoCopo, cupId: string, paraId?: string) => {
-      setOcupados((prev) => new Set(prev).add(cupId))
-      setAviso(null)
-      const { data, error } = await supabase.rpc(acao, paraId ? { p_copo: cupId, p_para: paraId } : { p_copo: cupId })
-      if (error) setAviso(`Não foi possível salvar: ${error.message}`)
-      else if (data === false) setAviso(RECUSA[acao])
-      await buscar()
-      setOcupados((prev) => {
-        const next = new Set(prev)
-        next.delete(cupId)
-        return next
-      })
-    },
-    [buscar],
-  )
-
   /**
-   * Pega de uma vez os copos livres de uma comanda. Os dois tablets percorrem
-   * na mesma ordem: quem perde o primeiro copo para ali, e a comanda não sai
-   * repartida por um toque simultâneo.
+   * Aplica uma ação aos copos de uma comanda, um a um. Os dois tablets
+   * percorrem na mesma ordem: quem perde o primeiro copo para ali, e a comanda
+   * não sai repartida por um toque simultâneo.
    */
-  const pegarComanda = useCallback(
-    async (cupIds: string[]) => {
+  const agir = useCallback(
+    async (acao: AcaoCopo, cupIds: string[], paraId?: string) => {
       setOcupados((prev) => new Set([...prev, ...cupIds]))
       setAviso(null)
       for (const [i, id] of cupIds.entries()) {
-        const { data, error } = await supabase.rpc('pegar_copo', { p_copo: id })
+        const { data, error } = await supabase.rpc(acao, paraId ? { p_copo: id, p_para: paraId } : { p_copo: id })
         if (error) setAviso(`Não foi possível salvar: ${error.message}`)
-        else if (data === false) setAviso(i === 0 ? 'Essa comanda já foi pega por outra pessoa.' : RECUSA.pegar_copo)
+        else if (data === false) setAviso(RECUSA[acao])
         if (error || (data === false && i === 0)) break
       }
       await buscar()
@@ -126,5 +109,5 @@ export function useCups(selectedDateKey: string) {
     return map
   }, [cups])
 
-  return { ativo, porPedido, ocupados, aviso, agir, pegarComanda }
+  return { ativo, porPedido, ocupados, aviso, agir }
 }

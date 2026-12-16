@@ -46,7 +46,7 @@ export default function App() {
   const { confirmCash } = useCashPendingOrders(user?.id ?? '')
   const { orders: twintPendingOrders, confirmTwint } = useTwintPendingOrders(user?.id ?? '')
   useStalePaymentSweeper(!!session)
-  const { ativo: filaPorCopo, porPedido, ocupados, aviso, agir, pegarComanda } = useCups(selectedDateKey)
+  const { ativo: filaPorCopo, porPedido, ocupados, aviso, agir } = useCups(selectedDateKey)
   const showDelivered = visao === 'entregues'
   const nomeUsuario: string = user?.user_metadata?.nome || user?.email?.split('@')[0] || ''
   const corUsuario: string | undefined = user?.user_metadata?.cor || undefined
@@ -239,7 +239,6 @@ export default function App() {
               ocupados={ocupados}
               newOrderIds={newOrderIds}
               onAcao={agir}
-              onIniciar={pegarComanda}
               onSeen={markSeen}
               onPrint={setPrintOrder}
               onRequestDelete={setDeleteOrderTarget}
