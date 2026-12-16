@@ -14,8 +14,6 @@ interface Props {
   onSave: (productId: string, modifierIds: string[], limits: Record<string, number>) => Promise<void>
 }
 
-const tamanhoDe = (p: MenuItem) => p.nome.match(/(\d{3})\s*ml/i)?.[1] ?? null
-
 function Contador({
   value,
   vazio,
@@ -66,7 +64,6 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
   const produtos = items
     .filter((p) => limitaveis.some((g) => temGrupo(p.id, g.id)))
     .sort((a, b) => Number(b.disponivel) - Number(a.disponivel) || a.nome.localeCompare(b.nome))
-  const tamanhos = [...new Set(produtos.map(tamanhoDe).filter((t): t is string => t !== null))].sort()
 
   const salvo = (p: string, g: string) => limitsByItem[p]?.[g] ?? null
   const valor = (p: string, g: string) => {
@@ -75,13 +72,9 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
   }
   const alterados = produtos.filter((p) => limitaveis.some((g) => valor(p.id, g.id) !== salvo(p.id, g.id)))
 
-  function mudar(produtoIds: string[], grupoId: string, v: number | null) {
+  function mudar(produtoId: string, grupoId: string, v: number | null) {
     setAviso(null)
-    setRascunho((prev) => {
-      const next = { ...prev }
-      for (const id of produtoIds) next[id] = { ...next[id], [grupoId]: v }
-      return next
-    })
+    setRascunho((prev) => ({ ...prev, [produtoId]: { ...prev[produtoId], [grupoId]: v } }))
   }
 
   async function salvar() {
@@ -107,9 +100,9 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
   }
 
   const colunas = { gridTemplateColumns: `minmax(180px, 1.6fr) repeat(${limitaveis.length}, minmax(130px, 1fr))` }
-  const cabecalho = (primeira: string) => (
+  const cabecalho = (
     <div className="limits-row limits-row--head" style={colunas}>
-      <span>{primeira}</span>
+      <span>Produto</span>
       {limitaveis.map((g) => (
         <span key={g.id}>{g.nome}</span>
       ))}
@@ -123,44 +116,6 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
         limite. Para um ingrediente virar premium, coloque um preço nele na aba Adicionais.
       </p>
 
-      {tamanhos.length > 0 && (
-        <section className="admin-panel limits__panel">
-          <header className="admin-panel__header">
-            <h2>Por tamanho do copo</h2>
-          </header>
-          <div className="limits__table">
-            {cabecalho('Tamanho')}
-            {tamanhos.map((t) => {
-              const doTamanho = produtos.filter((p) => tamanhoDe(p) === t)
-              return (
-                <div key={t} className="limits-row" style={colunas}>
-                  <span className="limits-row__name">
-                    <strong>{t} ml</strong>
-                    <small>
-                      muda {doTamanho.length} {doTamanho.length === 1 ? 'produto' : 'produtos'}
-                    </small>
-                  </span>
-                  {limitaveis.map((g) => {
-                    const com = doTamanho.filter((p) => temGrupo(p.id, g.id))
-                    if (com.length === 0) return <span key={g.id} className="limits-row__off">não usa</span>
-                    const valores = new Set(com.map((p) => valor(p.id, g.id)))
-                    return (
-                      <Contador
-                        key={g.id}
-                        label={`${g.nome} no copo de ${t} ml`}
-                        value={valores.size === 1 ? [...valores][0] : null}
-                        vazio={valores.size === 1 ? 'livre' : 'vários'}
-                        onChange={(v) => mudar(com.map((p) => p.id), g.id, v)}
-                      />
-                    )
-                  })}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
       <section className="admin-panel limits__panel">
         <header className="admin-panel__header">
           <h2>Por produto</h2>
@@ -172,7 +127,7 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
             </p>
           ) : (
             <>
-              {cabecalho('Produto')}
+              {cabecalho}
               {produtos.map((p) => (
                 <div key={p.id} className={`limits-row ${p.disponivel ? '' : 'limits-row--inativo'}`} style={colunas}>
                   <span className="limits-row__name">
@@ -186,7 +141,7 @@ export default function LimitsPanel({ items, groups, options, linksByItem, limit
                         label={`${g.nome} em ${p.nome}`}
                         value={valor(p.id, g.id)}
                         vazio="livre"
-                        onChange={(v) => mudar([p.id], g.id, v)}
+                        onChange={(v) => mudar(p.id, g.id, v)}
                       />
                     ) : (
                       <span key={g.id} className="limits-row__off">não usa</span>
