@@ -95,22 +95,27 @@ export default function PreparoBoard(props: Props) {
   const meus = emPreparo.filter((c) => c.cup.responsavel_id === userId)
   const prontos = orders.filter((o) => o.status === 'pronto')
 
-  const card = (copo: CopoDaFila) => (
-    <CupCard
-      key={copo.cup.id}
-      copo={copo}
-      now={now}
-      userId={userId}
-      equipe={preparadores}
-      ocupado={props.ocupados.has(copo.cup.id)}
-      isNew={newOrderIds.has(copo.order.id)}
-      onAcao={props.onAcao}
-      onSeen={props.onSeen}
-      onPrint={props.onPrint}
-      onRequestDelete={props.onRequestDelete}
-      ingredientesCopoPronto={props.ingredientesCopoPronto}
-    />
-  )
+  // Uma comanda por pedido, na ordem de chegada.
+  const comandas = (lista: CopoDaFila[]) => {
+    const porPedido = new Map<string, CopoDaFila[]>()
+    for (const copo of lista) porPedido.set(copo.order.id, [...(porPedido.get(copo.order.id) ?? []), copo])
+    return [...porPedido].map(([orderId, doPedido]) => (
+      <CupCard
+        key={orderId}
+        copos={doPedido}
+        now={now}
+        userId={userId}
+        equipe={preparadores}
+        ocupados={props.ocupados}
+        isNew={newOrderIds.has(orderId)}
+        onAcao={props.onAcao}
+        onSeen={props.onSeen}
+        onPrint={props.onPrint}
+        onRequestDelete={props.onRequestDelete}
+        ingredientesCopoPronto={props.ingredientesCopoPronto}
+      />
+    ))
+  }
 
   if (visao === 'equipe') {
     // Uma coluna por preparador, mais quem tiver copo em andamento.
@@ -139,7 +144,7 @@ export default function PreparoBoard(props: Props) {
               total={dele.length}
               vazio={dele.length ? null : 'Nenhum copo em preparo'}
             >
-              {dele.map(card)}
+              {comandas(dele)}
             </Coluna>
           )
         })}
@@ -159,7 +164,7 @@ export default function PreparoBoard(props: Props) {
       >
         {pendentesDeTroco.map(props.renderPedido)}
         {semCopos.map(props.renderPedido)}
-        {disponiveis.map(card)}
+        {comandas(disponiveis)}
       </Coluna>
       <Coluna
         tom="em_preparo"
@@ -168,7 +173,7 @@ export default function PreparoBoard(props: Props) {
         total={meus.length}
         vazio={!loading && meus.length === 0 ? 'Toque em "Iniciar preparação" num copo' : null}
       >
-        {meus.map(card)}
+        {comandas(meus)}
       </Coluna>
       <Coluna
         tom="pronto"

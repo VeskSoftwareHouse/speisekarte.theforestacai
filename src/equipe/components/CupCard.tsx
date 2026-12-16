@@ -20,11 +20,12 @@ export interface CopoDaFila {
 }
 
 interface Props {
-  copo: CopoDaFila
+  /** Copos de um mesmo pedido que estão nesta coluna. Nunca vazio. */
+  copos: CopoDaFila[]
   now: Date
   userId: string
   equipe: AdminUser[]
-  ocupado: boolean
+  ocupados: Set<string>
   isNew: boolean
   onAcao: (acao: AcaoCopo, cupId: string, paraId?: string) => void
   onSeen: (orderId: string) => void
@@ -33,20 +34,15 @@ interface Props {
   ingredientesCopoPronto: Record<string, IngredienteCopoPronto[]>
 }
 
-export default function CupCard({ copo, now, userId, equipe, ocupado, isNew, ...props }: Props) {
-  const { cup, order, item, posicao, total, prontos } = copo
-  const { onAcao, onSeen } = props
+/** A comanda de um pedido: um cabeçalho só, e cada copo com a própria ação. */
+export default function CupCard({ copos, now, isNew, ...props }: Props) {
+  const { order, prontos, total } = copos[0]
   const espera = Math.floor((now.getTime() - new Date(order.criado_em).getTime()) / 60000)
-  const meu = cup.responsavel_id === userId
-  const emPreparo = cup.status === 'em_preparo'
-  const cor = cup.responsavel_cor ?? COR_PADRAO
-  const outros = equipe.filter((u) => u.id !== cup.responsavel_id)
 
   return (
     <article
-      className={`order-card cup-card ${emPreparo ? 'cup-card--assumido' : ''} ${isNew ? 'order-card--new' : ''}`}
-      style={emPreparo ? { borderLeftColor: cor } : undefined}
-      onClick={() => isNew && onSeen(order.id)}
+      className={`order-card cup-card ${isNew ? 'order-card--new' : ''}`}
+      onClick={() => isNew && props.onSeen(order.id)}
     >
       {isNew && <span className="order-card__new-badge">NOVO</span>}
 
@@ -76,15 +72,47 @@ export default function CupCard({ copo, now, userId, equipe, ocupado, isNew, ...
         </button>
       </header>
 
+      {prontos > 0 && (
+        <div className="cup-card__tags">
+          <span className="cup-card__tag cup-card__tag--ok">
+            {prontos} de {total} {prontos === 1 ? 'pronto' : 'prontos'}
+          </span>
+        </div>
+      )}
+
+      {copos.map((copo) => (
+        <Copo key={copo.cup.id} copo={copo} now={now} {...props} />
+      ))}
+    </article>
+  )
+}
+
+function Copo({
+  copo,
+  now,
+  userId,
+  equipe,
+  ocupados,
+  onAcao,
+  onSeen,
+  ingredientesCopoPronto,
+}: Omit<Props, 'copos' | 'isNew'> & { copo: CopoDaFila }) {
+  const { cup, order, item, posicao, total } = copo
+  const ocupado = ocupados.has(cup.id)
+  const meu = cup.responsavel_id === userId
+  const emPreparo = cup.status === 'em_preparo'
+  const cor = cup.responsavel_cor ?? COR_PADRAO
+  const outros = equipe.filter((u) => u.id !== cup.responsavel_id)
+
+  return (
+    <section
+      className={`cup-card__copo ${emPreparo ? 'cup-card__copo--assumido' : ''}`}
+      style={emPreparo ? { borderLeftColor: cor } : undefined}
+    >
       <div className="cup-card__tags">
         <span className="cup-card__tag">
           Copo {posicao} de {total}
         </span>
-        {prontos > 0 && (
-          <span className="cup-card__tag cup-card__tag--ok">
-            {prontos} {prontos === 1 ? 'pronto' : 'prontos'}
-          </span>
-        )}
         {emPreparo && (
           <span className="cup-card__tag cup-card__tag--dono" style={{ background: cor }}>
             {cup.responsavel_nome}
@@ -98,7 +126,7 @@ export default function CupCard({ copo, now, userId, equipe, ocupado, isNew, ...
           <div className="order-card__item-row">
             <span className="order-card__item-name">{item.nome_item}</span>
           </div>
-          <CopoConteudo item={item} ingredientesCopoPronto={props.ingredientesCopoPronto} />
+          <CopoConteudo item={item} ingredientesCopoPronto={ingredientesCopoPronto} />
         </div>
       </div>
 
@@ -153,6 +181,6 @@ export default function CupCard({ copo, now, userId, equipe, ocupado, isNew, ...
           </>
         )}
       </footer>
-    </article>
+    </section>
   )
 }

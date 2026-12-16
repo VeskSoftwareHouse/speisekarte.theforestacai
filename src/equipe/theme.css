@@ -822,3 +822,10 @@ body { background: var(--color-bg); }
 
 .cor-picker__item--nenhuma { display: flex; align-items: center; justify-content: center; background: var(--tint); color: var(--color-text-muted); }
 .cor-picker small { display: block; margin-top: 8px; color: var(--color-text-muted); }
+
+/* A comanda junta os copos do pedido; cada um separado por uma linha. */
+.cup-card__copo { border-top: 2px dashed var(--color-border); padding-top: var(--space-3); }
+.cup-card__copo--assumido { border-left: 6px solid; }
+.cup-card { flex: 0 0 auto; }
+.cup-card:hover { transform: none; }
+.cup-card .order-card__new-badge { position: static; align-self: flex-start; margin: var(--space-2) var(--space-4) 0; }
