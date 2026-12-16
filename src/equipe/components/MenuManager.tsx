@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Coins, Menu, Sparkles, UtensilsCrossed, X, type LucideIcon } from 'lucide-react'
+import { Coins, Gauge, Menu, Sparkles, UtensilsCrossed, X, type LucideIcon } from 'lucide-react'
 import type { Category, MenuItem, Modifier, ModifierOption, TipOption } from '@shared/types'
 import { useMenuAdmin, DeleteBlockedError } from '../hooks/useMenuAdmin'
 import { useUserAdmin, type AdminUser } from '../hooks/useUserAdmin'
@@ -20,6 +20,7 @@ import TipPanel from './TipPanel'
 import TipFormModal from './TipFormModal'
 import ConfirmDialog from './ConfirmDialog'
 import DeleteBlockedDialog from './DeleteBlockedDialog'
+import LimitsPanel from './LimitsPanel'
 
 type DeleteTarget =
   | { kind: 'category'; item: Category }
@@ -29,11 +30,12 @@ type DeleteTarget =
   | { kind: 'modifierOption'; item: ModifierOption }
   | { kind: 'tip'; item: TipOption }
 
-type Tab = 'cardapio' | 'adicionais' | 'gorjetas' | 'usuarios'
+type Tab = 'cardapio' | 'adicionais' | 'limites' | 'gorjetas' | 'usuarios'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'cardapio', label: 'Cardápio', icon: UtensilsCrossed },
   { id: 'adicionais', label: 'Adicionais', icon: Sparkles },
+  { id: 'limites', label: 'Limites', icon: Gauge },
   { id: 'gorjetas', label: 'Gorjetas', icon: Coins },
 ]
 
@@ -304,6 +306,21 @@ export default function MenuManager({ accessToken, currentUserId, section }: Pro
             onDelete={(o) => setDeleteTarget({ kind: 'modifierOption', item: o })}
           />
         </div>
+      )}
+
+      {tab === 'limites' && modifiersError && (
+        <p className="equipe-app__error">Erro ao carregar adicionais: {modifiersError}</p>
+      )}
+      {/* Fica montado enquanto salva (o hook recarrega a cada produto). */}
+      {tab === 'limites' && (
+        <LimitsPanel
+          items={items}
+          groups={groups}
+          options={options}
+          linksByItem={linksByItem}
+          limitsByItem={limitsByItem}
+          onSave={setProductModifiers}
+        />
       )}
 
       {tab === 'gorjetas' && tipsLoading && <p className="equipe-app__status">Carregando gorjetas…</p>}

@@ -901,3 +901,71 @@ body { background: var(--color-bg); }
   overscroll-behavior: contain;
 }
 .admin-modal > .admin-form > * { flex-shrink: 0; }
+
+/* ----- Aba Limites: inclusos por tamanho e por produto ----- */
+.limits { width: 100%; max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.limits__intro { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.5; }
+.limits__panel { flex-shrink: 0; }
+.limits__table { overflow-x: auto; padding: 0 var(--space-4) var(--space-4); }
+.limits-row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.limits-row--head {
+  border-top: none;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.limits-row--inativo { opacity: 0.55; }
+.limits-row__name { display: flex; flex-direction: column; line-height: 1.3; }
+.limits-row__name small, .limits-row__off { color: var(--color-text-muted); font-size: 0.8rem; }
+.limits-step { display: flex; align-items: center; gap: 4px; }
+.limits-step button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-primary-dark);
+}
+.limits-step button:disabled { opacity: 0.35; }
+.limits-step input {
+  width: 56px;
+  height: 36px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  text-align: center;
+  font: inherit;
+  font-weight: 700;
+  -moz-appearance: textfield;
+}
+.limits-step input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.limits-step input::placeholder { font-weight: 500; font-size: 0.75rem; }
+.limits__bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+.limits__bar > span { flex: 1; font-weight: 600; }
+.limits__bar-error { color: var(--color-danger); }
