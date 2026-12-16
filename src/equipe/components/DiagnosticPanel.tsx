@@ -12,10 +12,6 @@ export interface Evento {
 const quando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
-/** Cada aparelho lembra se o diagnóstico foi deixado recolhido. */
-const CHAVE_FECHADO = 'painel-diagnostico-fechado'
-const CHAVE_REGISTRO_FECHADO = 'painel-registro-fechado'
-
 const BLOCOS = [
   { grupo: 'loja', titulo: 'Loja' },
   { grupo: 'sistema', titulo: 'Sistema' },
@@ -36,20 +32,12 @@ export default function DiagnosticPanel({
 }) {
   const [filtro, setFiltro] = useState<(typeof ORIGENS)[number]>('Tudo')
   const [copiado, setCopiado] = useState(false)
-  const [aberto, setAberto] = useState(() => localStorage.getItem(CHAVE_FECHADO) !== '1')
-  const [registro, setRegistro] = useState(() => localStorage.getItem(CHAVE_REGISTRO_FECHADO) !== '1')
+  const [aberto, setAberto] = useState(false)
+  const [registro, setRegistro] = useState(false)
   const graves = problemas.some((p) => p.grave)
   const resumo =
     problemas.length === 0 ? 'Tudo certo' : `${problemas.length} ${problemas.length === 1 ? 'problema' : 'problemas'}`
   const lista = eventos.filter((e) => filtro === 'Tudo' || e.origem === filtro)
-
-  useEffect(() => {
-    localStorage.setItem(CHAVE_FECHADO, aberto ? '0' : '1')
-  }, [aberto])
-
-  useEffect(() => {
-    localStorage.setItem(CHAVE_REGISTRO_FECHADO, registro ? '0' : '1')
-  }, [registro])
 
   useEffect(() => {
     if (!copiado) return
