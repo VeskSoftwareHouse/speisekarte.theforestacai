@@ -1156,34 +1156,96 @@
   /* folga para o card pulsar sem ser cortado pela rolagem do modal */
   padding: 3px;
 }
-/* Batida lenta nos premium depois que os inclusos acabam. Só transform e
-   box-shadow: nada ao redor se desloca. */
-.option-pill--pulse {
+/* Pedido do cliente: batida de coração lenta nos premium quando os inclusos
+   acabam. Só transform e opacity (o brilho é uma camada que acende e apaga),
+   para não deslocar nada e ser leve o bastante para o totem. */
+.option-pill { position: relative; }
+.modal__options .option-pill {
+  transition: opacity 0.45s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+.modal__options .option-pill.option-pill--pulse {
   border-color: var(--color-primary);
-  animation: premium-heartbeat 2.5s ease-in-out infinite;
+  animation: premium-heartbeat 2.5s ease-in-out 0.6s infinite;
+}
+.option-pill--pulse::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: inherit;
+  box-shadow: 0 0 14px 2px rgba(108, 59, 232, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  animation: premium-glow 2.5s ease-in-out 0.6s infinite;
 }
 @keyframes premium-heartbeat {
-  0%, 56%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(108, 59, 232, 0); }
-  14% { transform: scale(1.04); box-shadow: 0 0 14px 2px rgba(108, 59, 232, 0.45); }
-  28% { transform: scale(1.01); box-shadow: 0 0 8px 1px rgba(108, 59, 232, 0.25); }
-  42% { transform: scale(1.035); box-shadow: 0 0 12px 2px rgba(108, 59, 232, 0.35); }
+  0%, 56%, 100% { transform: scale(1); }
+  14% { transform: scale(1.045); }
+  28% { transform: scale(1.01); }
+  42% { transform: scale(1.035); }
 }
+@keyframes premium-glow {
+  0%, 64%, 100% { opacity: 0; }
+  14% { opacity: 1; }
+  28% { opacity: 0.45; }
+  42% { opacity: 0.85; }
+}
+/* Ao escolher, a pulsação daquele para e o card confirma com um toque. */
+.modal__options--premium .option-pill--active {
+  border-color: var(--color-primary);
+  animation: premium-picked 0.4s ease;
+}
+@keyframes premium-picked {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+/* A mensagem abre espaço devagar e só então aparece, sem empurrão seco. */
 .modal__upsell {
   display: flex;
   flex-direction: column;
-  margin-top: var(--space-3);
+  align-items: center;
+  overflow: hidden;
+  margin-top: 14px;
+  text-align: center;
   color: var(--color-primary-dark);
-  animation: upsell-in 0.5s ease both;
+  animation: upsell-space 0.9s ease both, upsell-in 1.1s ease 0.35s both;
+}
+.modal__upsell strong { font-size: 0.95rem; font-weight: 700; }
+.modal__upsell span { font-size: 0.85rem; color: var(--color-text-muted); }
+.modal__upsell + .modal__premium-divider { margin-top: 10px; }
+@keyframes upsell-space {
+  from { max-height: 0; margin-top: 0; }
+  to { max-height: 120px; margin-top: 14px; }
 }
 @keyframes upsell-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+/* O modo leve do totem desliga animações; estas vendem o premium e ficam. */
+html[data-totem] .modal__options .option-pill.option-pill--pulse {
+  animation: premium-heartbeat 2.5s ease-in-out 0.6s infinite !important;
+}
+html[data-totem] .option-pill--pulse::after {
+  animation: premium-glow 2.5s ease-in-out 0.6s infinite !important;
+}
+html[data-totem] .modal__options--premium .option-pill--active {
+  animation: premium-picked 0.4s ease !important;
+}
+html[data-totem] .modal__upsell {
+  animation: upsell-space 0.9s ease both, upsell-in 1.1s ease 0.35s both !important;
+}
+/* Quem pede menos movimento: nada cresce nem desliza, só o brilho e a mensagem surgem. */
 @media (prefers-reduced-motion: reduce) {
-  .option-pill--pulse,
-  .modal__upsell {
-    animation: none;
-  }
+  .modal__options .option-pill.option-pill--pulse,
+  .modal__options--premium .option-pill--active { animation: none !important; }
+  .modal__upsell { animation: premium-fade 0.8s ease both !important; }
+}
+@keyframes premium-fade {
+  from { opacity: 0; }
 }
 .modal__textarea {
   width: 100%;
