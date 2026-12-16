@@ -12,6 +12,7 @@ import OrderCard from './components/OrderCard'
 import PreparoBoard from './components/PreparoBoard'
 import { useCups } from './hooks/useCups'
 import { COR_PADRAO } from './staffColors'
+import { useUserTheme } from './useUserTheme'
 import ComandaPrint from './components/ComandaPrint'
 import ConfirmDialog from './components/ConfirmDialog'
 import TwintPendingPanel from './components/TwintPendingPanel'
@@ -50,6 +51,7 @@ export default function App() {
   const showDelivered = visao === 'entregues'
   const nomeUsuario: string = user?.user_metadata?.nome || user?.email?.split('@')[0] || ''
   const corUsuario: string | undefined = user?.user_metadata?.cor || undefined
+  useUserTheme(corUsuario)
   const ingredientesCopoPronto = useCopoProntoIngredientes()
   // Confirmação antes de excluir um pedido (ex: pedido de teste) — nunca
   // apaga direto no clique da lixeira, ver OrderCard.

@@ -6,6 +6,10 @@
   --color-bg: #f4f2fa;
   --color-border: #ebe6f5;
   --side-width: 236px;
+  --rgb-primary: 108 60 230;
+  --rgb-primary-light: 138 92 240;
+  --tint-2: #ebe3fd;
+  --tint-line: #cbb9f5;
   --shadow-card: 0 1px 2px rgba(36, 20, 60, 0.04), 0 8px 24px rgba(36, 20, 60, 0.06);
   --grad-side: linear-gradient(175deg, #1c1030 0%, #150f20 55%, #2a1554 100%);
 }
@@ -47,7 +51,7 @@ body { background: var(--color-bg); }
 .side-nav__aurora::before {
   left: -170px;
   bottom: -60px;
-  background: radial-gradient(closest-side, rgba(138, 92, 240, 0.55), transparent);
+  background: radial-gradient(closest-side, rgb(var(--rgb-primary-light) / 0.55), transparent);
   animation: aurora 14s ease-in-out infinite alternate;
 }
 .side-nav__aurora::after {
@@ -95,9 +99,9 @@ body { background: var(--color-bg); }
   top: 0;
   height: var(--item-h);
   border-radius: 18px;
-  background: linear-gradient(100deg, rgba(138, 92, 240, 0.55), rgba(138, 92, 240, 0.14));
-  border: 1px solid rgba(190, 165, 255, 0.28);
-  box-shadow: 0 10px 26px rgba(108, 60, 230, 0.35);
+  background: linear-gradient(100deg, rgb(var(--rgb-primary-light) / 0.55), rgb(var(--rgb-primary-light) / 0.14));
+  border: 1px solid rgb(var(--rgb-primary-light) / 0.28);
+  box-shadow: 0 10px 26px rgb(var(--rgb-primary) / 0.35);
   transform: translateY(calc(var(--i) * (var(--item-h) + var(--item-gap))));
   transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
 }
@@ -461,7 +465,7 @@ body { background: var(--color-bg); }
   flex: 0 0 auto;
   border-radius: 17px;
   background: var(--grad-primary);
-  box-shadow: 0 10px 22px rgba(108, 60, 230, 0.32);
+  box-shadow: 0 10px 22px rgb(var(--rgb-primary) / 0.32);
   color: #fff;
   animation: page-icon-in 0.45s cubic-bezier(0.34, 1.5, 0.5, 1) backwards;
 }
@@ -495,14 +499,14 @@ body { background: var(--color-bg); }
   font-size: 1rem;
 }
 .date-strip__day:hover:not(.date-strip__day--selected) { background: var(--tint); }
-.date-strip__day--selected { box-shadow: 0 8px 18px rgba(108, 60, 230, 0.35); }
+.date-strip__day--selected { box-shadow: 0 8px 18px rgb(var(--rgb-primary) / 0.35); }
 .orders-switch { background: var(--tint); }
 .orders-switch__item--active { color: var(--color-primary-dark); }
 
 .kanban { padding: var(--space-4) var(--space-5) var(--space-5); gap: var(--space-4); }
 .kanban-column {
   --tone: var(--color-primary);
-  --tone-soft: #f1ecfd;
+  --tone-soft: var(--tint);
   max-width: none;
   background: #fbfaff;
 }
@@ -584,7 +588,7 @@ body { background: var(--color-bg); }
 .menu-manager__tab--active,
 .menu-manager__tab--active:hover {
   background: var(--grad-primary);
-  box-shadow: 0 8px 18px rgba(108, 60, 230, 0.3);
+  box-shadow: 0 8px 18px rgb(var(--rgb-primary) / 0.3);
   color: #fff;
 }
 
@@ -596,7 +600,7 @@ body { background: var(--color-bg); }
 .admin-category-row:hover { background: var(--tint); }
 .admin-category-row--active,
 .admin-category-row--active:hover {
-  background: linear-gradient(90deg, #ebe3fd, #f6f3fe);
+  background: linear-gradient(90deg, var(--tint-2), var(--tint));
   box-shadow: inset 4px 0 0 var(--color-primary);
 }
 .admin-category-row--active .admin-category-row__label { color: var(--color-primary-dark); font-weight: 700; }
@@ -619,8 +623,8 @@ body { background: var(--color-bg); }
 .admin-user-list .admin-user-row:last-child { border-bottom: 1px solid var(--color-border); }
 .admin-product-row:hover,
 .admin-user-row:hover {
-  border-color: #cbb9f5;
-  box-shadow: 0 8px 22px rgba(108, 60, 230, 0.1);
+  border-color: var(--tint-line);
+  box-shadow: 0 8px 22px rgb(var(--rgb-primary) / 0.1);
   transform: translateY(-1px);
 }
 .admin-product-row--off { background: #faf9fc; }
@@ -634,7 +638,7 @@ body { background: var(--color-bg); }
 .admin-icon-btn { border-radius: 12px; }
 .admin-icon-btn:hover { background: var(--tint); color: var(--color-primary-dark); }
 .admin-icon-btn--danger:hover { background: #fce5e4; color: var(--color-danger); }
-.equipe-app .admin-add-btn { border-radius: 999px; box-shadow: 0 8px 18px rgba(108, 60, 230, 0.28); }
+.equipe-app .admin-add-btn { border-radius: 999px; box-shadow: 0 8px 18px rgb(var(--rgb-primary) / 0.28); }
 
 /* ----- Usuários ----- */
 .admin-panel--users { max-width: 920px; margin: 0 auto; }
@@ -672,7 +676,7 @@ body { background: var(--color-bg); }
 .reports__presets { padding: 5px; box-shadow: var(--shadow-card); }
 .reports__preset--active {
   background: var(--grad-primary);
-  box-shadow: 0 6px 14px rgba(108, 60, 230, 0.3);
+  box-shadow: 0 6px 14px rgb(var(--rgb-primary) / 0.3);
 }
 .reports__tool { border-radius: 999px; }
 .reports__hero {
@@ -969,3 +973,6 @@ body { background: var(--color-bg); }
 }
 .limits__bar > span { flex: 1; font-weight: 600; }
 .limits__bar-error { color: var(--color-danger); }
+
+/* ----- Detalhes na cor de quem está logado (ver useUserTheme) ----- */
+html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --tone-soft: var(--tint); }
