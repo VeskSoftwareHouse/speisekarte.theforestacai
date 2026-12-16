@@ -26,6 +26,8 @@ export interface Problema {
 
 export interface Verificacao {
   nome: string
+  /** Equipamentos e rede ou serviços do sistema: viram dois blocos na tela. */
+  grupo: 'loja' | 'sistema'
   ok: boolean | null
 }
 
@@ -128,12 +130,12 @@ export function diagnosticar(e: Entrada): { problemas: Problema[]; verificacoes:
   const sabeTotem = e.canalOk
   const sabeLeitor = !e.erroConsulta && !!e.readers
   const verificacoes: Verificacao[] = [
-    { nome: 'Internet deste aparelho', ok: e.online },
-    { nome: 'Servidor do site', ok: !e.erroConsulta },
-    { nome: 'Tempo real', ok: e.canalOk },
-    { nome: 'Totem', ok: sabeTotem ? !!e.totem : null },
-    { nome: 'Maquininha', ok: sabeLeitor ? !!leitor && !leitor.erro && !!leitor.online : null },
-    ...SERVICOS.map(([chave, nome]) => ({ nome, ok: e.saude ? servicoOk(e.saude[chave]) : null })),
+    { nome: 'Internet deste aparelho', grupo: 'loja', ok: e.online },
+    { nome: 'Servidor do site', grupo: 'sistema', ok: !e.erroConsulta },
+    { nome: 'Tempo real', grupo: 'sistema', ok: e.canalOk },
+    { nome: 'Totem', grupo: 'loja', ok: sabeTotem ? !!e.totem : null },
+    { nome: 'Maquininha', grupo: 'loja', ok: sabeLeitor ? !!leitor && !leitor.erro && !!leitor.online : null },
+    ...SERVICOS.map(([chave, nome]) => ({ nome, grupo: 'sistema' as const, ok: e.saude ? servicoOk(e.saude[chave]) : null })),
   ]
 
   return { problemas: problemas.sort((a, b) => Number(b.grave) - Number(a.grave)), verificacoes }

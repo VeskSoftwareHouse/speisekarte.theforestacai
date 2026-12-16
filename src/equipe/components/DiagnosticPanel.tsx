@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, CircleAlert, ClipboardCopy, Minus, TriangleAlert, X } from 'lucide-react'
+import { Check, ChevronDown, CircleAlert, ClipboardCopy, Minus, TriangleAlert, X } from 'lucide-react'
 import type { Problema, Verificacao } from '../diagnostico'
 
 export interface Evento {
@@ -11,6 +11,14 @@ export interface Evento {
 
 const quando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+
+/** Cada aparelho lembra se o diagnóstico foi deixado recolhido. */
+const CHAVE_FECHADO = 'painel-diagnostico-fechado'
+
+const BLOCOS = [
+  { grupo: 'loja', titulo: 'Loja' },
+  { grupo: 'sistema', titulo: 'Sistema' },
+] as const
 
 const ORIGENS = ['Tudo', 'Totem', 'Servidor', 'Painel'] as const
 
@@ -27,7 +35,15 @@ export default function DiagnosticPanel({
 }) {
   const [filtro, setFiltro] = useState<(typeof ORIGENS)[number]>('Tudo')
   const [copiado, setCopiado] = useState(false)
+  const [aberto, setAberto] = useState(() => localStorage.getItem(CHAVE_FECHADO) !== '1')
+  const graves = problemas.some((p) => p.grave)
+  const resumo =
+    problemas.length === 0 ? 'Tudo certo' : `${problemas.length} ${problemas.length === 1 ? 'problema' : 'problemas'}`
   const lista = eventos.filter((e) => filtro === 'Tudo' || e.origem === filtro)
+
+  useEffect(() => {
+    localStorage.setItem(CHAVE_FECHADO, aberto ? '0' : '1')
+  }, [aberto])
 
   useEffect(() => {
     if (!copiado) return
@@ -55,37 +71,65 @@ export default function DiagnosticPanel({
 
   return (
     <>
-      <section className="device-card diag">
-        <h2>Diagnóstico</h2>
-        {problemas.length === 0 ? (
-          <p className="diag__ok">
-            <Check size={18} strokeWidth={3} aria-hidden /> Nenhum problema detectado agora.
-          </p>
-        ) : (
-          <ul className="diag__list">
-            {problemas.map((p) => (
-              <li key={p.id} className={p.grave ? 'diag__item diag__item--grave' : 'diag__item'}>
-                {p.grave ? <TriangleAlert size={20} aria-hidden /> : <CircleAlert size={20} aria-hidden />}
-                <div>
-                  <strong>{p.titulo}</strong>
-                  <p>{p.causa}</p>
-                  <p>
-                    <b>O que fazer:</b> {p.fazer}
-                  </p>
-                </div>
-              </li>
+      <section className={`device-card diag ${aberto ? '' : 'diag--fechado'}`}>
+        <h2>
+          <button type="button" className="diag__toggle" onClick={() => setAberto((v) => !v)} aria-expanded={aberto}>
+            <span>Diagnóstico</span>
+            <span className={`diag__resumo diag__resumo--${problemas.length === 0 ? 'ok' : graves ? 'ruim' : 'aviso'}`}>
+              {resumo}
+            </span>
+            <span className="diag__seta">
+              <ChevronDown size={18} strokeWidth={2.5} aria-hidden />
+            </span>
+          </button>
+        </h2>
+
+        {/* fica no DOM para a altura animar; `inert` tira o conteúdo fechado do teclado */}
+        <div className="diag__corpo" {...(aberto ? {} : { inert: '' })}>
+          <div>
+            {problemas.length === 0 ? (
+              <p className="diag__ok">
+                <Check size={18} strokeWidth={3} aria-hidden /> Nenhum problema detectado agora.
+              </p>
+            ) : (
+              <ul className="diag__list">
+                {problemas.map((p) => (
+                  <li key={p.id} className={p.grave ? 'diag__item diag__item--grave' : 'diag__item'}>
+                    {p.grave ? <TriangleAlert size={20} aria-hidden /> : <CircleAlert size={20} aria-hidden />}
+                    <div>
+                      <strong>{p.titulo}</strong>
+                      <p>{p.causa}</p>
+                      <p>
+                        <b>O que fazer:</b> {p.fazer}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {BLOCOS.map(({ grupo, titulo }) => (
+              <div key={grupo} className="diag__bloco">
+                <h3>{titulo}</h3>
+                <ul className="diag__checks">
+                  {verificacoes
+                    .filter((v) => v.grupo === grupo)
+                    .map((v) => (
+                      <li key={v.nome} className={v.ok === null ? '' : v.ok ? 'ok' : 'ruim'}>
+                        <span className="diag__marca" aria-hidden>
+                          {v.ok === null ? <Minus size={14} /> : v.ok ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} />}
+                        </span>
+                        <span>
+                          <strong>{v.nome}</strong>
+                          <small>{v.ok === null ? 'Não verificado' : v.ok ? 'Funcionando' : 'Com falha'}</small>
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        )}
-        <ul className="diag__checks">
-          {verificacoes.map((v) => (
-            <li key={v.nome} className={v.ok === null ? '' : v.ok ? 'ok' : 'ruim'}>
-              {v.ok === null ? <Minus size={14} aria-hidden /> : v.ok ? <Check size={14} strokeWidth={3} aria-hidden /> : <X size={14} strokeWidth={3} aria-hidden />}
-              {v.nome}
-              <span className="visually-hidden">{v.ok === null ? ': não verificado' : v.ok ? ': funcionando' : ': com falha'}</span>
-            </li>
-          ))}
-        </ul>
+          </div>
+        </div>
       </section>
 
       <section className="device-card diag">
