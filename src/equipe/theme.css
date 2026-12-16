@@ -807,3 +807,61 @@ body { background: var(--color-bg); }
 .cup-card { flex: 0 0 auto; }
 .cup-card:hover { transform: none; }
 .cup-card .order-card__new-badge { position: static; align-self: flex-start; margin: var(--space-2) var(--space-4) 0; }
+
+/* ----- Menu recolhível ----- */
+.side-toggle {
+  position: fixed;
+  z-index: 22;
+  top: 26px;
+  left: calc(var(--side-width) - 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(36, 20, 60, 0.2);
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  transition: left 0.3s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.side-toggle:hover { background: var(--color-primary); color: #fff; transform: scale(1.1); }
+.side-toggle svg { transition: transform 0.35s ease; }
+.side-collapsed .side-toggle svg { transform: rotate(180deg); }
+.side-nav { transition: width 0.3s ease; }
+.equipe-app { transition: padding-left 0.3s ease; }
+
+@media (min-width: 1001px) {
+  html.side-collapsed,
+  html.side-collapsed .equipe-app { --side-width: 88px; }
+  .side-collapsed .side-nav { padding-left: 12px; padding-right: 12px; }
+  .side-collapsed .side-nav__logo { width: 62px; }
+  .side-collapsed .side-nav__label,
+  .side-collapsed .side-nav__text,
+  .side-collapsed .side-nav__who { display: none; }
+  .side-collapsed .side-nav nav { margin-top: var(--space-4); }
+  .side-collapsed .side-nav__item { justify-content: center; padding: 0; }
+  .side-collapsed .side-nav__item > small {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 20px;
+    padding: 0 5px;
+  }
+  .side-collapsed .side-nav__user { flex-direction: column; padding: 8px 0; }
+}
+@media (max-width: 1000px) {
+  .side-toggle { display: none; }
+}
+@media print {
+  .side-toggle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-toggle,
+  .side-toggle svg,
+  .side-nav,
+  .equipe-app { transition: none; }
+}

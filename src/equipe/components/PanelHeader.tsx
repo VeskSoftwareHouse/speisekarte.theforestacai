@@ -1,6 +1,6 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import AnimatedLogo from '../../mesa/components/AnimatedLogo'
-import { ChartColumn, ClipboardList, LogOut, Menu, Package, Users, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
+import { ChartColumn, ChevronLeft, ClipboardList, LogOut, Menu, Package, Users, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
 
 export type PanelTab = 'pedidos' | 'cardapio' | 'estoque' | 'relatorios' | 'usuarios' | 'conexao'
 
@@ -29,6 +29,9 @@ const SUBTITULOS: Record<PanelTab, string> = {
   conexao: 'Totem e maquininha em tempo real',
 }
 
+/** Preferência de cada aparelho: menu aberto ou só com os ícones. */
+const CHAVE_MENU = 'painel-menu-recolhido'
+
 interface Props {
   tab: PanelTab
   onTabChange: (tab: PanelTab) => void
@@ -56,11 +59,29 @@ export default function PanelHeader({
   const [menuOpen, setMenuOpen] = useState(false)
   const atual = PANEL_TABS.find((item) => item.id === tab) ?? PANEL_TABS[0]
   const IconeAtual = atual.icon
+  const [recolhido, setRecolhido] = useState(() => localStorage.getItem(CHAVE_MENU) === '1')
+
+  // A classe vai no <html> porque a largura do menu também move o conteúdo.
+  useEffect(() => {
+    document.documentElement.classList.toggle('side-collapsed', recolhido)
+    localStorage.setItem(CHAVE_MENU, recolhido ? '1' : '0')
+  }, [recolhido])
 
   return (
     <>
     {/* Menu lateral fixo nas telas largas; nas estreitas some e dá lugar ao
         botão de menu do topo (ver theme.css). */}
+    <button
+      type="button"
+      className="side-toggle"
+      onClick={() => setRecolhido((v) => !v)}
+      aria-label={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+      aria-expanded={!recolhido}
+      title={recolhido ? 'Expandir o menu' : 'Recolher o menu'}
+    >
+      <ChevronLeft size={18} strokeWidth={2.5} aria-hidden />
+    </button>
+
     <aside className="side-nav">
       <span className="side-nav__aurora" aria-hidden />
 
@@ -84,6 +105,7 @@ export default function PanelHeader({
             className={`side-nav__item ${tab === id ? 'side-nav__item--active' : ''}`}
             style={{ '--delay': `${80 + i * 60}ms` } as CSSProperties}
             aria-current={tab === id ? 'page' : undefined}
+            title={recolhido ? label : undefined}
             onClick={() => onTabChange(id)}
           >
             <span className="side-nav__icon">

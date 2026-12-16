@@ -171,7 +171,7 @@ export default function PreparoBoard(props: Props) {
         titulo="Meus copos"
         icon={ChefHat}
         total={meus.length}
-        vazio={!loading && meus.length === 0 ? 'Toque em "Iniciar preparação" num copo' : null}
+        vazio={!loading && meus.length === 0 ? 'Toque em "Iniciar preparação" numa comanda' : null}
       >
         {comandas(meus)}
       </Coluna>
