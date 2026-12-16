@@ -1,3 +1,5 @@
+import { registrarFalhaServidor } from './_errorLog.js'
+
 const sumupApiKey = process.env.SUMUP_API_KEY
 const sumupMerchantCode = process.env.SUMUP_MERCHANT_CODE
 const sumupAffiliateKey = process.env.SUMUP_AFFILIATE_KEY
@@ -72,6 +74,10 @@ export async function startReaderCheckout(
     // investigar uma recusa depende de reproduzi-la com alguém esperando no
     // balcão — foi assim que se descobriu a maquininha pareada em outra conta.
     const body = await readerRes.json().catch(() => null)
+    registrarFalhaServidor(
+      'pagamento',
+      `A SumUp recusou a cobrança na maquininha (HTTP ${readerRes.status}): ${sumupError(body) ?? 'sem motivo informado'}`,
+    )
     console.error('SumUp recusou a cobrança na maquininha', {
       orderId,
       status: readerRes.status,
@@ -81,6 +87,7 @@ export async function startReaderCheckout(
     })
     return false
   } catch (err) {
+    registrarFalhaServidor('pagamento', `A maquininha não respondeu: ${err instanceof Error ? err.message : String(err)}`)
     console.error('Maquininha não respondeu', {
       orderId,
       reader: readerId,

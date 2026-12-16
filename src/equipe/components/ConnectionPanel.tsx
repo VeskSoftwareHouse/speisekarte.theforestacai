@@ -1,26 +1,12 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity, Battery, Check, Clock, Cpu, Fingerprint, Hash, Loader, Monitor, RefreshCw, Smartphone, Tablet, Tag,
   TriangleAlert, Wifi, type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '@shared/supabaseClient'
 import { TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
-
-interface Reader {
-  papel: 'totem' | 'balanca'
-  idFinal: string
-  erro?: string
-  nome?: string | null
-  modelo?: string | null
-  serie?: string | null
-  pareamento?: string | null
-  online?: boolean
-  estado?: string | null
-  bateria?: number | null
-  rede?: string | null
-  firmware?: string | null
-  ultimaAtividade?: string | null
-}
+import { diagnosticar, type Reader } from '../diagnostico'
+import DiagnosticPanel, { type Evento } from './DiagnosticPanel'
 
 type Tom = 'ok' | 'ruim' | 'espera'
 
@@ -42,6 +28,23 @@ const ESTADO: Record<string, string> = {
   WAITING_FOR_PIN: 'Aguardando PIN',
   WAITING_FOR_SIGNATURE: 'Aguardando assinatura',
   UPDATING_FIRMWARE: 'Atualizando o sistema',
+}
+
+/** O que o painel lembra neste aparelho entre uma visita e outra à aba. */
+const MEMORIA = 'painel-conexao'
+
+interface Memoria {
+  eventos: Evento[]
+  totemVisto: TotemPresence | null
+  bateria: number | null
+}
+
+function lerMemoria(): Memoria {
+  try {
+    return { eventos: [], totemVisto: null, bateria: null, ...JSON.parse(localStorage.getItem(MEMORIA) ?? '{}') }
+  } catch {
+    return { eventos: [], totemVisto: null, bateria: null }
+  }
 }
 
 function hora(iso?: string | null) {
@@ -153,7 +156,12 @@ function Linhas({ dados }: { dados: [string, ReactNode][] }) {
 export default function ConnectionPanel({ accessToken }: { accessToken: string }) {
   const [totems, setTotems] = useState<TotemPresence[]>([])
   const [canalOk, setCanalOk] = useState(false)
-  const [vistoPorUltimo, setVistoPorUltimo] = useState<TotemPresence | null>(null)
+  const [memoria, setMemoria] = useState(lerMemoria)
+  const vistoPorUltimo = memoria.totemVisto
+  const [falhasServidor, setFalhasServidor] = useState<{ em: string; texto: string }[]>([])
+  const [saude, setSaude] = useState<Record<string, string> | null>(null)
+  const [online, setOnline] = useState(() => navigator.onLine)
+  const anterior = useRef<Record<string, boolean>>({})
   const [readers, setReaders] = useState<Reader[] | null>(null)
   const [consultadoEm, setConsultadoEm] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -169,7 +177,7 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
           metas.reduce((a, b) => (a.enviadoEm > b.enviadoEm ? a : b)),
         )
         setTotems(lista)
-        if (lista.length > 0) setVistoPorUltimo(lista[0])
+        if (lista.length > 0) setMemoria((m) => ({ ...m, totemVisto: lista[0] }))
       })
       .subscribe((status) => setCanalOk(status === 'SUBSCRIBED'))
     return () => {
@@ -182,8 +190,11 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
     try {
       const res = await fetch('/api/device-status', { headers: { Authorization: `Bearer ${accessToken}` } })
       if (!res.ok) throw new Error(res.status === 401 ? 'Sessão expirada: saia e entre de novo.' : `Erro ${res.status}`)
-      const data = (await res.json()) as { readers: Reader[]; consultadoEm: string }
+      const data = (await res.json()) as { readers: Reader[]; falhas?: { em: string; texto: string }[]; consultadoEm: string }
       setReaders(data.readers)
+      setFalhasServidor(data.falhas ?? [])
+      const bateria = data.readers.find((r) => r.papel === 'totem')?.bateria
+      if (bateria != null) setMemoria((m) => ({ ...m, bateria }))
       setConsultadoEm(data.consultadoEm)
       setErro(null)
     } catch (e) {
@@ -200,6 +211,35 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
     }, POLL_MS)
     return () => clearInterval(id)
   }, [consultar])
+
+  useEffect(() => {
+    const mudou = () => setOnline(navigator.onLine)
+    window.addEventListener('online', mudou)
+    window.addEventListener('offline', mudou)
+    return () => {
+      window.removeEventListener('online', mudou)
+      window.removeEventListener('offline', mudou)
+    }
+  }, [])
+
+  useEffect(() => {
+    const ler = () =>
+      fetch('/api/health')
+        .then((r) => (r.ok ? r.json() : null))
+        .then(setSaude)
+        .catch(() => setSaude(null))
+    ler()
+    const id = setInterval(ler, 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MEMORIA, JSON.stringify(memoria))
+    } catch {
+      /* sem espaço ou bloqueado: o registro vale só enquanto a aba está aberta */
+    }
+  }, [memoria])
 
   const totem = totems[0] ?? null
   const info = totem ?? vistoPorUltimo
@@ -222,6 +262,39 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
           ? 'O totem não está respondendo.'
           : 'A maquininha está sem conexão: o pagamento no totem vai falhar.',
   }[tomGeral]
+
+  const { problemas, verificacoes } = diagnosticar({
+    online,
+    canalOk,
+    erroConsulta: erro,
+    saude,
+    totem,
+    totemVisto: memoria.totemVisto,
+    telas: totems.length,
+    readers,
+    ultimaBateria: memoria.bateria,
+  })
+
+  // Cada problema que aparece ou some vira uma linha no registro do painel.
+  const chaves = problemas.map((p) => `${p.id}|${p.titulo}`).join('\n')
+  const conhecido = !!readers && !!saude
+  useEffect(() => {
+    if (!conhecido) return
+    const agora = new Date().toISOString()
+    const atuais: Record<string, boolean> = Object.fromEntries(chaves.split('\n').filter(Boolean).map((k) => [k, true]))
+    const novos: Evento[] = [
+      ...Object.keys(atuais).filter((k) => !anterior.current[k]).map((k) => ({ em: agora, origem: 'Painel' as const, texto: k.split('|')[1] })),
+      ...Object.keys(anterior.current).filter((k) => !atuais[k]).map((k) => ({ em: agora, origem: 'Painel' as const, texto: `Resolvido: ${k.split('|')[1]}` })),
+    ]
+    anterior.current = atuais
+    if (novos.length) setMemoria((m) => ({ ...m, eventos: [...novos, ...m.eventos].slice(0, 80) }))
+  }, [chaves, conhecido])
+
+  const eventos: Evento[] = [
+    ...memoria.eventos,
+    ...(info?.falhas ?? []).map((f) => ({ em: f.em, origem: 'Totem' as const, texto: f.texto, vezes: f.vezes })),
+    ...falhasServidor.map((f) => ({ em: f.em, origem: 'Servidor' as const, texto: f.texto })),
+  ].sort((a, b) => b.em.localeCompare(a.em))
 
   const fatosLeitor = (r: Reader): [string, ReactNode][] => [
     ['Situação', r.online ? (ESTADO[r.estado ?? ''] ?? r.estado) : 'Desligada ou fora da tela API'],
@@ -252,6 +325,13 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
           <RefreshCw size={18} aria-hidden className={atualizando ? 'admin-spin' : ''} /> Atualizar agora
         </button>
       </div>
+
+      <DiagnosticPanel
+        problemas={problemas}
+        verificacoes={verificacoes}
+        eventos={eventos}
+        onClear={() => setMemoria((m) => ({ ...m, eventos: [] }))}
+      />
 
       <div className="connection__devices">
         <section className="device-card">

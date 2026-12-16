@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient'
+import { capturarFalhas, lerFalhas, registrarFalha, type Falha } from './totemLog'
 
 /**
  * Presença do totem em tempo real (Supabase Realtime Presence): o totem se
@@ -19,6 +20,8 @@ export interface TotemPresence {
   navegador: string
   telaCheia: boolean
   atividade: string
+  /** Falhas recentes registradas no aparelho (ausente em versões antigas). */
+  falhas?: Falha[]
 }
 
 const HEARTBEAT_MS = 20_000
@@ -30,6 +33,7 @@ let publicar: (() => void) | null = null
 /** A tela em que o cliente está; vai junto no próximo sinal. */
 export function setTotemActivity(next: string) {
   atividade = next
+  if (next === 'payment_failed') registrarFalha('pagamento', 'Pagamento não concluído (tela de falha mostrada ao cliente)')
   publicar?.()
 }
 
@@ -66,9 +70,12 @@ export function announceTotem() {
       navegador: `Chrome ${/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] ?? '?'}`,
       telaCheia: Boolean(document.fullscreenElement),
       atividade,
+      falhas: lerFalhas(),
     }
     void channel.track(info)
   }
+
+  capturarFalhas(() => publicar?.())
 
   channel.subscribe((status) => {
     pronto = status === 'SUBSCRIBED'

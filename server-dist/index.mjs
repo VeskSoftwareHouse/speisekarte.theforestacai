@@ -1935,6 +1935,16 @@ async function handler2(req, res) {
 import { timingSafeEqual } from "node:crypto";
 import { createClient as createClient4 } from "@supabase/supabase-js";
 
+// api/_errorLog.ts
+var falhas = [];
+function registrarFalhaServidor(tipo, texto) {
+  falhas.push({ em: (/* @__PURE__ */ new Date()).toISOString(), tipo, texto: texto.slice(0, 200) });
+  if (falhas.length > 30) falhas.shift();
+}
+function falhasDoServidor() {
+  return [...falhas];
+}
+
 // api/_sumupReader.ts
 var sumupApiKey = process.env.SUMUP_API_KEY;
 var sumupMerchantCode = process.env.SUMUP_MERCHANT_CODE;
@@ -1975,6 +1985,10 @@ async function startReaderCheckout(readerId2, orderId, total, description) {
     );
     if (readerRes.ok) return true;
     const body = await readerRes.json().catch(() => null);
+    registrarFalhaServidor(
+      "pagamento",
+      `A SumUp recusou a cobran\xE7a na maquininha (HTTP ${readerRes.status}): ${sumupError(body) ?? "sem motivo informado"}`
+    );
     console.error("SumUp recusou a cobran\xE7a na maquininha", {
       orderId,
       status: readerRes.status,
@@ -1984,6 +1998,7 @@ async function startReaderCheckout(readerId2, orderId, total, description) {
     });
     return false;
   } catch (err) {
+    registrarFalhaServidor("pagamento", `A maquininha n\xE3o respondeu: ${err instanceof Error ? err.message : String(err)}`);
     console.error("Maquininha n\xE3o respondeu", {
       orderId,
       reader: readerId2,
@@ -2440,7 +2455,7 @@ async function handler7(req, res) {
     }
   }
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ readers, consultadoEm: (/* @__PURE__ */ new Date()).toISOString() });
+  res.status(200).json({ readers, falhas: falhasDoServidor(), consultadoEm: (/* @__PURE__ */ new Date()).toISOString() });
 }
 
 // api/health.ts
@@ -3142,8 +3157,10 @@ async function handleApi(req, res, url) {
   }
   try {
     await handler15(r, decorate(res));
+    if (res.statusCode >= 500) registrarFalhaServidor("codigo", `/api/${name} respondeu ${res.statusCode}`);
   } catch (e) {
     console.error(`[api/${name}]`, e);
+    registrarFalhaServidor("codigo", `/api/${name} quebrou: ${e instanceof Error ? e.message : String(e)}`);
     if (!res.headersSent) sendJson(res, 500, { error: "Erro interno." });
     else res.end();
   }

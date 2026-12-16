@@ -28,6 +28,7 @@ import sumupConfirmPayment from '../api/sumup-confirm-payment'
 import sumupCreateCheckout from '../api/sumup-create-checkout'
 import translate from '../api/translate'
 import tucoVoz from '../api/tuco-voz'
+import { registrarFalhaServidor } from '../api/_errorLog'
 
 type Handler = (req: any, res: any) => unknown | Promise<unknown>
 
@@ -142,8 +143,10 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL) {
 
   try {
     await handler(r, decorate(res))
+    if (res.statusCode >= 500) registrarFalhaServidor('codigo', `/api/${name} respondeu ${res.statusCode}`)
   } catch (e) {
     console.error(`[api/${name}]`, e)
+    registrarFalhaServidor('codigo', `/api/${name} quebrou: ${e instanceof Error ? e.message : String(e)}`)
     if (!res.headersSent) sendJson(res, 500, { error: 'Erro interno.' })
     else res.end()
   }

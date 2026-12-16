@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from './_http'
 import { requireCaller } from './_auth.js'
+import { falhasDoServidor } from './_errorLog.js'
 
 /**
  * Estado das maquininhas para a aba "Conexão" do painel. Só para a equipe
@@ -77,5 +78,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   res.setHeader('Cache-Control', 'no-store')
-  res.status(200).json({ readers, consultadoEm: new Date().toISOString() })
+  res.status(200).json({ readers, falhas: falhasDoServidor(), consultadoEm: new Date().toISOString() })
 }
