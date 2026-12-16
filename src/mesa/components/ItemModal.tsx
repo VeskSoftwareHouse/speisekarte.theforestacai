@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { X, Minus, Plus } from 'lucide-react'
+import { X, Minus, Plus, Sparkles } from 'lucide-react'
 import type { MenuItemWithModifiers, ModifierGroup, ModifierOption, SelectedModifierOption } from '@shared/types'
 import { formatCHF } from '@shared/format'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -128,8 +128,9 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
             const limite = group.max_inclusos
             const usados = inclusosEscolhidos(group)
             const noLimite = limite != null && usados >= limite
-            const inclusas = limite != null ? group.options.filter((o) => o.preco_adicional <= 0) : group.options
-            const premium = limite != null ? group.options.filter((o) => o.preco_adicional > 0) : []
+            // Os pagos são os premium e ficam num bloco próprio, com ou sem limite de inclusos.
+            const inclusas = group.options.filter((o) => o.preco_adicional <= 0)
+            const premium = group.options.filter((o) => o.preco_adicional > 0)
 
             const renderOption = (option: ModifierOption) => {
               const qtd = quantidades[option.id] ?? 0
@@ -151,13 +152,20 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
                 .join(' ')
               const conteudo = (
                 <>
-                  {option.foto_url && (
+                  {option.foto_url ? (
                     <img className="option-pill__photo" {...optionPhoto(option.foto_url)} alt="" loading="lazy" />
+                  ) : (
+                    // sem foto, a inicial ocupa o lugar e os nomes seguem alinhados
+                    <span className="option-pill__photo option-pill__photo--vazia" aria-hidden>
+                      {(translatedField(option.nome_i18n, lang, option.nome) ?? option.nome).charAt(0)}
+                    </span>
                   )}
-                  {translatedField(option.nome_i18n, lang, option.nome)}
-                  {option.preco_adicional > 0 && (
-                    <span className="option-pill__price">+{formatCHF(option.preco_adicional)}</span>
-                  )}
+                  <span className="option-pill__label">
+                    {translatedField(option.nome_i18n, lang, option.nome)}
+                    {option.preco_adicional > 0 && (
+                      <span className="option-pill__price">+{formatCHF(option.preco_adicional)}</span>
+                    )}
+                  </span>
                 </>
               )
 
@@ -242,6 +250,14 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
                         <strong>{t('upsellTitle')}</strong>
                         <span>{t('upsellBody')}</span>
                       </div>
+                    )}
+                    {inclusas.length > 0 && (
+                      <p className="modal__premium-divider">
+                        <span>
+                          <Sparkles size={14} strokeWidth={2.2} aria-hidden />
+                          Premium
+                        </span>
+                      </p>
                     )}
                     <div className="modal__options modal__options--premium">{premium.map(renderOption)}</div>
                   </>

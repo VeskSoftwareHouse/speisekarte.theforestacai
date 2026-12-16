@@ -2927,3 +2927,70 @@ html[data-totem] .cart-panel__footer .btn {
 html[data-totem] .sidebar__divider {
   display: none;
 }
+
+/* ===== Adicionais em grade, com os premium separados ===== */
+/* Grade no lugar da fila que quebrava: todos do mesmo tamanho, em colunas. */
+.modal__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.modal__options .option-pill {
+  min-width: 0;
+  padding: 6px 10px 6px 8px;
+  border-radius: 18px;
+  text-align: left;
+  line-height: 1.25;
+  font-size: 1rem;
+}
+.option-pill__label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.option-pill__photo--vazia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1ecfd;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.modal__premium-divider {
+  display: flex;
+  align-items: center;
+  margin: 18px 0 8px;
+  color: #9a6b00;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.modal__premium-divider::before,
+.modal__premium-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e3c271);
+}
+.modal__premium-divider::after { transform: scaleX(-1); }
+.modal__premium-divider span { display: flex; align-items: center; margin: 0 12px; }
+.modal__premium-divider svg { margin-right: 6px; }
+.modal__options--premium { margin-top: 0; padding: 3px; }
+.modal__options--premium .option-pill:not(.option-pill--active) {
+  border-color: #ecd8a0;
+  background: #fffcf3;
+}
+.modal__options--premium .option-pill:not(.option-pill--active) .option-pill__price { color: #9a6b00; font-weight: 700; }
+/* Nomes compridos em alemão: foto e letra um pouco menores para caberem inteiros. */
+.modal__options .option-pill__photo { width: 42px; height: 42px; }
+.option-pill__label { hyphens: auto; }
+@media (max-width: 480px) {
+  .modal__options .option-pill { font-size: 0.9rem; gap: 6px; }
+  .modal__options .option-pill__photo { width: 34px; height: 34px; }
+}
+@media (max-width: 480px) {
+  .modal__options .option-pill { padding: 6px 4px 6px 6px; }
+}
