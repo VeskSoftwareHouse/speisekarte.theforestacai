@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { setTotemActivity } from '@shared/totemPresence'
 import DashboardScreen from './components/DashboardScreen'
 import OrderSummaryScreen from './components/OrderSummaryScreen'
 import ConfirmationScreen from './components/ConfirmationScreen'
@@ -40,6 +41,8 @@ const CASH_POLL_INTERVAL_MS = 3_000
 
 export default function App() {
   const [view, setView] = useState<View>('dashboard')
+  // Vai para a aba Conexão do painel, quando este aparelho é o totem.
+  useEffect(() => setTotemActivity(view), [view])
   const [cart, setCart] = useState<CartItem[]>([])
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)

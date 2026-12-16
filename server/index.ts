@@ -20,6 +20,7 @@ import balancaPedido from '../api/balanca-pedido'
 import cancelOrder from '../api/cancel-order'
 import createCashOrder from '../api/create-cash-order'
 import createTwintOrder from '../api/create-twint-order'
+import deviceStatus from '../api/device-status'
 import health from '../api/health'
 import orderStatus from '../api/order-status'
 import receipt from '../api/receipt'
@@ -37,6 +38,7 @@ const routes: Record<string, Handler> = {
   'cancel-order': cancelOrder,
   'create-cash-order': createCashOrder,
   'create-twint-order': createTwintOrder,
+  'device-status': deviceStatus,
   health,
   'order-status': orderStatus,
   receipt,

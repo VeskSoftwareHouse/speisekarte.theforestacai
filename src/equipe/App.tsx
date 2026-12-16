@@ -17,6 +17,7 @@ import EstoqueManager from './components/EstoqueManager'
 import AssistantChat from './components/AssistantChat'
 import LoginScreen from './components/LoginScreen'
 import ReportsPanel from './components/ReportsPanel'
+import ConnectionPanel from './components/ConnectionPanel'
 import PanelHeader, { type PanelTab } from './components/PanelHeader'
 import { toDateKey, toMonthKey } from './dateUtils'
 
@@ -130,6 +131,8 @@ export default function App() {
       {tab === 'estoque' && <EstoqueManager currentUserId={user!.id} />}
 
       {tab === 'relatorios' && <ReportsPanel />}
+
+      {tab === 'conexao' && <ConnectionPanel accessToken={session.access_token} />}
 
       {tab === 'pedidos' && (
         <>

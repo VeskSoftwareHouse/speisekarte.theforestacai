@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { ChartColumn, ClipboardList, LogOut, Menu, Package, UtensilsCrossed, X, type LucideIcon } from 'lucide-react'
+import { ChartColumn, ClipboardList, LogOut, Menu, Package, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
 
-export type PanelTab = 'pedidos' | 'cardapio' | 'estoque' | 'relatorios'
+export type PanelTab = 'pedidos' | 'cardapio' | 'estoque' | 'relatorios' | 'conexao'
 
 /**
- * As três telas do painel, lado a lado no topo. São destinos, não interruptores:
+ * As telas do painel, lado a lado no topo. São destinos, não interruptores:
  * clicar em "Cardápio" leva ao cardápio, e a aba acesa diz onde a pessoa está.
  * Antes cada botão ligava e desligava a própria tela, e a única forma de voltar
  * ao quadro era um quarto botão que trocava de nome no meio do caminho.
@@ -14,6 +14,7 @@ export const PANEL_TABS: { id: PanelTab; label: string; icon: LucideIcon }[] = [
   { id: 'cardapio', label: 'Cardápio', icon: UtensilsCrossed },
   { id: 'estoque', label: 'Estoque', icon: Package },
   { id: 'relatorios', label: 'Relatórios', icon: ChartColumn },
+  { id: 'conexao', label: 'Conexão', icon: Wifi },
 ]
 
 interface Props {

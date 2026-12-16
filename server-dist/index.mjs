@@ -2389,8 +2389,62 @@ async function handler6(req, res) {
   res.status(200).json({ orderId: order.id, total });
 }
 
-// api/health.ts
+// api/device-status.ts
+async function sumup(path2) {
+  const r = await fetch(`https://api.sumup.com/v0.1/merchants/${process.env.SUMUP_MERCHANT_CODE}${path2}`, {
+    headers: { Authorization: `Bearer ${process.env.SUMUP_API_KEY}` },
+    signal: AbortSignal.timeout(8e3)
+  });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => null) };
+}
+async function describe(papel, readerId2) {
+  const base = { papel, idFinal: readerId2.slice(-6) };
+  try {
+    const [info, status] = await Promise.all([
+      sumup(`/readers/${readerId2}`),
+      sumup(`/readers/${readerId2}/status`)
+    ]);
+    if (!status.ok) return { ...base, erro: `A SumUp n\xE3o reconheceu esta maquininha (HTTP ${status.status}).` };
+    const d = status.body?.data ?? {};
+    return {
+      ...base,
+      nome: info.body?.name ?? null,
+      modelo: info.body?.device?.model ?? null,
+      serie: info.body?.device?.identifier ?? null,
+      pareamento: info.body?.status ?? null,
+      online: d.status === "ONLINE",
+      estado: d.state ?? null,
+      bateria: typeof d.battery_level === "number" ? Math.round(d.battery_level) : null,
+      rede: d.connection_type ?? null,
+      firmware: d.firmware_version ?? null,
+      ultimaAtividade: d.last_activity ?? null
+    };
+  } catch {
+    return { ...base, erro: "A SumUp n\xE3o respondeu a tempo." };
+  }
+}
 async function handler7(req, res) {
+  if (req.method !== "GET") {
+    res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
+    return;
+  }
+  if (!await requireCaller(req)) {
+    res.status(401).json({ error: "Fa\xE7a login no painel." });
+    return;
+  }
+  const readers = [];
+  if (process.env.SUMUP_API_KEY && process.env.SUMUP_MERCHANT_CODE) {
+    if (process.env.SUMUP_READER_ID) readers.push(await describe("totem", process.env.SUMUP_READER_ID));
+    if (process.env.SUMUP_READER_ID_BALANCA) {
+      readers.push(await describe("balanca", process.env.SUMUP_READER_ID_BALANCA));
+    }
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({ readers, consultadoEm: (/* @__PURE__ */ new Date()).toISOString() });
+}
+
+// api/health.ts
+async function handler8(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2444,7 +2498,7 @@ async function handler7(req, res) {
 import { createClient as createClient8 } from "@supabase/supabase-js";
 var supabaseUrl8 = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 var serviceRoleKey7 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-async function handler8(req, res) {
+async function handler9(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2473,7 +2527,7 @@ async function handler8(req, res) {
 import { createClient as createClient9 } from "@supabase/supabase-js";
 var supabaseUrl9 = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 var serviceRoleKey8 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-async function handler9(req, res) {
+async function handler10(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2607,7 +2661,7 @@ function describePaymentMethod(source) {
   const brand = typeof tx.card?.type === "string" ? tx.card.type : null;
   return brand ? `${base} \xB7 ${brand}` : base;
 }
-async function handler10(req, res) {
+async function handler11(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2709,7 +2763,7 @@ var sumupApiKey4 = process.env.SUMUP_API_KEY;
 var sumupMerchantCode4 = process.env.SUMUP_MERCHANT_CODE;
 var sumupReaderId = process.env.SUMUP_READER_ID;
 var sumupAffiliateKey2 = process.env.SUMUP_AFFILIATE_KEY;
-async function handler11(req, res) {
+async function handler12(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2867,7 +2921,7 @@ function buildSchema(fields) {
     required: [...TARGET_LANGS]
   };
 }
-async function handler12(req, res) {
+async function handler13(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2924,7 +2978,7 @@ var geminiApiKey3 = process.env.GEMINI_API_KEY;
 var MODEL2 = "gemini-3.1-flash-tts-preview";
 var VOZ = "Puck";
 var MAX_CARACTERES = 1500;
-async function handler13(req, res) {
+async function handler14(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2994,13 +3048,14 @@ var routes = {
   "cancel-order": handler4,
   "create-cash-order": handler5,
   "create-twint-order": handler6,
-  health: handler7,
-  "order-status": handler8,
-  receipt: handler9,
-  "sumup-confirm-payment": handler10,
-  "sumup-create-checkout": handler11,
-  translate: handler12,
-  "tuco-voz": handler13
+  "device-status": handler7,
+  health: handler8,
+  "order-status": handler9,
+  receipt: handler10,
+  "sumup-confirm-payment": handler11,
+  "sumup-create-checkout": handler12,
+  translate: handler13,
+  "tuco-voz": handler14
 };
 var root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 var distDir = path.join(root, "dist");
@@ -3068,8 +3123,8 @@ function decorate(res) {
 }
 async function handleApi(req, res, url) {
   const name = url.pathname.replace(/^\/api\//, "").replace(/\/$/, "");
-  const handler14 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
-  if (!handler14) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
+  const handler15 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
+  if (!handler15) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
   const r = req;
   r.query = Object.fromEntries(url.searchParams);
   r.body = void 0;
@@ -3086,7 +3141,7 @@ async function handleApi(req, res, url) {
     }
   }
   try {
-    await handler14(r, decorate(res));
+    await handler15(r, decorate(res));
   } catch (e) {
     console.error(`[api/${name}]`, e);
     if (!res.headersSent) sendJson(res, 500, { error: "Erro interno." });
