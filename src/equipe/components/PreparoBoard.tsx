@@ -93,7 +93,14 @@ export default function PreparoBoard(props: Props) {
   const disponiveis = copos.filter((c) => c.cup.status === 'disponivel')
   const emPreparo = copos.filter((c) => c.cup.status === 'em_preparo')
   const meus = emPreparo.filter((c) => c.cup.responsavel_id === userId)
-  const prontos = orders.filter((o) => o.status === 'pronto')
+  // Pronto continua só com quem preparou, até a entrega (aí vai para Concluídos,
+  // que todos veem). Sem responsável registrado, aparece para todos — senão
+  // ninguém conseguiria entregar.
+  const prontos = orders.filter((o) => {
+    if (o.status !== 'pronto') return false
+    const donos = (cupsPorPedido[o.id] ?? []).map((c) => c.responsavel_id).filter(Boolean)
+    return donos.length === 0 || donos.includes(userId)
+  })
 
   // Uma comanda por pedido, na ordem de chegada.
   const comandas = (lista: CopoDaFila[]) => {
