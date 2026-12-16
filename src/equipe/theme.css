@@ -68,27 +68,7 @@ body { background: var(--color-bg); }
   padding-bottom: var(--space-4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.side-nav__logo { width: 112px; }
-.side-nav__brand p {
-  margin: 0;
-  color: #b7a6dd;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  text-align: center;
-}
-.side-nav__brand strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  letter-spacing: 0.12em;
-  background: linear-gradient(100deg, #fff 30%, var(--color-gold-light) 50%, #fff 70%) 0 0 / 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: brand-shine 7s linear infinite;
-}
+.side-nav__logo { width: 172px; }
 @keyframes brand-shine {
   0%, 55% { background-position: 100% 0; }
   85%, 100% { background-position: 0 0; }
@@ -245,8 +225,7 @@ body { background: var(--color-bg); }
 /* Telas baixas (notebook, tablet deitado): a marca encolhe para o menu caber. */
 @media (max-height: 900px) {
   .side-nav { --item-h: 48px; }
-  .side-nav__brand { flex-direction: row; justify-content: center; }
-  .side-nav__logo { width: 64px; }
+  .side-nav__logo { width: 124px; }
   .side-nav__label { margin-top: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {

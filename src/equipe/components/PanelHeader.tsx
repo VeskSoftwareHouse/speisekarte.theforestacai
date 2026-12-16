@@ -68,10 +68,6 @@ export default function PanelHeader({
         <div className="side-nav__logo">
           <AnimatedLogo />
         </div>
-        <p>
-          The Forest
-          <strong>Açaí</strong>
-        </p>
       </div>
 
       <p className="side-nav__label">Menu</p>
