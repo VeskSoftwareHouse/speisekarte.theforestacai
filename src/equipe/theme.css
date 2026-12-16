@@ -1275,3 +1275,71 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
   .signin__side { z-index: 1; overflow: visible; }
   .signin__side::before, .signin__side::after { display: none; }
 }
+
+/* ----- Tuco no canto da barra do topo, sem cobrir as colunas ----- */
+.equipe-app { position: relative; }
+/* absolute: acompanha o cabeçalho quando a página rola */
+.equipe-app .assistant-fab,
+.equipe-app .assistant-fab:has(.assistant-fab__mascote) {
+  position: absolute;
+  top: 12px;
+  right: var(--space-5);
+  bottom: auto;
+  width: auto;
+  height: 54px;
+  gap: 10px;
+  padding: 4px 20px 4px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgb(var(--rgb-primary) / 0.18);
+  color: var(--color-primary-dark);
+  animation: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.equipe-app .assistant-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 12px 26px rgb(var(--rgb-primary) / 0.28);
+}
+.equipe-app .assistant-fab__mascote {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+}
+.equipe-app .assistant-fab--open > svg { margin-left: 11px; }
+.assistant-fab__label { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.assistant-fab__label strong { color: var(--color-ink); font-size: 0.95rem; }
+.assistant-fab__label small { color: var(--color-text-muted); font-size: 0.72rem; font-weight: 500; }
+.equipe-app .assistant-panel {
+  top: 92px;
+  bottom: auto;
+  max-height: calc(100vh - 108px);
+  max-height: calc(100dvh - 108px);
+  border-radius: 22px;
+}
+
+/* Telas estreitas: o canto direito já tem o menu e a conta; fica só o tucano ao lado. */
+@media (max-width: 1000px) {
+  .equipe-app .assistant-fab,
+  .equipe-app .assistant-fab:has(.assistant-fab__mascote) { right: 76px; width: 54px; padding: 4px; justify-content: center; }
+  .equipe-app .assistant-fab__label { display: none; }
+  .equipe-app .assistant-fab--open > svg { margin-left: 0; }
+}
+@media print {
+  .equipe-app .assistant-fab { display: none; }
+}
+/* reserva o canto do cabeçalho para o tucano, sem cobrir menu nem conta */
+@media (max-width: 1000px) {
+  .equipe-app .brand-banner { padding-right: 82px; }
+  .equipe-app .assistant-fab,
+  .equipe-app .assistant-fab:has(.assistant-fab__mascote) { right: 14px; }
+}
+/* celular: sem a logo e a contagem, o título cabe ao lado dos botões */
+@media (max-width: 500px) {
+  .equipe-app .brand-banner { padding-left: var(--space-3); padding-right: 74px; gap: var(--space-2); }
+  .equipe-app .brand-banner__logo,
+  .equipe-app .brand-banner__value small { display: none; }
+}

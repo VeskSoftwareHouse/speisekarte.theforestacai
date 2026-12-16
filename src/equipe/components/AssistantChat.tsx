@@ -166,6 +166,10 @@ export default function AssistantChat({ accessToken }: Props) {
         ) : (
           <video className="assistant-fab__mascote" src="/brand/mascote-tuco.mp4" autoPlay loop muted playsInline />
         )}
+        <span className="assistant-fab__label" aria-hidden>
+          <strong>{open ? 'Fechar' : 'Tuco'}</strong>
+          {!open && <small>Seu assistente</small>}
+        </span>
       </button>
 
       {open && (
