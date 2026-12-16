@@ -892,3 +892,12 @@ body { background: var(--color-bg); }
 }
 .admin-panel--categories .admin-category-row__count { flex: 0 0 auto; min-width: 28px; }
 .admin-panel--categories .admin-category-row__actions { gap: 4px; }
+
+/* Janelas com formulário comprido: o corpo rola e o botão de salvar fica alcançável. */
+.admin-modal > .admin-modal__header { flex-shrink: 0; }
+.admin-modal > .admin-form {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-modal > .admin-form > * { flex-shrink: 0; }
