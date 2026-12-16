@@ -28,6 +28,8 @@ interface Props {
   ocupados: Set<string>
   isNew: boolean
   onAcao: (acao: AcaoCopo, cupId: string, paraId?: string) => void
+  /** Pega todos os copos livres da comanda num toque só. */
+  onIniciar: (cupIds: string[]) => void
   onSeen: (orderId: string) => void
   onPrint: (order: OrderWithItems) => void
   onRequestDelete: (order: OrderWithItems) => void
@@ -37,6 +39,7 @@ interface Props {
 /** A comanda de um pedido: um cabeçalho só, e cada copo com a própria ação. */
 export default function CupCard({ copos, now, isNew, ...props }: Props) {
   const { order, prontos, total } = copos[0]
+  const livres = copos.filter((c) => c.cup.status === 'disponivel').map((c) => c.cup.id)
   const espera = Math.floor((now.getTime() - new Date(order.criado_em).getTime()) / 60000)
 
   return (
@@ -83,6 +86,21 @@ export default function CupCard({ copos, now, isNew, ...props }: Props) {
       {copos.map((copo) => (
         <Copo key={copo.cup.id} copo={copo} now={now} {...props} />
       ))}
+
+      {livres.length > 0 && (
+        <footer className="order-card__footer">
+          <button
+            className="btn btn-primary btn-block"
+            disabled={livres.some((id) => props.ocupados.has(id))}
+            onClick={() => {
+              props.onSeen(order.id)
+              props.onIniciar(livres)
+            }}
+          >
+            Iniciar preparação →
+          </button>
+        </footer>
+      )}
     </article>
   )
 }
@@ -94,10 +112,9 @@ function Copo({
   equipe,
   ocupados,
   onAcao,
-  onSeen,
   ingredientesCopoPronto,
 }: Omit<Props, 'copos' | 'isNew'> & { copo: CopoDaFila }) {
-  const { cup, order, item, posicao, total } = copo
+  const { cup, item, posicao, total } = copo
   const ocupado = ocupados.has(cup.id)
   const meu = cup.responsavel_id === userId
   const emPreparo = cup.status === 'em_preparo'
@@ -130,21 +147,8 @@ function Copo({
         </div>
       </div>
 
-      <footer className="order-card__footer">
-        {cup.status === 'disponivel' && (
-          <button
-            className="btn btn-primary btn-block"
-            disabled={ocupado}
-            onClick={() => {
-              onSeen(order.id)
-              onAcao('pegar_copo', cup.id)
-            }}
-          >
-            Iniciar preparação →
-          </button>
-        )}
-        {emPreparo && (
-          <>
+      {emPreparo && (
+        <footer className="order-card__footer">
             {meu ? (
               <button className="btn btn-primary btn-block" disabled={ocupado} onClick={() => onAcao('concluir_copo', cup.id)}>
                 Copo pronto ✓
@@ -178,9 +182,8 @@ function Copo({
                 </select>
               )}
             </div>
-          </>
-        )}
-      </footer>
+        </footer>
+      )}
     </section>
   )
 }

@@ -99,11 +99,32 @@ export function useCups(selectedDateKey: string) {
     [buscar],
   )
 
+  /**
+   * Pega de uma vez os copos livres de uma comanda. Os dois tablets percorrem
+   * na mesma ordem: quem perde o primeiro copo para ali, e a comanda não sai
+   * repartida por um toque simultâneo.
+   */
+  const pegarComanda = useCallback(
+    async (cupIds: string[]) => {
+      setOcupados((prev) => new Set([...prev, ...cupIds]))
+      setAviso(null)
+      for (const [i, id] of cupIds.entries()) {
+        const { data, error } = await supabase.rpc('pegar_copo', { p_copo: id })
+        if (error) setAviso(`Não foi possível salvar: ${error.message}`)
+        else if (data === false) setAviso(i === 0 ? 'Essa comanda já foi pega por outra pessoa.' : RECUSA.pegar_copo)
+        if (error || (data === false && i === 0)) break
+      }
+      await buscar()
+      setOcupados((prev) => new Set([...prev].filter((id) => !cupIds.includes(id))))
+    },
+    [buscar],
+  )
+
   const porPedido = useMemo(() => {
     const map: Record<string, OrderCup[]> = {}
     for (const c of cups) (map[c.order_id] ??= []).push(c)
     return map
   }, [cups])
 
-  return { ativo, porPedido, ocupados, aviso, agir }
+  return { ativo, porPedido, ocupados, aviso, agir, pegarComanda }
 }
