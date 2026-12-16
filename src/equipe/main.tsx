@@ -5,6 +5,7 @@ import '@shared/styles/base.css'
 import '@shared/styles/logo-bird.css'
 import './equipe.css'
 import './theme.css'
+import './mobile.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

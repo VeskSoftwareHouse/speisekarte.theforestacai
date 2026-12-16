@@ -1,0 +1,174 @@
+/* =====================================================================
+   Celular (em pé ou deitado): a página inteira rola, o cabeçalho fica
+   preso no topo e a navegação desce para uma barra ao alcance do polegar.
+   ===================================================================== */
+.tabbar { display: none; }
+
+@media screen and (max-width: 700px), screen and (max-width: 950px) and (max-height: 500px) {
+  :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
+  html, body, #root { overflow: visible; height: auto; min-height: 100%; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { overflow-x: clip; }
+
+  .equipe-app { height: auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--tabbar) + var(--space-3)); }
+  .equipe-app:has(> .cash-pending-fab, > .twint-pending-fab) { padding-bottom: calc(var(--tabbar) + 76px); }
+  .equipe-app:has(> .cash-pending-fab):has(> .twint-pending-fab) { padding-bottom: calc(var(--tabbar) + 136px); }
+  .equipe-app > .kanban,
+  .equipe-app > .history-list,
+  .equipe-app > .menu-manager,
+  .equipe-app > .reports,
+  .equipe-app > .connection { flex: 0 0 auto; min-height: 0; overflow-y: visible; }
+  .connection { padding-bottom: var(--space-3); }
+
+  /* Cabeçalho */
+  .equipe-app .brand-banner {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    flex-wrap: nowrap;
+    min-height: calc(64px + env(safe-area-inset-top));
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 10px;
+  }
+  .equipe-app .brand-banner__info { flex: 1; min-width: 0; }
+  .equipe-app .banner-hamburger,
+  .equipe-app .banner-signout__label { display: none; }
+  .equipe-app .banner-account { gap: var(--space-2); }
+  .equipe-app .assistant-fab,
+  .equipe-app .assistant-fab:has(.assistant-fab__mascote) {
+    position: fixed;
+    top: max(9px, calc(env(safe-area-inset-top) - 1px));
+    right: 12px;
+  }
+  .equipe-app .assistant-panel {
+    top: calc(72px + env(safe-area-inset-top));
+    bottom: auto;
+    left: var(--space-2);
+    right: var(--space-2);
+    width: auto;
+    max-width: none;
+    height: calc(100dvh - 72px - var(--tabbar) - 8px - env(safe-area-inset-top));
+    max-height: none;
+  }
+
+  /* Barra de navegação */
+  .tabbar {
+    position: fixed;
+    z-index: 38;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    height: var(--tabbar);
+    padding: 4px 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-border);
+    background: #fff;
+    box-shadow: 0 -8px 24px rgba(36, 20, 60, 0.08);
+  }
+  .tabbar button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+    font: 600 0.64rem var(--font-ui);
+    cursor: pointer;
+  }
+  .tabbar button > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 28px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .tabbar button[aria-current='page'] { color: var(--color-primary-dark); font-weight: 800; }
+  .tabbar button[aria-current='page'] > span { background: var(--grad-primary); color: #fff; }
+  .tabbar small {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 8px);
+    min-width: 18px;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: var(--color-danger);
+    color: #fff;
+    font-size: 0.64rem;
+    line-height: 14px;
+  }
+
+  /* Pedidos: seletor em três partes iguais e calendário compacto */
+  .date-strip { padding: var(--space-3); }
+  .date-strip__month { font-size: 0.95rem; }
+  .date-strip__trailing { width: 100%; min-width: 0; }
+  .orders-switch { width: 100%; }
+  .orders-switch__item { flex: 1 1 auto; justify-content: center; gap: 5px; min-width: 0; min-height: 40px; padding: 0 6px; }
+  .date-strip__row { gap: 4px; }
+  .date-strip__days { justify-content: flex-start; }
+  .date-strip__nav { width: 36px; height: 40px; }
+
+  /* A próxima coluna aparece na beirada: dá pra ver que arrasta de lado. */
+  .kanban { align-items: flex-start; }
+  .kanban-column { flex: 0 0 calc(100% - 28px); min-width: calc(100% - 28px); overflow: visible; }
+  .kanban-column__body { flex: 0 0 auto; overflow: visible; padding: var(--space-3); }
+  .history-list { padding: var(--space-3); }
+  .history-list .order-card { flex: 1 1 100%; }
+
+  /* Os avisos de pagamento ficam logo acima da barra, sem cobrir o conteúdo. */
+  .equipe-app .cash-pending-fab,
+  .equipe-app .twint-pending-fab {
+    top: auto;
+    right: var(--space-3);
+    bottom: calc(var(--tabbar) + var(--space-3));
+    left: var(--space-3);
+    justify-content: center;
+    max-width: none;
+    animation: none;
+  }
+  .equipe-app:has(> .twint-pending-fab) > .cash-pending-fab { bottom: calc(var(--tabbar) + 72px); }
+
+  /* Alvos de toque e campos (16px evita o zoom automático do iPhone) */
+  .equipe-app .order-card__icon-btn,
+  .equipe-app .admin-icon-btn--sm,
+  .equipe-app .admin-modal__close { width: 40px; height: 40px; }
+  .equipe-app .admin-category-row__label { min-height: 40px; }
+  .equipe-app input:not([type='checkbox'], [type='radio']),
+  .equipe-app select,
+  .equipe-app textarea { font-size: 16px; }
+
+  /* Relatórios: períodos numa fileira que desliza */
+  .reports { padding: var(--space-3); }
+  .reports__presets { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .reports__presets > * { flex: 0 0 auto; min-height: 38px; }
+
+  /* Formulários e conversa do assistente: nada passa da largura da janela. */
+  .admin-form__row { flex-wrap: wrap; grid-template-columns: minmax(0, 1fr); }
+  .admin-form__row > * { flex: 1 1 130px; min-width: 0; }
+  .admin-form__field input,
+  .admin-form__field select { width: 100%; min-width: 0; }
+  .assistant-panel__form input:not(.visually-hidden) { flex: 1; width: 0; min-width: 0; }
+  .assistant-panel__anexar-btn,
+  .assistant-panel__mic-btn,
+  .assistant-panel__form .btn { flex: 0 0 40px; width: 40px; min-width: 0; height: 44px; padding: 0; }
+}
+
+@media screen and (max-width: 360px) {
+  .orders-switch__item { gap: 3px; padding: 0 3px; font-size: 0.72rem; }
+  .orders-switch__count { min-width: 17px; padding: 1px 4px; }
+  .equipe-app .order-card__icon-btn { width: 32px; height: 36px; }
+}
+
+/* Celular deitado: o aviso de pagamento não precisa da largura inteira. */
+@media screen and (max-width: 950px) and (max-height: 500px) {
+  .equipe-app .cash-pending-fab,
+  .equipe-app .twint-pending-fab { right: auto; max-width: 420px; }
+}

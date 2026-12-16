@@ -82,6 +82,11 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
 
+  // No celular a página inteira rola: cada seção começa do topo.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab])
+
   // Sem isto, o quadro ficava preso no dia em que a aba foi aberta: um pedido
   // pago logo depois da meia-noite não batia no filtro de "hoje" e sumia do
   // quadro sem nenhum aviso, até alguém notar e trocar o dia na mão. Só

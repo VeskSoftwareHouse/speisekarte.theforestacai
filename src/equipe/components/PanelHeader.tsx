@@ -199,6 +199,19 @@ export default function PanelHeader({
         </button>
       </div>
     </header>
+
+    {/* No celular, os destinos ficam numa barra fixa embaixo (ver mobile.css). */}
+    <nav className="tabbar" aria-label="Seções do painel">
+      {PANEL_TABS.map(({ id, label, icon: Icon }) => (
+        <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => onTabChange(id)}>
+          <span>
+            <Icon size={19} strokeWidth={2} aria-hidden />
+          </span>
+          {label}
+          {id === 'pedidos' && activeCount > 0 && <small>{activeCount}</small>}
+        </button>
+      ))}
+    </nav>
     </>
   )
 }
