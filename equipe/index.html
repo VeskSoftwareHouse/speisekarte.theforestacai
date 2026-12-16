@@ -11,7 +11,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Sem manifest/SW de propósito: só o App da Mesa deve ser instalável nos tablets. -->
+    <!-- Instalável como app próprio (PWA), separado do cardápio. -->
+    <link rel="manifest" href="/equipe/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Equipe" />
+    <link rel="apple-touch-icon" href="/equipe/icons/icon-192.png" />
     <link rel="icon" href="/equipe/icons/icon-192.png" />
   </head>
   <body>

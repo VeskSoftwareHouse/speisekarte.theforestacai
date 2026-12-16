@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import InstallApp from './InstallApp'
 import AnimatedLogo from '../../mesa/components/AnimatedLogo'
 import { ChartColumn, ChevronLeft, ClipboardList, LogOut, Menu, Package, Users, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
 
@@ -117,6 +118,8 @@ export default function PanelHeader({
         ))}
       </nav>
 
+      <InstallApp className="side-nav__install" />
+
       {userEmail && (
         <div className="side-nav__user">
           <span className="side-nav__avatar" style={userColor ? { background: userColor } : undefined} aria-hidden>
@@ -193,6 +196,7 @@ export default function PanelHeader({
           <span className={`realtime-dot ${connected ? 'realtime-dot--on' : 'realtime-dot--off'}`} />
           <span className="banner-status__label">{connected ? 'Ao vivo' : 'Sem conexão'}</span>
         </span>
+        <InstallApp className="banner-install" />
         <button className="banner-signout" onClick={onSignOut} title={`Sair de ${userEmail ?? 'sua conta'}`}>
           <LogOut size={16} strokeWidth={2} aria-hidden />
           <span className="banner-signout__label">Sair</span>

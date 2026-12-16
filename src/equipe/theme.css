@@ -1479,3 +1479,22 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
 @media (prefers-reduced-motion: reduce) {
   .diag__corpo, .diag__seta { transition: none; }
 }
+
+/* ----- Instalar o painel como app ----- */
+.side-nav__install,
+.banner-install {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.side-nav__install { flex: 0 0 auto; margin-top: auto; padding: 6px; color: #9d8ec4; font: 600 0.78rem var(--font-ui); }
+.side-nav__install:hover { color: #fff; }
+.side-nav__install + .side-nav__user { margin-top: 8px; }
+.side-collapsed .side-nav__install span { display: none; }
+.banner-install { width: 40px; height: 40px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; color: var(--color-text-muted); }
+.banner-install span { display: none; }
+.install-help { margin: 0; padding: 0 var(--space-5) var(--space-5); line-height: 1.5; }
