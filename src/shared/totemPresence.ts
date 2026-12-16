@@ -22,9 +22,16 @@ export interface TotemPresence {
   atividade: string
   /** Falhas recentes registradas no aparelho (ausente em versões antigas). */
   falhas?: Falha[]
+  /** Esta versão manda pulsos (um totem ainda não recarregado não manda). */
+  pulsa?: boolean
 }
 
 const HEARTBEAT_MS = 20_000
+/** Sinal curto de vida: é o que permite ao painel notar a queda em segundos. */
+const PULSO_MS = 4_000
+/** Sem pulso por este tempo, o painel considera o totem fora do ar. */
+export const PULSO_LIMITE_MS = 10_000
+export const PULSO_EVENTO = 'pulso'
 const DEVICE_KEY = 'totem:deviceId'
 
 let atividade = 'dashboard'
@@ -56,7 +63,8 @@ export function announceTotem() {
 
   const id = deviceId()
   const abertoEm = new Date().toISOString()
-  const channel = supabase.channel(TOTEM_CHANNEL, { config: { presence: { key: id } } })
+  const criar = () => supabase.channel(TOTEM_CHANNEL, { config: { presence: { key: id } } })
+  let channel = criar()
   let pronto = false
 
   publicar = () => {
@@ -71,15 +79,32 @@ export function announceTotem() {
       telaCheia: Boolean(document.fullscreenElement),
       atividade,
       falhas: lerFalhas(),
+      pulsa: true,
     }
     void channel.track(info)
   }
 
   capturarFalhas(() => publicar?.())
 
-  channel.subscribe((status) => {
-    pronto = status === 'SUBSCRIBED'
-    publicar?.()
+  const assinar = () =>
+    channel.subscribe((status) => {
+      pronto = status === 'SUBSCRIBED'
+      publicar?.()
+    })
+  assinar()
+
+  setInterval(() => {
+    // Fora do canal, `send` viraria uma requisição avulsa: não vale a pena.
+    if (pronto && navigator.onLine) void channel.send({ type: 'broadcast', event: PULSO_EVENTO, payload: { deviceId: id } })
+  }, PULSO_MS)
+
+  // Quando a internet volta, a conexão antiga pode estar morta sem saber:
+  // refazer o canal faz o totem reaparecer na hora.
+  window.addEventListener('online', async () => {
+    pronto = false
+    await supabase.removeChannel(channel)
+    channel = criar()
+    assinar()
   })
   setInterval(() => publicar?.(), HEARTBEAT_MS)
 }

@@ -63,7 +63,9 @@ export function capturarFalhas(publicar: () => void) {
   const original = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = input instanceof Request ? input.url : String(input)
-    const rota = /\/api\/([\w-]+)/.exec(url)?.[1]
+    // Só as rotas do nosso servidor (o Supabase também tem caminhos com /api/).
+    const alvo = new URL(url, location.href)
+    const rota = alvo.origin === location.origin ? /^\/api\/([\w-]+)/.exec(alvo.pathname)?.[1] : undefined
     if (!rota) return original(input, init)
     const tipo = /sumup|order|checkout/.test(rota) ? 'pagamento' : 'servidor'
     try {

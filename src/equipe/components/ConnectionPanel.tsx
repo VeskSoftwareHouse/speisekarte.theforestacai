@@ -4,7 +4,7 @@ import {
   TriangleAlert, Wifi, type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '@shared/supabaseClient'
-import { TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
+import { PULSO_EVENTO, PULSO_LIMITE_MS, TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
 import { diagnosticar, type Reader } from '../diagnostico'
 import DiagnosticPanel, { type Evento } from './DiagnosticPanel'
 
@@ -154,7 +154,10 @@ function Linhas({ dados }: { dados: [string, ReactNode][] }) {
 }
 
 export default function ConnectionPanel({ accessToken }: { accessToken: string }) {
-  const [totems, setTotems] = useState<TotemPresence[]>([])
+  const [presentes, setTotems] = useState<TotemPresence[]>([])
+  /** Quando este painel ouviu cada totem pela última vez (relógio do painel). */
+  const sinais = useRef<Record<string, { em: number; enviadoEm?: string }>>({})
+  const [agora, setAgora] = useState(Date.now)
   const [canalOk, setCanalOk] = useState(false)
   const [memoria, setMemoria] = useState(lerMemoria)
   const vistoPorUltimo = memoria.totemVisto
@@ -176,8 +179,19 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
         const lista = Object.values(state).map((metas) =>
           metas.reduce((a, b) => (a.enviadoEm > b.enviadoEm ? a : b)),
         )
+        for (const t of lista) {
+          // Só conta como sinal novo se o totem realmente mandou algo novo.
+          if (sinais.current[t.deviceId]?.enviadoEm !== t.enviadoEm) {
+            sinais.current[t.deviceId] = { em: Date.now(), enviadoEm: t.enviadoEm }
+          }
+        }
         setTotems(lista)
-        if (lista.length > 0) setMemoria((m) => ({ ...m, totemVisto: lista[0] }))
+        setAgora(Date.now())
+      })
+      .on('broadcast', { event: PULSO_EVENTO }, ({ payload }) => {
+        const id = String(payload?.deviceId ?? '')
+        sinais.current[id] = { ...sinais.current[id], em: Date.now() }
+        setAgora(Date.now())
       })
       .subscribe((status) => setCanalOk(status === 'SUBSCRIBED'))
     return () => {
@@ -241,9 +255,21 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
     }
   }, [memoria])
 
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  const totems = presentes
+    .filter((t) => !t.pulsa || agora - (sinais.current[t.deviceId]?.em ?? 0) < PULSO_LIMITE_MS)
+    .map((t) => ({ ...t, enviadoEm: new Date(sinais.current[t.deviceId]?.em ?? agora).toISOString() }))
   const totem = totems[0] ?? null
+
+  useEffect(() => {
+    if (totem) setMemoria((m) => ({ ...m, totemVisto: totem }))
+  }, [totem?.enviadoEm])
   const info = totem ?? vistoPorUltimo
-  const tomTotem: Tom = !canalOk ? 'espera' : totem ? 'ok' : 'ruim'
+  const tomTotem: Tom = !canalOk || !online ? 'espera' : totem ? 'ok' : 'ruim'
 
   const maquininha = readers?.find((r) => r.papel === 'totem') ?? null
   const outras = readers?.filter((r) => r.papel !== 'totem') ?? []
@@ -265,7 +291,7 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
 
   const { problemas, verificacoes } = diagnosticar({
     online,
-    canalOk,
+    canalOk: canalOk && online,
     erroConsulta: erro,
     saude,
     totem,
