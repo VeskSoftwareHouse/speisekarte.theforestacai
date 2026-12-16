@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChefHat, CircleCheckBig, Inbox, type LucideIcon } from 'lucide-react'
 import type { OrderStatus, OrderWithItems } from '@shared/types'
 import { formatCHF } from '@shared/format'
 import { useOrders } from './hooks/useOrders'
@@ -21,10 +22,10 @@ import ConnectionPanel from './components/ConnectionPanel'
 import PanelHeader, { type PanelTab } from './components/PanelHeader'
 import { toDateKey, toMonthKey } from './dateUtils'
 
-const COLUMNS: { status: OrderStatus; label: string }[] = [
-  { status: 'recebido', label: 'Recebido' },
-  { status: 'em_preparo', label: 'Em preparo' },
-  { status: 'pronto', label: 'Pronto' },
+const COLUMNS: { status: OrderStatus; label: string; icon: LucideIcon; vazio: string }[] = [
+  { status: 'recebido', label: 'Recebido', icon: Inbox, vazio: 'Pedidos pagos chegam aqui' },
+  { status: 'em_preparo', label: 'Em preparo', icon: ChefHat, vazio: 'Nada sendo preparado agora' },
+  { status: 'pronto', label: 'Pronto', icon: CircleCheckBig, vazio: 'Nenhum copo esperando retirada' },
 ]
 
 export default function App() {
@@ -203,12 +204,21 @@ export default function App() {
               {COLUMNS.map((col) => (
                 <section key={col.status} className="kanban-column">
                   <header className={`kanban-column__header kanban-column__header--${col.status}`}>
+                    <span className="kanban-column__icon">
+                      <col.icon size={20} strokeWidth={2} aria-hidden />
+                    </span>
                     <h2>{col.label}</h2>
                     <span className="kanban-column__count">{byStatus[col.status].length}</span>
                   </header>
                   <div className="kanban-column__body">
                     {!loading && byStatus[col.status].length === 0 && (
-                      <p className="kanban-column__empty">Nenhum pedido</p>
+                      <div className="kanban-column__empty">
+                        <span>
+                          <col.icon size={34} strokeWidth={1.5} aria-hidden />
+                        </span>
+                        <strong>Nenhum pedido</strong>
+                        {col.vazio}
+                      </div>
                     )}
                     {byStatus[col.status].map((order) => (
                       <OrderCard
