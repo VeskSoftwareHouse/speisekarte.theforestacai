@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { RefreshCw } from 'lucide-react'
+import {
+  Activity, Battery, Check, Clock, Cpu, Fingerprint, Hash, Loader, Monitor, RefreshCw, Smartphone, Tablet, Tag,
+  TriangleAlert, Wifi, type LucideIcon,
+} from 'lucide-react'
 import { supabase } from '@shared/supabaseClient'
 import { TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
 
@@ -46,20 +49,21 @@ function hora(iso?: string | null) {
   return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
-/** Totem em pé visto de frente; a tela muda de cor com o estado. */
+/** Totem de balcão em perspectiva leve; a tela muda de cor com o estado. */
 function TotemArt({ tom }: { tom: Tom }) {
   return (
-    <svg viewBox="0 0 120 200" className={`device-art device-art--${tom}`} aria-hidden>
-      <ellipse cx="60" cy="190" rx="42" ry="7" className="device-art__base" />
-      <rect x="52" y="150" width="16" height="38" className="device-art__base" />
-      <rect x="16" y="6" width="88" height="148" rx="9" className="device-art__body" />
-      <rect x="22" y="14" width="76" height="130" rx="4" className="device-art__screen" />
-      <rect x="32" y="26" width="56" height="8" rx="4" className="device-art__ink" />
-      <rect x="32" y="44" width="25" height="34" rx="4" className="device-art__ink" />
-      <rect x="63" y="44" width="25" height="34" rx="4" className="device-art__ink" />
-      <rect x="32" y="84" width="25" height="34" rx="4" className="device-art__ink" />
-      <rect x="63" y="84" width="25" height="34" rx="4" className="device-art__ink" />
-      <rect x="32" y="126" width="56" height="10" rx="5" className="device-art__ink" />
+    <svg viewBox="0 0 220 220" className={`device-art device-art--${tom}`} aria-hidden>
+      <circle cx="110" cy="108" r="104" className="device-art__halo" />
+      <ellipse cx="112" cy="207" rx="66" ry="8" className="device-art__shadow" />
+      <path d="M98 140h28v58H98z" fill="#1d1a26" />
+      <path d="M68 196h88l8 10H60z" fill="#24202f" />
+      <rect x="84" y="201" width="56" height="3" rx="1.5" className="device-art__led" />
+      <g transform="rotate(-4 110 90)">
+        <rect x="62" y="14" width="98" height="150" rx="10" fill="#1d1a26" />
+        <rect x="68" y="21" width="86" height="136" rx="4" className="device-art__screen" />
+        <image href="/brand/logo.png" x="81" y="48" width="60" height="60" />
+        <rect x="90" y="134" width="42" height="5" rx="2.5" fill="#fff" opacity="0.55" />
+      </g>
     </svg>
   )
 }
@@ -67,13 +71,59 @@ function TotemArt({ tom }: { tom: Tom }) {
 /** SumUp Solo: aparelho quadrado com tela. */
 function ReaderArt({ tom }: { tom: Tom }) {
   return (
-    <svg viewBox="0 0 120 200" className={`device-art device-art--${tom}`} aria-hidden>
-      <rect x="14" y="44" width="92" height="124" rx="18" className="device-art__body" />
-      <rect x="23" y="55" width="74" height="86" rx="8" className="device-art__screen" />
-      <path d="M48 98a17 17 0 0 1 24 0M53 105a10 10 0 0 1 14 0" className="device-art__wave" />
-      <circle cx="60" cy="113" r="3" className="device-art__ink" />
-      <rect x="47" y="151" width="26" height="6" rx="3" className="device-art__ink" />
+    <svg viewBox="0 0 220 220" className={`device-art device-art--${tom}`} aria-hidden>
+      <circle cx="110" cy="108" r="104" className="device-art__halo" />
+      <ellipse cx="112" cy="204" rx="62" ry="8" className="device-art__shadow" />
+      <g transform="rotate(7 110 108)">
+        <rect x="66" y="30" width="100" height="164" rx="20" fill="#0f0d15" />
+        <rect x="58" y="26" width="100" height="164" rx="20" fill="#24202f" />
+        <rect x="67" y="36" width="82" height="112" rx="10" className="device-art__screen" />
+        <path d="M91 88a26 26 0 0 1 34 0M98 97a15 15 0 0 1 20 0" className="device-art__wave" />
+        <circle cx="108" cy="108" r="4.5" fill="#fff" />
+        <rect x="92" y="166" width="32" height="7" rx="3.5" fill="#fff" opacity="0.3" />
+      </g>
     </svg>
+  )
+}
+
+const ICONES: Record<string, LucideIcon> = {
+  'Situação': Activity,
+  'Tela do cliente': Monitor,
+  'Último sinal': Clock,
+  'Aberto desde': Clock,
+  'Tela cheia': Tablet,
+  'Resolução': Monitor,
+  'Janela': Tablet,
+  'Navegador': Cpu,
+  'Identificação': Fingerprint,
+  'Bateria': Battery,
+  'Rede': Wifi,
+  'Última atividade': Clock,
+  'Nome': Tag,
+  'Modelo': Smartphone,
+  'Número de série': Hash,
+  'Sistema': Cpu,
+  'ID (final)': Fingerprint,
+}
+
+function Cabecalho({ icone: Icone, titulo, subtitulo, tom, selo }: {
+  icone: LucideIcon
+  titulo: string
+  subtitulo: string
+  tom: Tom
+  selo: string
+}) {
+  return (
+    <header>
+      <span className="device-card__icon">
+        <Icone size={26} strokeWidth={1.8} aria-hidden />
+      </span>
+      <div>
+        <h2>{titulo}</h2>
+        <p>{subtitulo}</p>
+      </div>
+      <Selo tom={tom}>{selo}</Selo>
+    </header>
   )
 }
 
@@ -84,12 +134,18 @@ function Selo({ tom, children }: { tom: Tom; children: ReactNode }) {
 function Linhas({ dados }: { dados: [string, ReactNode][] }) {
   return (
     <dl className="device-facts">
-      {dados.map(([rotulo, valor]) => (
-        <div key={rotulo}>
-          <dt>{rotulo}</dt>
-          <dd>{valor ?? '—'}</dd>
-        </div>
-      ))}
+      {dados.map(([rotulo, valor]) => {
+        const Icone = ICONES[rotulo] ?? Tag
+        return (
+          <div key={rotulo}>
+            <dt>
+              <Icone size={17} strokeWidth={1.9} aria-hidden />
+              {rotulo}
+            </dt>
+            <dd>{valor ?? '—'}</dd>
+          </div>
+        )
+      })}
     </dl>
   )
 }
@@ -182,22 +238,30 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
   return (
     <main className="connection">
       <div className={`connection__summary connection__summary--${tomGeral}`} role="status">
-        <strong>{resumo}</strong>
-        <span>
-          Maquininha consultada às {hora(consultadoEm)} · atualiza a cada 10 s
-          <button type="button" className="btn btn-outline" onClick={consultar} disabled={atualizando}>
-            <RefreshCw size={15} aria-hidden className={atualizando ? 'admin-spin' : ''} /> Atualizar agora
-          </button>
+        <span className="connection__mark">
+          {tomGeral === 'ok' ? <Check size={28} strokeWidth={3} aria-hidden />
+            : tomGeral === 'ruim' ? <TriangleAlert size={26} strokeWidth={2.4} aria-hidden />
+            : <Loader size={26} className="admin-spin" aria-hidden />}
         </span>
-        {erro && <span>Não foi possível consultar a maquininha: {erro}</span>}
+        <div>
+          <strong>{resumo}</strong>
+          <p>Maquininha consultada às {hora(consultadoEm)} · atualiza a cada 10 s</p>
+          {erro && <p>Não foi possível consultar a maquininha: {erro}</p>}
+        </div>
+        <button type="button" className="connection__refresh" onClick={consultar} disabled={atualizando}>
+          <RefreshCw size={18} aria-hidden className={atualizando ? 'admin-spin' : ''} /> Atualizar agora
+        </button>
       </div>
 
       <div className="connection__devices">
         <section className="device-card">
-          <header>
-            <h2>Totem</h2>
-            <Selo tom={tomTotem}>{{ ok: 'Conectado', ruim: 'Desconectado', espera: 'Verificando' }[tomTotem]}</Selo>
-          </header>
+          <Cabecalho
+            icone={Tablet}
+            titulo="Totem"
+            subtitulo="Status do equipamento"
+            tom={tomTotem}
+            selo={{ ok: 'Conectado', ruim: 'Desconectado', espera: 'Verificando' }[tomTotem]}
+          />
           <TotemArt tom={tomTotem} />
           {info ? (
             <Linhas
@@ -221,15 +285,14 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
           {totems.length > 1 && <p className="device-card__hint">{totems.length} telas em modo totem conectadas.</p>}
         </section>
 
-        <div className={`connection__link connection__link--${tomGeral}`} aria-hidden>
-          <span />
-        </div>
-
         <section className="device-card">
-          <header>
-            <h2>Maquininha</h2>
-            <Selo tom={tomLeitor}>{{ ok: 'Conectada', ruim: 'Desconectada', espera: 'Verificando' }[tomLeitor]}</Selo>
-          </header>
+          <Cabecalho
+            icone={Smartphone}
+            titulo="Maquininha"
+            subtitulo="SumUp Solo do totem"
+            tom={tomLeitor}
+            selo={{ ok: 'Conectada', ruim: 'Desconectada', espera: 'Verificando' }[tomLeitor]}
+          />
           <ReaderArt tom={tomLeitor} />
           {maquininha?.erro && <p className="device-card__hint">{maquininha.erro}</p>}
           {maquininha && !maquininha.erro && <Linhas dados={fatosLeitor(maquininha)} />}

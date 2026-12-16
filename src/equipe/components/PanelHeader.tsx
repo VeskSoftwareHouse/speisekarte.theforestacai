@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { ChartColumn, ClipboardList, LogOut, Menu, Package, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import AnimatedLogo from '../../mesa/components/AnimatedLogo'
+import { ChartColumn, ClipboardList, LogOut, Menu, Package, Users, UtensilsCrossed, Wifi, X, type LucideIcon } from 'lucide-react'
 
-export type PanelTab = 'pedidos' | 'cardapio' | 'estoque' | 'relatorios' | 'conexao'
+export type PanelTab = 'pedidos' | 'cardapio' | 'estoque' | 'relatorios' | 'usuarios' | 'conexao'
 
 /**
  * As telas do painel, lado a lado no topo. São destinos, não interruptores:
@@ -14,6 +15,7 @@ export const PANEL_TABS: { id: PanelTab; label: string; icon: LucideIcon }[] = [
   { id: 'cardapio', label: 'Cardápio', icon: UtensilsCrossed },
   { id: 'estoque', label: 'Estoque', icon: Package },
   { id: 'relatorios', label: 'Relatórios', icon: ChartColumn },
+  { id: 'usuarios', label: 'Usuários', icon: Users },
   { id: 'conexao', label: 'Conexão', icon: Wifi },
 ]
 
@@ -40,6 +42,64 @@ export default function PanelHeader({
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
+    <>
+    {/* Menu lateral fixo nas telas largas; nas estreitas some e dá lugar ao
+        botão de menu do topo (ver theme.css). */}
+    <aside className="side-nav">
+      <span className="side-nav__aurora" aria-hidden />
+
+      <div className="side-nav__brand">
+        <div className="side-nav__logo">
+          <AnimatedLogo />
+        </div>
+        <p>
+          The Forest
+          <strong>Açaí</strong>
+        </p>
+      </div>
+
+      <p className="side-nav__label">Menu</p>
+      <nav aria-label="Seções do painel">
+        {/* Um único destaque, que desliza até a aba escolhida. */}
+        <span
+          className="side-nav__slider"
+          style={{ '--i': PANEL_TABS.findIndex((item) => item.id === tab) } as CSSProperties}
+          aria-hidden
+        />
+        {PANEL_TABS.map(({ id, label, icon: Icon }, i) => (
+          <button
+            key={id}
+            className={`side-nav__item ${tab === id ? 'side-nav__item--active' : ''}`}
+            style={{ '--delay': `${80 + i * 60}ms` } as CSSProperties}
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => onTabChange(id)}
+          >
+            <span className="side-nav__icon">
+              <Icon size={19} strokeWidth={2} aria-hidden />
+            </span>
+            <span className="side-nav__text">{label}</span>
+            {id === 'pedidos' && activeCount > 0 && <small key={activeCount}>{activeCount}</small>}
+          </button>
+        ))}
+      </nav>
+
+      {userEmail && (
+        <div className="side-nav__user">
+          <span className="side-nav__avatar" aria-hidden>
+            {userEmail.charAt(0).toUpperCase()}
+            <i className={connected ? 'on' : 'off'} />
+          </span>
+          <span className="side-nav__who">
+            <strong>{userEmail.split('@')[0]}</strong>
+            <small>{connected ? 'Ao vivo' : 'Sem conexão'}</small>
+          </span>
+          <button type="button" onClick={onSignOut} aria-label="Sair" title="Sair">
+            <LogOut size={17} strokeWidth={2} aria-hidden />
+          </button>
+        </div>
+      )}
+    </aside>
+
     <header className="brand-banner">
       <img src="/brand/logo.png" alt="Forest Açaí" className="brand-banner__logo" />
 
@@ -53,23 +113,8 @@ export default function PanelHeader({
         </h1>
       </div>
 
-      <nav className="banner-tabs" aria-label="Seções do painel">
-        {PANEL_TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={`banner-tabs__item ${tab === id ? 'banner-tabs__item--active' : ''}`}
-            aria-current={tab === id ? 'page' : undefined}
-            onClick={() => onTabChange(id)}
-          >
-            <Icon size={17} strokeWidth={2} aria-hidden />
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Mesmos destinos do .banner-tabs acima, só que num menu que abre por
-          cima em vez de uma fileira que precisa rolar — a troca acontece só
-          no CSS (ver @media em equipe.css), os dois convivem no DOM. */}
+      {/* Mesmos destinos do menu lateral, num menu que abre por cima nas telas
+          estreitas — a troca acontece só no CSS, os dois convivem no DOM. */}
       <div className="banner-hamburger">
         <button
           className="banner-hamburger__toggle"
@@ -115,5 +160,6 @@ export default function PanelHeader({
         </button>
       </div>
     </header>
+    </>
   )
 }

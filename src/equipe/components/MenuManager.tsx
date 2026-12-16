@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Coins, Menu, Sparkles, UtensilsCrossed, Users, X, type LucideIcon } from 'lucide-react'
+import { Coins, Menu, Sparkles, UtensilsCrossed, X, type LucideIcon } from 'lucide-react'
 import type { Category, MenuItem, Modifier, ModifierOption, TipOption } from '@shared/types'
 import { useMenuAdmin, DeleteBlockedError } from '../hooks/useMenuAdmin'
 import { useUserAdmin, type AdminUser } from '../hooks/useUserAdmin'
@@ -35,15 +35,16 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'cardapio', label: 'Cardápio', icon: UtensilsCrossed },
   { id: 'adicionais', label: 'Adicionais', icon: Sparkles },
   { id: 'gorjetas', label: 'Gorjetas', icon: Coins },
-  { id: 'usuarios', label: 'Usuários', icon: Users },
 ]
 
 interface Props {
   accessToken: string
   currentUserId: string
+  /** "usuarios" mostra só a gestão de usuários, que é um item do menu lateral. */
+  section?: 'usuarios'
 }
 
-export default function MenuManager({ accessToken, currentUserId }: Props) {
+export default function MenuManager({ accessToken, currentUserId, section }: Props) {
   const {
     categories,
     items,
@@ -102,7 +103,7 @@ export default function MenuManager({ accessToken, currentUserId }: Props) {
     toggleTip,
   } = useTipAdmin()
 
-  const [tab, setTab] = useState<Tab>('cardapio')
+  const [tab, setTab] = useState<Tab>(section ?? 'cardapio')
   const [menuOpen, setMenuOpen] = useState(false)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
@@ -201,6 +202,8 @@ export default function MenuManager({ accessToken, currentUserId }: Props) {
 
   return (
     <main className="menu-manager">
+      {!section && (
+        <>
       <div className="menu-manager__tabs menu-manager__tabs--cardapio">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
@@ -243,6 +246,8 @@ export default function MenuManager({ accessToken, currentUserId }: Props) {
           </nav>
         )}
       </div>
+        </>
+      )}
 
       {tab === 'cardapio' && error && <p className="equipe-app__error">Erro ao carregar cardápio: {error}</p>}
       {tab === 'usuarios' && usersError && <p className="equipe-app__error">Erro ao carregar usuários: {usersError}</p>}

@@ -1,0 +1,464 @@
+/* =====================================================================
+   Tema do painel da equipe: menu lateral roxo, fundo lavanda e cartões
+   claros. Vem depois de equipe.css e só ajusta a aparência.
+   ===================================================================== */
+:root {
+  --color-bg: #f4f2fa;
+  --color-border: #ebe6f5;
+  --side-width: 236px;
+  --shadow-card: 0 1px 2px rgba(36, 20, 60, 0.04), 0 8px 24px rgba(36, 20, 60, 0.06);
+  --grad-side: linear-gradient(175deg, #1c1030 0%, #150f20 55%, #2a1554 100%);
+}
+body { background: var(--color-bg); }
+.equipe-app { padding-left: var(--side-width); }
+
+/* ----- Menu lateral ----- */
+.side-nav {
+  --item-h: 56px;
+  --item-gap: 6px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 21;
+  width: var(--side-width);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) 14px var(--space-4);
+  background: var(--grad-side);
+  color: #cabce6;
+  overflow: hidden auto;
+  isolation: isolate;
+}
+/* Luz roxa que passeia devagar no fundo. */
+.side-nav__aurora {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.side-nav__aurora::before,
+.side-nav__aurora::after {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+}
+.side-nav__aurora::before {
+  left: -170px;
+  bottom: -60px;
+  background: radial-gradient(closest-side, rgba(138, 92, 240, 0.55), transparent);
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+.side-nav__aurora::after {
+  right: -200px;
+  top: -90px;
+  background: radial-gradient(closest-side, rgba(214, 169, 59, 0.2), transparent);
+  animation: aurora 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes aurora {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(70px, -120px) scale(1.25); }
+}
+.side-nav__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.side-nav__logo { width: 112px; }
+.side-nav__brand p {
+  margin: 0;
+  color: #b7a6dd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.side-nav__brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  background: linear-gradient(100deg, #fff 30%, var(--color-gold-light) 50%, #fff 70%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-shine 7s linear infinite;
+}
+@keyframes brand-shine {
+  0%, 55% { background-position: 100% 0; }
+  85%, 100% { background-position: 0 0; }
+}
+.side-nav__label {
+  margin: var(--space-4) var(--space-3) var(--space-2);
+  color: #7f6fa6;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.side-nav nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--item-gap);
+  flex: 1 0 auto;
+}
+.side-nav__slider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--item-h);
+  border-radius: 18px;
+  background: linear-gradient(100deg, rgba(138, 92, 240, 0.55), rgba(138, 92, 240, 0.14));
+  border: 1px solid rgba(190, 165, 255, 0.28);
+  box-shadow: 0 10px 26px rgba(108, 60, 230, 0.35);
+  transform: translateY(calc(var(--i) * (var(--item-h) + var(--item-gap))));
+  transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+.side-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--item-h);
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  color: #bfaee4;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  animation: side-in 0.5s ease var(--delay) backwards;
+}
+@keyframes side-in {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+.side-nav__item:hover { color: #fff; }
+.side-nav__item:not(.side-nav__item--active):hover { background: rgba(255, 255, 255, 0.06); }
+.side-nav__item--active { color: #fff; }
+.side-nav__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.6, 0.6, 1);
+}
+.side-nav__item:hover .side-nav__icon { transform: scale(1.1) rotate(-6deg); }
+.side-nav__item--active .side-nav__icon {
+  background: #fff;
+  color: var(--color-primary-dark);
+  animation: icon-pop 0.5s ease;
+}
+@keyframes icon-pop {
+  40% { transform: scale(1.18) rotate(-8deg); }
+  70% { transform: scale(0.95) rotate(3deg); }
+}
+.side-nav__text { transition: transform 0.25s ease; }
+.side-nav__item:hover .side-nav__text { transform: translateX(3px); }
+.side-nav__item > small {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-gold-light);
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  /* a key muda junto com o número, então o selo "pula" a cada pedido novo */
+  animation: icon-pop 0.6s ease;
+}
+.side-nav__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-4);
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.side-nav__avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--color-primary-light), var(--color-primary-dark));
+  color: #fff;
+  font-weight: 800;
+}
+.side-nav__avatar i {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #1c1030;
+  border-radius: 50%;
+}
+.side-nav__avatar i.on { background: #4ade80; animation: online-ring 2.4s ease-out infinite; }
+.side-nav__avatar i.off { background: var(--color-danger); }
+@keyframes online-ring {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+}
+.side-nav__who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.side-nav__who strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-nav__who small { font-size: 0.72rem; color: #9c8fb8; }
+.side-nav__user button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 11px;
+  background: none;
+  color: #bfaee4;
+}
+.side-nav__user button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* Telas baixas (notebook, tablet deitado): a marca encolhe para o menu caber. */
+@media (max-height: 900px) {
+  .side-nav { --item-h: 48px; }
+  .side-nav__brand { flex-direction: row; justify-content: center; }
+  .side-nav__logo { width: 64px; }
+  .side-nav__label { margin-top: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-nav *,
+  .side-nav *::before,
+  .side-nav *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ----- Barra do topo ----- */
+.equipe-app .brand-banner {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
+  min-height: 78px;
+}
+.equipe-app .brand-banner__logo { display: none; }
+.equipe-app .brand-banner__eyebrow { color: var(--color-text-muted); }
+.equipe-app .brand-banner__value { color: var(--color-ink); font-size: 1.6rem; }
+.equipe-app .brand-banner__value small { color: var(--color-text-muted); }
+.equipe-app .banner-status {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: #eaf6ee;
+  color: var(--color-success);
+}
+.equipe-app .banner-signout {
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text);
+}
+.equipe-app .banner-hamburger__toggle { background: var(--color-ink); }
+
+/* ----- Superfícies das outras abas ----- */
+.kanban-column,
+.admin-panel,
+.order-card,
+.visao-geral__stat,
+.visao-geral__insumo-card {
+  border-color: var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+.date-strip {
+  margin: var(--space-4) var(--space-5) 0;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+.date-strip__day { border-radius: 14px; }
+.date-strip__day--selected {
+  background: linear-gradient(160deg, var(--color-primary-light), var(--color-primary-dark));
+}
+.kanban-column__header { background: #faf9fe; }
+.menu-manager__tab--active { color: var(--color-primary-dark); border-bottom-color: var(--color-primary); }
+.equipe-app .btn-primary {
+  background: linear-gradient(160deg, var(--color-primary-light), var(--color-primary-dark));
+}
+.equipe-app .btn-primary:active { background: var(--color-primary-dark); }
+
+/* ----- Aba Conexão ----- */
+.connection {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  padding: var(--space-5);
+}
+.connection > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.connection__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+.connection__summary > div { flex: 1; min-width: 220px; }
+.connection__summary strong { font-family: var(--font-display); font-size: 1.3rem; }
+.connection__summary p { margin: 2px 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.connection__summary--ok { background: linear-gradient(90deg, #e3f5e9, #f4fbf6); border-color: #cdebd7; }
+.connection__summary--ruim { background: linear-gradient(90deg, #fce5e4, #fff6f6); border-color: #f5cfcd; }
+.connection__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  flex: 0 0 auto;
+}
+.connection__summary--ok .connection__mark { background: var(--color-success); box-shadow: 0 0 0 7px rgba(47, 143, 82, 0.15); }
+.connection__summary--ruim .connection__mark { background: var(--color-danger); box-shadow: 0 0 0 7px rgba(193, 39, 45, 0.13); }
+.connection__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.connection__devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.device-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+.device-card header { display: flex; align-items: center; gap: var(--space-3); }
+.device-card header > div { flex: 1; min-width: 0; }
+.device-card h2 { margin: 0; font-size: 1.25rem; }
+.device-card header p { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.device-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #4a2596, #2a1554);
+  box-shadow: 0 0 0 6px #efe9fb;
+  color: #fff;
+  flex: 0 0 auto;
+}
+.device-card__hint {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: #f1edfb;
+  font-size: 0.88rem;
+}
+.device-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #eeecf3;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.device-badge::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.device-badge--ok { background: #e3f5e9; color: var(--color-success); }
+.device-badge--ruim { background: #fce5e4; color: var(--color-danger); }
+.device-art { display: block; width: 230px; height: 230px; max-width: 100%; margin: var(--space-3) auto; }
+.device-art__halo { fill: #f0ebfc; }
+.device-art__shadow { fill: rgba(36, 20, 60, 0.14); }
+.device-art__screen { fill: #6b6475; }
+.device-art--ok .device-art__screen { fill: #4a26b0; }
+.device-art--espera .device-art__screen { fill: #9a90ad; }
+.device-art__led { fill: #8f88a0; }
+.device-art--ok .device-art__led { fill: #a98bff; }
+.device-art--ruim .device-art__led { fill: var(--color-danger); }
+.device-art__wave { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.device-facts { margin: 0; }
+.device-facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+.device-facts dt { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.device-facts dt svg { color: #8a7bb8; flex: 0 0 auto; }
+.device-facts dd { margin: 0; font-weight: 700; text-align: right; }
+
+/* ----- Telas largas x estreitas ----- */
+@media (min-width: 1001px) {
+  .equipe-app .banner-account { display: none; }
+  .cash-pending-fab,
+  .twint-pending-fab { left: calc(var(--side-width) + var(--space-4)); }
+}
+@media (max-width: 1000px) {
+  .equipe-app { padding-left: 0; }
+  .side-nav { display: none; }
+  .equipe-app .brand-banner { min-height: 0; padding: var(--space-3) var(--space-4); }
+  .equipe-app .brand-banner__logo { display: block; }
+  .equipe-app .brand-banner__value { font-size: 1.15rem; }
+  .date-strip { margin: var(--space-3) var(--space-3) 0; }
+  .connection { padding: var(--space-3); }
+}
+
+/* Folga para o botão do assistente não cobrir as últimas linhas. */
+.connection { padding-bottom: 130px; }
+
+/* Impressão (comanda e PDF dos relatórios): sem menu lateral nem recuo. */
+@media print {
+  .side-nav { display: none; }
+  .equipe-app { padding-left: 0; }
+}

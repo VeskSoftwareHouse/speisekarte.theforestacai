@@ -126,7 +126,13 @@ export default function App() {
 
       <AssistantChat accessToken={session.access_token} />
 
-      {tab === 'cardapio' && <MenuManager accessToken={session.access_token} currentUserId={user!.id} />}
+      {tab === 'cardapio' && (
+        <MenuManager key="cardapio" accessToken={session.access_token} currentUserId={user!.id} />
+      )}
+
+      {tab === 'usuarios' && (
+        <MenuManager key="usuarios" section="usuarios" accessToken={session.access_token} currentUserId={user!.id} />
+      )}
 
       {tab === 'estoque' && <EstoqueManager currentUserId={user!.id} />}
 
