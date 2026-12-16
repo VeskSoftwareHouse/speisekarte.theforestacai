@@ -14,6 +14,10 @@ export interface StringDict {
   modalClose: string
   badgeRequired: string
   badgeOptional: string
+  /** Vai depois do contador: "1 / 2 inclusos". */
+  includedLabel: string
+  upsellTitle: string
+  upsellBody: string
   observationLabel: string
   quantityLabel: string
   decreaseQty: string
@@ -112,6 +116,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Schliessen',
     badgeRequired: 'Erforderlich',
     badgeOptional: 'Optional',
+    includedLabel: 'Im Preis enthalten',
+    upsellTitle: 'Mach dein Açaí einzigartig!',
+    upsellBody: 'Verfeinere dein Açaí mit unseren Premium-Extras.',
     observationLabel: 'Eine Anmerkung?',
     quantityLabel: 'Menge',
     decreaseQty: 'Menge verringern',
@@ -191,6 +198,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Fermer',
     badgeRequired: 'Obligatoire',
     badgeOptional: 'Optionnel',
+    includedLabel: 'inclus',
+    upsellTitle: 'Rends ton açaí unique !',
+    upsellBody: 'Sublime ton açaí avec nos suppléments premium.',
     observationLabel: 'Une remarque ?',
     quantityLabel: 'Quantité',
     decreaseQty: 'Diminuer la quantité',
@@ -270,6 +280,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Chiudi',
     badgeRequired: 'Obbligatorio',
     badgeOptional: 'Facoltativo',
+    includedLabel: 'inclusi',
+    upsellTitle: 'Rendi unico il tuo açaí!',
+    upsellBody: 'Arricchisci il tuo açaí con i nostri extra premium.',
     observationLabel: 'Qualche indicazione?',
     quantityLabel: 'Quantità',
     decreaseQty: 'Diminuisci quantità',
@@ -349,6 +362,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Close',
     badgeRequired: 'Required',
     badgeOptional: 'Optional',
+    includedLabel: 'included',
+    upsellTitle: 'Make your açaí one of a kind!',
+    upsellBody: 'Take your açaí further with our premium extras.',
     observationLabel: 'Any special request?',
     quantityLabel: 'Quantity',
     decreaseQty: 'Decrease quantity',
@@ -428,6 +444,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Fechar',
     badgeRequired: 'Obrigatório',
     badgeOptional: 'Opcional',
+    includedLabel: 'inclusos',
+    upsellTitle: 'Torne seu açaí único!',
+    upsellBody: 'Deixe seu açaí ainda mais especial com nossos adicionais premium.',
     observationLabel: 'Alguma observação?',
     quantityLabel: 'Quantidade',
     decreaseQty: 'Diminuir quantidade',
@@ -507,6 +526,9 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     modalClose: 'Cerrar',
     badgeRequired: 'Obligatorio',
     badgeOptional: 'Opcional',
+    includedLabel: 'incluidos',
+    upsellTitle: '¡Haz tu açaí único!',
+    upsellBody: 'Dale un toque especial a tu açaí con nuestros extras premium.',
     observationLabel: '¿Alguna observación?',
     quantityLabel: 'Cantidad',
     decreaseQty: 'Disminuir cantidad',

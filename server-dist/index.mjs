@@ -2147,7 +2147,7 @@ async function resolveItems(supabase, raw) {
       )
     )
   ];
-  const [menuItemsRes, optionsRes] = await Promise.all([
+  const [menuItemsRes, optionsRes, linksRes] = await Promise.all([
     withRetry(
       "menu_items",
       () => supabase.from("menu_items").select("id, nome, descricao, preco, disponivel, descricao_na_comanda").in("id", menuItemIds)
@@ -2155,8 +2155,17 @@ async function resolveItems(supabase, raw) {
     optionIds.length > 0 ? withRetry(
       "modifier_options",
       () => supabase.from("modifier_options").select("id, modifier_id, nome, nome_i18n, preco_adicional, quantidade_maxima").in("id", optionIds)
-    ) : Promise.resolve({ data: [], error: null })
+    ) : Promise.resolve({ data: [], error: null }),
+    // `*` de propósito: antes da migração a coluna max_inclusos não existe.
+    withRetry(
+      "menu_item_modifiers",
+      () => supabase.from("menu_item_modifiers").select("*").in("menu_item_id", menuItemIds)
+    )
   ]);
+  if (linksRes.error || !linksRes.data) {
+    console.error("resolveItems: n\xE3o deu pra ler menu_item_modifiers", linksRes.error);
+    return null;
+  }
   if (menuItemsRes.error || !menuItemsRes.data || optionsRes.error || !optionsRes.data) {
     console.error("resolveItems: n\xE3o deu pra ler menu_items/modifier_options", {
       menuItemsError: menuItemsRes.error,
@@ -2221,6 +2230,18 @@ async function resolveItems(supabase, raw) {
         preco_adicional: Number(option.preco_adicional),
         quantidade: optQuantidade
       });
+    }
+    const inclusos = /* @__PURE__ */ new Map();
+    for (const o of resolvedOptions) {
+      if (o.preco_adicional > 0) continue;
+      inclusos.set(o.modifier_id, (inclusos.get(o.modifier_id) ?? 0) + o.quantidade);
+    }
+    for (const link of linksRes.data) {
+      if (link.menu_item_id !== menuItem.id || link.max_inclusos == null) continue;
+      if ((inclusos.get(link.modifier_id) ?? 0) > link.max_inclusos) {
+        console.error("resolveItems: ingredientes inclusos acima do limite", { menu_item_id: menuItem.id, modifier_id: link.modifier_id });
+        return null;
+      }
     }
     resolved.push({
       menu_item_id: menuItem.id,

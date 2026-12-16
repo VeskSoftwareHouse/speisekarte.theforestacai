@@ -32,6 +32,8 @@ export function useModifierAdmin() {
   const [groups, setGroups] = useState<Modifier[]>([])
   const [options, setOptions] = useState<ModifierOption[]>([])
   const [linksByItem, setLinksByItem] = useState<Record<string, string[]>>({})
+  /** produto -> grupo -> limite de opções inclusas. */
+  const [limitsByItem, setLimitsByItem] = useState<Record<string, Record<string, number>>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -53,12 +55,15 @@ export function useModifierAdmin() {
       return
     }
     const links: Record<string, string[]> = {}
+    const limits: Record<string, Record<string, number>> = {}
     for (const l of linksRes.data ?? []) {
       ;(links[l.menu_item_id] ??= []).push(l.modifier_id)
+      if (l.max_inclusos != null) (limits[l.menu_item_id] ??= {})[l.modifier_id] = l.max_inclusos
     }
     setGroups(groupsRes.data ?? [])
     setOptions(optionsRes.data ?? [])
     setLinksByItem(links)
+    setLimitsByItem(limits)
     setError(null)
     setLoading(false)
   }, [])
@@ -104,14 +109,25 @@ export function useModifierAdmin() {
   }
 
   /** Substitui o conjunto de grupos de modifier associados a um produto. */
-  async function setProductModifiers(menuItemId: string, modifierIds: string[]) {
+  async function setProductModifiers(menuItemId: string, modifierIds: string[], limits: Record<string, number> = {}) {
     const { error: delErr } = await supabase.from('menu_item_modifiers').delete().eq('menu_item_id', menuItemId)
     if (delErr) throw new Error(delErr.message)
     if (modifierIds.length > 0) {
+      const rows = modifierIds.map((modifier_id) => ({ menu_item_id: menuItemId, modifier_id }))
       const { error: insErr } = await supabase
         .from('menu_item_modifiers')
-        .insert(modifierIds.map((modifier_id) => ({ menu_item_id: menuItemId, modifier_id })))
-      if (insErr) throw new Error(insErr.message)
+        // Sem nenhum limite, a coluna nem é citada: salva mesmo num banco sem a migração.
+        .insert(
+          rows.some((r) => limits[r.modifier_id] != null)
+            ? rows.map((r) => ({ ...r, max_inclusos: limits[r.modifier_id] ?? null }))
+            : rows,
+        )
+      if (insErr) {
+        // Os vínculos antigos já foram apagados: devolve pelo menos os grupos.
+        await supabase.from('menu_item_modifiers').insert(rows)
+        await fetchAll()
+        throw new Error(insErr.message)
+      }
     }
     await fetchAll()
   }
@@ -120,6 +136,7 @@ export function useModifierAdmin() {
     groups,
     options,
     linksByItem,
+    limitsByItem,
     loading,
     error,
     createGroup,

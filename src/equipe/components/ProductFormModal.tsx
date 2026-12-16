@@ -18,6 +18,7 @@ interface Props {
   defaultCategoryId: string | null
   modifierGroups: Modifier[]
   linkedModifierIds: string[]
+  linkedLimits: Record<string, number>
   allOptions: ModifierOption[]
   ingredienteIds: string[]
   insumos: Insumo[]
@@ -29,6 +30,7 @@ interface Props {
     modifierIds: string[],
     composition: CompositionRow[],
     ingredienteIds: string[],
+    limits: Record<string, number>,
   ) => Promise<void>
   onUploadImage: (file: File) => Promise<string>
 }
@@ -39,6 +41,7 @@ export default function ProductFormModal({
   defaultCategoryId,
   modifierGroups,
   linkedModifierIds,
+  linkedLimits,
   allOptions,
   ingredienteIds: initialIngredienteIds,
   insumos,
@@ -59,6 +62,7 @@ export default function ProductFormModal({
   const [ordem, setOrdem] = useState(product?.ordem ?? 0)
   const [fotoUrl, setFotoUrl] = useState(product?.foto_url ?? '')
   const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>(linkedModifierIds)
+  const [limits, setLimits] = useState<Record<string, number>>(linkedLimits)
   const [ingredienteIds, setIngredienteIds] = useState<string[]>(initialIngredienteIds)
   const [compositionRows, setCompositionRows] = useState<CompositionRow[]>(
     composition.map((c) => ({ insumo_id: c.insumo_id, quantidade: c.quantidade })),
@@ -132,6 +136,7 @@ export default function ProductFormModal({
         selectedModifierIds,
         compositionRows,
         copoPronto ? ingredienteIds : [],
+        limits,
       )
       onClose()
     } catch (err) {
@@ -297,6 +302,10 @@ export default function ProductFormModal({
 
           <div className="admin-form__field">
             <span>Adicionais deste produto</span>
+            <p className="admin-form__hint">
+              O número ao lado de cada grupo é quantos ingredientes vêm inclusos no preço. Opções com preço
+              adicional (premium) não contam. Vazio = sem limite.
+            </p>
             {modifierGroups.length === 0 && (
               <p className="admin-form__hint">Nenhuma categoria de adicionais cadastrada ainda.</p>
             )}
@@ -315,6 +324,26 @@ export default function ProductFormModal({
                       }
                     />
                     <span>{g.nome}</span>
+                    {checked && (
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        className="admin-modifier-checklist__limit"
+                        value={limits[g.id] ?? ''}
+                        placeholder="sem limite"
+                        aria-label={`Ingredientes inclusos em ${g.nome}`}
+                        onChange={(e) => {
+                          const valor = e.target.value
+                          setLimits((prev) => {
+                            const next = { ...prev }
+                            if (valor === '') delete next[g.id]
+                            else next[g.id] = Math.max(0, Math.floor(Number(valor)))
+                            return next
+                          })
+                        }}
+                      />
+                    )}
                   </label>
                 )
               })}

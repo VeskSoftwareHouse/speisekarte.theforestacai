@@ -113,7 +113,7 @@ export async function resolveItems(
     ),
   ]
 
-  const [menuItemsRes, optionsRes] = await Promise.all([
+  const [menuItemsRes, optionsRes, linksRes] = await Promise.all([
     withRetry('menu_items', () =>
       supabase
         .from('menu_items')
@@ -128,7 +128,15 @@ export async function resolveItems(
             .in('id', optionIds),
         )
       : Promise.resolve({ data: [], error: null }),
+    // `*` de propósito: antes da migração a coluna max_inclusos não existe.
+    withRetry('menu_item_modifiers', () =>
+      supabase.from('menu_item_modifiers').select('*').in('menu_item_id', menuItemIds),
+    ),
   ])
+  if (linksRes.error || !linksRes.data) {
+    console.error('resolveItems: não deu pra ler menu_item_modifiers', linksRes.error)
+    return null
+  }
   if (menuItemsRes.error || !menuItemsRes.data || optionsRes.error || !optionsRes.data) {
     console.error('resolveItems: não deu pra ler menu_items/modifier_options', {
       menuItemsError: menuItemsRes.error,
@@ -225,6 +233,20 @@ export async function resolveItems(
         preco_adicional: Number(option.preco_adicional),
         quantidade: optQuantidade,
       })
+    }
+
+    // Limite de ingredientes inclusos (sem custo) por grupo. Os pagos não contam.
+    const inclusos = new Map<string, number>()
+    for (const o of resolvedOptions as { modifier_id: string; preco_adicional: number; quantidade: number }[]) {
+      if (o.preco_adicional > 0) continue
+      inclusos.set(o.modifier_id, (inclusos.get(o.modifier_id) ?? 0) + o.quantidade)
+    }
+    for (const link of linksRes.data as { menu_item_id: string; modifier_id: string; max_inclusos?: number | null }[]) {
+      if (link.menu_item_id !== menuItem.id || link.max_inclusos == null) continue
+      if ((inclusos.get(link.modifier_id) ?? 0) > link.max_inclusos) {
+        console.error('resolveItems: ingredientes inclusos acima do limite', { menu_item_id: menuItem.id, modifier_id: link.modifier_id })
+        return null
+      }
     }
 
     resolved.push({

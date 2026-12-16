@@ -3579,3 +3579,8 @@ body {
   font-weight: 700;
   color: var(--color-text-muted);
 }
+
+.admin-modifier-checklist__item .admin-modifier-checklist__limit {
+  width: 92px;
+  margin-left: auto;
+}

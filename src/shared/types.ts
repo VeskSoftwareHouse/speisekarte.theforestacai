@@ -99,6 +99,8 @@ export interface ModifierOption {
 export interface MenuItemModifier {
   menu_item_id: string
   modifier_id: string
+  /** Limite de opções inclusas (sem custo) deste grupo neste produto. null = sem limite. */
+  max_inclusos?: number | null
 }
 
 /** Ingrediente fixo de um "copo pronto" (ver MenuItem.copo_pronto) — reaproveita
@@ -199,6 +201,8 @@ export interface MenuItemWithModifiers extends MenuItem {
 }
 
 export interface ModifierGroup extends Modifier {
+  /** Ver `MenuItemModifier.max_inclusos`: vale para o produto em que o grupo está. */
+  max_inclusos?: number | null
   options: ModifierOption[]
 }
 

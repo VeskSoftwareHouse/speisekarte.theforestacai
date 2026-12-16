@@ -63,13 +63,26 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
    * quantidade — aumentar a quantidade de algo já escolhido nunca esbarra
    * nele, só no `quantidade_maxima` da própria opção.
    */
+  /** Porções já escolhidas entre as opções sem custo do grupo. */
+  function inclusosEscolhidos(group: ModifierGroup) {
+    return group.options.reduce((sum, o) => sum + (o.preco_adicional > 0 ? 0 : (quantidades[o.id] ?? 0)), 0)
+  }
+
   function setOptionQuantidade(group: ModifierGroup, option: ModifierOption, bruta: number) {
     const maximo = option.quantidade_maxima ?? 1
-    const nova = Math.max(0, Math.min(bruta, maximo))
+    let nova = Math.max(0, Math.min(bruta, maximo))
     const atual = quantidades[option.id] ?? 0
     if (nova === atual) return
 
-    if (group.selecao === 'multipla' && atual === 0 && nova > 0 && group.max_selecoes != null) {
+    // Com limite de inclusos no produto, ele manda: só as opções sem custo são
+    // contadas, e o antigo `max_selecoes` (que também barrava as pagas) sai de cena.
+    if (group.max_inclusos != null) {
+      if (option.preco_adicional <= 0 && nova > atual) {
+        const livre = group.max_inclusos - inclusosEscolhidos(group)
+        nova = Math.min(nova, atual + Math.max(0, livre))
+        if (nova === atual) return
+      }
+    } else if (group.selecao === 'multipla' && atual === 0 && nova > 0 && group.max_selecoes != null) {
       const distintas = group.options.filter((o) => (quantidades[o.id] ?? 0) > 0).length
       if (distintas >= group.max_selecoes) return
     }
@@ -112,6 +125,96 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
 
           {item.modifierGroups.map((group) => {
             const distintasSelecionadas = group.options.filter((o) => (quantidades[o.id] ?? 0) > 0).length
+            const limite = group.max_inclusos
+            const usados = inclusosEscolhidos(group)
+            const noLimite = limite != null && usados >= limite
+            const inclusas = limite != null ? group.options.filter((o) => o.preco_adicional <= 0) : group.options
+            const premium = limite != null ? group.options.filter((o) => o.preco_adicional > 0) : []
+
+            const renderOption = (option: ModifierOption) => {
+              const qtd = quantidades[option.id] ?? 0
+              const maximo = option.quantidade_maxima ?? 1
+              const permiteVarias = maximo > 1
+              const ehPremium = limite != null && option.preco_adicional > 0
+              const disabledByLimit =
+                limite != null
+                  ? !ehPremium && qtd === 0 && noLimite
+                  : qtd === 0 && group.max_selecoes != null && distintasSelecionadas >= group.max_selecoes
+              const classes = [
+                'option-pill',
+                permiteVarias ? 'option-pill--qty' : '',
+                qtd > 0 ? 'option-pill--active' : '',
+                disabledByLimit ? 'option-pill--locked' : '',
+                ehPremium && noLimite && qtd === 0 ? 'option-pill--pulse' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
+              const conteudo = (
+                <>
+                  {option.foto_url && (
+                    <img className="option-pill__photo" {...optionPhoto(option.foto_url)} alt="" loading="lazy" />
+                  )}
+                  {translatedField(option.nome_i18n, lang, option.nome)}
+                  {option.preco_adicional > 0 && (
+                    <span className="option-pill__price">+{formatCHF(option.preco_adicional)}</span>
+                  )}
+                </>
+              )
+
+              if (!permiteVarias) {
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={classes}
+                    disabled={disabledByLimit}
+                    aria-pressed={qtd > 0}
+                    onClick={() => setOptionQuantidade(group, option, qtd > 0 ? 0 : 1)}
+                  >
+                    {conteudo}
+                  </button>
+                )
+              }
+
+              // Opção com mais de uma porção permitida (ex: "3x Granola"):
+              // o corpo da pílula adiciona a primeira porção; um contador
+              // +/- ajusta a partir daí, até quantidade_maxima.
+              return (
+                <div key={option.id} className={classes}>
+                  <button
+                    type="button"
+                    className="option-pill__body"
+                    disabled={disabledByLimit}
+                    onClick={() => setOptionQuantidade(group, option, qtd > 0 ? qtd : 1)}
+                  >
+                    {conteudo}
+                  </button>
+                  <div className="option-pill__stepper">
+                    {qtd > 0 && (
+                      <button
+                        type="button"
+                        className="option-pill__stepper-btn"
+                        onClick={() => setOptionQuantidade(group, option, qtd - 1)}
+                        aria-label={t('decreaseQty')}
+                      >
+                        <Minus size={13} strokeWidth={2.5} />
+                      </button>
+                    )}
+                    {qtd > 0 && <span className="option-pill__stepper-value">{qtd}</span>}
+                    <button
+                      type="button"
+                      className="option-pill__stepper-btn"
+                      disabled={qtd >= maximo || disabledByLimit || (limite != null && !ehPremium && noLimite)}
+                      onClick={() => setOptionQuantidade(group, option, qtd + 1)}
+                      aria-label={t('increaseQty')}
+                    >
+                      <Plus size={13} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+              )
+            }
+
             return (
               <fieldset key={group.id} className="modal__group">
                 <legend className="modal__group-title">
@@ -119,84 +222,30 @@ export default function ItemModal({ item, onClose, onAdd }: Props) {
                   <span className={`badge ${group.tipo === 'obrigatorio' ? 'badge--required' : 'badge--optional'}`}>
                     {group.tipo === 'obrigatorio' ? t('badgeRequired') : t('badgeOptional')}
                   </span>
-                  {group.max_selecoes != null && (
+                  {limite != null ? (
                     <span className="badge badge--counter">
-                      {distintasSelecionadas} / {group.max_selecoes}
+                      {usados} / {limite} {t('includedLabel')}
                     </span>
+                  ) : (
+                    group.max_selecoes != null && (
+                      <span className="badge badge--counter">
+                        {distintasSelecionadas} / {group.max_selecoes}
+                      </span>
+                    )
                   )}
                 </legend>
-                <div className="modal__options">
-                  {group.options.map((option) => {
-                    const qtd = quantidades[option.id] ?? 0
-                    const maximo = option.quantidade_maxima ?? 1
-                    const permiteVarias = maximo > 1
-                    const disabledByLimit = qtd === 0 && group.max_selecoes != null && distintasSelecionadas >= group.max_selecoes
-
-                    if (!permiteVarias) {
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          className={`option-pill ${qtd > 0 ? 'option-pill--active' : ''}`}
-                          disabled={disabledByLimit}
-                          onClick={() => setOptionQuantidade(group, option, qtd > 0 ? 0 : 1)}
-                        >
-                          {option.foto_url && (
-                            <img className="option-pill__photo" {...optionPhoto(option.foto_url)} alt="" loading="lazy" />
-                          )}
-                          {translatedField(option.nome_i18n, lang, option.nome)}
-                          {option.preco_adicional > 0 && (
-                            <span className="option-pill__price">+{formatCHF(option.preco_adicional)}</span>
-                          )}
-                        </button>
-                      )
-                    }
-
-                    // Opção com mais de uma porção permitida (ex: "3x Granola"):
-                    // o corpo da pílula adiciona a primeira porção; um contador
-                    // +/- ajusta a partir daí, até quantidade_maxima.
-                    return (
-                      <div key={option.id} className={`option-pill option-pill--qty ${qtd > 0 ? 'option-pill--active' : ''}`}>
-                        <button
-                          type="button"
-                          className="option-pill__body"
-                          disabled={disabledByLimit}
-                          onClick={() => setOptionQuantidade(group, option, qtd > 0 ? qtd : 1)}
-                        >
-                          {option.foto_url && (
-                            <img className="option-pill__photo" {...optionPhoto(option.foto_url)} alt="" loading="lazy" />
-                          )}
-                          {translatedField(option.nome_i18n, lang, option.nome)}
-                          {option.preco_adicional > 0 && (
-                            <span className="option-pill__price">+{formatCHF(option.preco_adicional)}</span>
-                          )}
-                        </button>
-                        <div className="option-pill__stepper">
-                          {qtd > 0 && (
-                            <button
-                              type="button"
-                              className="option-pill__stepper-btn"
-                              onClick={() => setOptionQuantidade(group, option, qtd - 1)}
-                              aria-label={t('decreaseQty')}
-                            >
-                              <Minus size={13} strokeWidth={2.5} />
-                            </button>
-                          )}
-                          {qtd > 0 && <span className="option-pill__stepper-value">{qtd}</span>}
-                          <button
-                            type="button"
-                            className="option-pill__stepper-btn"
-                            disabled={qtd >= maximo || (qtd === 0 && disabledByLimit)}
-                            onClick={() => setOptionQuantidade(group, option, qtd + 1)}
-                            aria-label={t('increaseQty')}
-                          >
-                            <Plus size={13} strokeWidth={2.5} />
-                          </button>
-                        </div>
+                {inclusas.length > 0 && <div className="modal__options">{inclusas.map(renderOption)}</div>}
+                {premium.length > 0 && (
+                  <>
+                    {noLimite && (
+                      <div className="modal__upsell" role="status">
+                        <strong>{t('upsellTitle')}</strong>
+                        <span>{t('upsellBody')}</span>
                       </div>
-                    )
-                  })}
-                </div>
+                    )}
+                    <div className="modal__options modal__options--premium">{premium.map(renderOption)}</div>
+                  </>
+                )}
               </fieldset>
             )
           })}

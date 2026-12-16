@@ -80,6 +80,7 @@ export default function MenuManager({ accessToken, currentUserId }: Props) {
     groups,
     options,
     linksByItem,
+    limitsByItem,
     loading: modifiersLoading,
     error: modifiersError,
     createGroup,
@@ -350,16 +351,17 @@ export default function MenuManager({ accessToken, currentUserId }: Props) {
           defaultCategoryId={selectedCategoryId}
           modifierGroups={groups}
           linkedModifierIds={productForm === 'new' ? [] : (linksByItem[productForm.id] ?? [])}
+          linkedLimits={productForm === 'new' ? {} : (limitsByItem[productForm.id] ?? {})}
           allOptions={options}
           ingredienteIds={productForm === 'new' ? [] : (ingredientesByItem[productForm.id] ?? [])}
           insumos={insumos}
           composition={productForm === 'new' ? [] : (compositionByItem[productForm.id] ?? [])}
           accessToken={accessToken}
           onClose={() => setProductForm(null)}
-          onSave={async (input, modifierIds, composition, ingredienteIds) => {
+          onSave={async (input, modifierIds, composition, ingredienteIds, limits) => {
             const id = productForm === 'new' ? (await createProduct(input)).id : productForm.id
             if (productForm !== 'new') await updateProduct(productForm.id, input)
-            await setProductModifiers(id, modifierIds)
+            await setProductModifiers(id, modifierIds, limits)
             await setProductComposition(id, composition)
             await setProductIngredientes(id, ingredienteIds)
           }}

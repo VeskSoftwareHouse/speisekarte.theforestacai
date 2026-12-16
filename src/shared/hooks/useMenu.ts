@@ -212,7 +212,7 @@ function assemble(
   for (const link of links) {
     const group = groupsById[link.modifier_id]
     if (!group) continue
-    ;(groupsByItem[link.menu_item_id] ??= []).push(group)
+    ;(groupsByItem[link.menu_item_id] ??= []).push({ ...group, max_inclusos: link.max_inclusos ?? null })
   }
 
   // Já vem ordenado por `ordem` da query — a posição escolhida no Painel da

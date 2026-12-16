@@ -112,6 +112,10 @@ create table if not exists menu_item_modifiers (
   primary key (menu_item_id, modifier_id)
 );
 
+-- quantas porções de opções SEM custo (inclusas no preço) o cliente pode
+-- escolher neste grupo, neste produto. null = sem limite. Pagas não contam.
+alter table menu_item_modifiers add column if not exists max_inclusos int;
+
 -- "copo pronto": produto com receita fixa (ex: um açaí já montado, sem o
 -- cliente escolher nada) onde vale a pena mostrar os ingredientes antes de
 -- pedir. Sem relação com menu_item_insumos (baixa de estoque) — aqui são os

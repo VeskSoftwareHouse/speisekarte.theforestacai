@@ -1363,6 +1363,44 @@
   text-align: center;
   font-weight: 700;
 }
+/* Opção inclusa que não cabe mais no limite do copo. */
+.option-pill--locked {
+  opacity: 0.38;
+}
+.modal__options--premium {
+  margin-top: var(--space-2);
+  /* folga para o card pulsar sem ser cortado pela rolagem do modal */
+  padding: 3px;
+}
+/* Batida lenta nos premium depois que os inclusos acabam. Só transform e
+   box-shadow: nada ao redor se desloca. */
+.option-pill--pulse {
+  border-color: var(--color-primary);
+  animation: premium-heartbeat 2.5s ease-in-out infinite;
+}
+@keyframes premium-heartbeat {
+  0%, 56%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(108, 59, 232, 0); }
+  14% { transform: scale(1.04); box-shadow: 0 0 14px 2px rgba(108, 59, 232, 0.45); }
+  28% { transform: scale(1.01); box-shadow: 0 0 8px 1px rgba(108, 59, 232, 0.25); }
+  42% { transform: scale(1.035); box-shadow: 0 0 12px 2px rgba(108, 59, 232, 0.35); }
+}
+.modal__upsell {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+  color: var(--color-primary-dark);
+  animation: upsell-in 0.5s ease both;
+}
+@keyframes upsell-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option-pill--pulse,
+  .modal__upsell {
+    animation: none;
+  }
+}
 .modal__textarea {
   width: 100%;
   border: 1px solid var(--color-border);
