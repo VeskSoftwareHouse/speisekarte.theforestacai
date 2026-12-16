@@ -1,12 +1,21 @@
 import { useState } from 'react'
+import { ArrowRight, ChartColumn, ClipboardList, Eye, EyeOff, Loader2, Lock, Mail, UtensilsCrossed } from 'lucide-react'
+import AnimatedLogo from '../../mesa/components/AnimatedLogo'
 
 interface Props {
   onSignIn: (email: string, password: string) => Promise<void>
 }
 
+const DESTAQUES = [
+  { icon: ClipboardList, texto: 'Pedidos em tempo real' },
+  { icon: UtensilsCrossed, texto: 'Cardápio sempre atualizado' },
+  { icon: ChartColumn, texto: 'Relatórios da loja' },
+]
+
 export default function LoginScreen({ onSignIn }: Props) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -24,44 +33,88 @@ export default function LoginScreen({ onSignIn }: Props) {
   }
 
   return (
-    <main className="login-screen">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <div className="login-card__intro">
-          <img src="/brand/logo.png" alt="Forest Açaí" className="login-card__logo" />
-          <h2>Painel da Equipe</h2>
-          <p className="login-card__hint">Entre com seu usuário da equipe para continuar.</p>
+    <main className="signin">
+      <section className="signin__brand">
+        <span className="signin__glow" aria-hidden />
+        <div className="signin__logo">
+          <AnimatedLogo />
         </div>
+        <p className="signin__tagline">Tudo da sua loja em um só lugar.</p>
+        <ul className="signin__features">
+          {DESTAQUES.map(({ icon: Icone, texto }) => (
+            <li key={texto}>
+              <span>
+                <Icone size={18} strokeWidth={2} aria-hidden />
+              </span>
+              {texto}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <label className="admin-form__field">
-          <span>Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="voce@forestacai.ch"
-            autoComplete="username"
-            required
-          />
-        </label>
+      <section className="signin__side">
+        <form className="signin__card" onSubmit={handleSubmit}>
+          <p className="signin__eyebrow">Painel da Equipe</p>
+          <h1>Bem-vindo de volta</h1>
+          <p className="signin__hint">Entre com seu usuário para continuar.</p>
 
-        <label className="admin-form__field">
-          <span>Senha</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            autoComplete="current-password"
-            required
-          />
-        </label>
+          <label className="signin__field">
+            <span>Email</span>
+            <div>
+              <Mail size={18} strokeWidth={2} aria-hidden />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="voce@forestacai.ch"
+                autoComplete="username"
+                required
+              />
+            </div>
+          </label>
 
-        {error && <p className="admin-form__error">{error}</p>}
+          <label className="signin__field">
+            <span>Senha</span>
+            <div>
+              <Lock size={18} strokeWidth={2} aria-hidden />
+              <input
+                type={mostrarSenha ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Sua senha"
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setMostrarSenha((v) => !v)}
+                aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                aria-pressed={mostrarSenha}
+              >
+                {mostrarSenha ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+              </button>
+            </div>
+          </label>
 
-        <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
-          {loading ? 'Entrando…' : 'Entrar'}
-        </button>
-      </form>
+          {error && (
+            <p className="signin__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button className="signin__submit" type="submit" disabled={loading}>
+            {loading ? (
+              <>
+                <Loader2 size={18} className="admin-spin" aria-hidden /> Entrando…
+              </>
+            ) : (
+              <>
+                Entrar <ArrowRight size={18} strokeWidth={2.5} aria-hidden />
+              </>
+            )}
+          </button>
+        </form>
+      </section>
     </main>
   )
 }
