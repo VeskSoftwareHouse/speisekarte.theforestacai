@@ -140,7 +140,7 @@ export default function CupCard({ copos, now, userId, equipe, ocupados, isNew, .
                 disabled={ocupado}
                 onClick={() => props.onAcao('transferir_copo', ids, userId)}
               >
-                Assumir comanda
+                Assumir esta comanda
               </button>
             )}
             <div className="cup-card__extras">

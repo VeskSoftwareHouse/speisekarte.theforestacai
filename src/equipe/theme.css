@@ -824,7 +824,7 @@ body { background: var(--color-bg); }
 .cor-picker small { display: block; margin-top: 8px; color: var(--color-text-muted); }
 
 /* A comanda junta os copos do pedido; cada um separado por uma linha. */
-.cup-card__copo { border-top: 2px dashed var(--color-border); padding-top: var(--space-3); }
+.cup-card__copo { border-top: 2px dashed var(--color-border); margin-top: var(--space-5); padding-top: var(--space-5); }
 .cup-card { flex: 0 0 auto; }
 .cup-card:hover { transform: none; }
 .cup-card .order-card__new-badge { position: static; align-self: flex-start; margin: var(--space-2) var(--space-4) 0; }
