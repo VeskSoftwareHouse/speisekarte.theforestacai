@@ -770,3 +770,52 @@ body { background: var(--color-bg); }
 @media (min-width: 1001px) and (max-width: 1400px) {
   .menu-manager__tabs:has(> :nth-child(6)) svg { display: none; }
 }
+
+/* ----- Fila de preparação por copo ----- */
+.cup-card--assumido { border-left: 6px solid; }
+.cup-card__tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--space-4) var(--space-2); }
+.cup-card__tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--color-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.cup-card__tag--ok { background: #e9f6ee; color: var(--color-success); }
+.cup-card__tag--dono { color: #fff; }
+.cup-card__assumir { border: 2px solid var(--color-primary); background: #fff; color: var(--color-primary-dark); }
+.cup-card__extras { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.cup-card__extras button,
+.cup-card__extras select {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-text-muted);
+  font: 600 0.8rem var(--font-ui);
+  cursor: pointer;
+}
+.kanban--equipe { justify-content: flex-start; overflow-x: auto; }
+.cor-picker { margin: 0; padding: 0; border: none; }
+.cor-picker div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.cor-picker__item {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+  cursor: pointer;
+}
+.cor-picker__item[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--color-ink); }
+.cup-card .order-card__footer .btn-block { font-size: 1rem; white-space: nowrap; }
+.cup-card__extras { flex-wrap: wrap; }
+.cup-card__extras button,
+.cup-card__extras select { flex: 1 1 140px; }

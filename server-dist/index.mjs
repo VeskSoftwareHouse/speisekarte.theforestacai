@@ -47,9 +47,13 @@ function mapUser(u) {
     id: u.id,
     email: u.email ?? "",
     nome: typeof u.user_metadata?.nome === "string" ? u.user_metadata.nome : "",
+    cor: typeof u.user_metadata?.cor === "string" ? u.user_metadata.cor : "",
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at ?? null
   };
+}
+function corValida(cor) {
+  return typeof cor === "string" && /^#[0-9a-f]{6}$/i.test(cor) ? cor : "";
 }
 async function handler(req, res) {
   if (!supabaseUrl2 || !serviceRoleKey) {
@@ -72,7 +76,7 @@ async function handler(req, res) {
       return;
     }
     if (req.method === "POST") {
-      const { email, password, nome } = req.body ?? {};
+      const { email, password, nome, cor } = req.body ?? {};
       if (!email || !password) {
         res.status(400).json({ error: "Email e senha s\xE3o obrigat\xF3rios." });
         return;
@@ -81,7 +85,7 @@ async function handler(req, res) {
         email,
         password,
         email_confirm: true,
-        user_metadata: nome ? { nome } : void 0
+        user_metadata: { nome: nome ?? "", cor: corValida(cor) }
       });
       if (error) throw error;
       res.status(201).json({ user: mapUser(data.user) });
@@ -93,11 +97,11 @@ async function handler(req, res) {
         res.status(400).json({ error: "ID do usu\xE1rio \xE9 obrigat\xF3rio." });
         return;
       }
-      const { email, password, nome } = req.body ?? {};
+      const { email, password, nome, cor } = req.body ?? {};
       const attrs = {};
       if (email) attrs.email = email;
       if (password) attrs.password = password;
-      if (nome !== void 0) attrs.user_metadata = { nome };
+      if (nome !== void 0) attrs.user_metadata = { nome, cor: corValida(cor) };
       const { data, error } = await admin.auth.admin.updateUserById(id, attrs);
       if (error) throw error;
       res.status(200).json({ user: mapUser(data.user) });
@@ -2262,10 +2266,6 @@ var serviceRoleKey5 = process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function handler5(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
-    return;
-  }
-  if (process.env.CASH_ENABLED !== "1") {
-    res.status(410).json({ code: "cash_disabled", error: "Pagamento em dinheiro desativado." });
     return;
   }
   if (!supabaseUrl6 || !serviceRoleKey5) {

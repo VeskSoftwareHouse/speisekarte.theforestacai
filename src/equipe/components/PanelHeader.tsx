@@ -36,6 +36,8 @@ interface Props {
   activeCount: number
   connected: boolean
   connectionError?: string | null
+  userName?: string
+  userColor?: string
   userEmail?: string
   onSignOut: () => void
 }
@@ -46,6 +48,8 @@ export default function PanelHeader({
   activeCount,
   connected,
   connectionError,
+  userName,
+  userColor,
   userEmail,
   onSignOut,
 }: Props) {
@@ -97,12 +101,12 @@ export default function PanelHeader({
 
       {userEmail && (
         <div className="side-nav__user">
-          <span className="side-nav__avatar" aria-hidden>
-            {userEmail.charAt(0).toUpperCase()}
+          <span className="side-nav__avatar" style={userColor ? { background: userColor } : undefined} aria-hidden>
+            {(userName || userEmail).charAt(0).toUpperCase()}
             <i className={connected ? 'on' : 'off'} />
           </span>
           <span className="side-nav__who">
-            <strong>{userEmail.split('@')[0]}</strong>
+            <strong>{userName || userEmail.split('@')[0]}</strong>
             <small>{connected ? 'Ao vivo' : 'Sem conexão'}</small>
           </span>
           <button type="button" onClick={onSignOut} aria-label="Sair" title="Sair">

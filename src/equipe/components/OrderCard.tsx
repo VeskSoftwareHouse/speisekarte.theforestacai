@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Banknote, Printer, Trash2 } from 'lucide-react'
 import CurrencyInput from '@shared/components/CurrencyInput'
 import { ORDER_STATUS_LABEL } from '@shared/types'
-import type { OrderWithItems, OrderStatus, SelectedModifierOption } from '@shared/types'
+import type { OrderItem, OrderWithItems, OrderStatus, SelectedModifierOption } from '@shared/types'
 import { elapsedLabel, formatCHF, formatSelectedOptionLabel } from '@shared/format'
 import { fruitColor } from '../ingredientColors'
 import type { IngredienteCopoPronto } from '../hooks/useCopoProntoIngredientes'
@@ -41,7 +41,55 @@ function agruparIngredientesFixos(ingredientes: IngredienteCopoPronto[]): { cate
   return [...porCategoria.entries()].map(([categoria, nomes]) => ({ categoria, nomes }))
 }
 
+/** O que vai dentro do copo, em camadas, e a observação do cliente. */
+export function CopoConteudo({
+  item,
+  ingredientesCopoPronto,
+}: {
+  item: OrderItem
+  ingredientesCopoPronto: Record<string, IngredienteCopoPronto[]>
+}) {
+  const ingredientesFixos = item.menu_item_id ? ingredientesCopoPronto[item.menu_item_id] : undefined
+  const gruposFixos = ingredientesFixos ? agruparIngredientesFixos(ingredientesFixos) : []
+  const gruposEscolhidos = agruparPorCategoria(item.modifiers_selecionados)
+  // Texto solto só entra quando o produto não tem a receita cadastrada
+  // como copo pronto — senão a receita de verdade (gruposFixos) já cobre.
+  const mostrarTextoLivre = gruposFixos.length === 0 && !!item.descricao_item
+
+  return (
+    <>
+      {(mostrarTextoLivre || gruposFixos.length > 0 || gruposEscolhidos.length > 0) && (
+        <div className="copo">
+          <div className="copo__corpo">
+            {mostrarTextoLivre && (
+              <div className="copo__camada">
+                <span className="copo__rotulo">Receita</span>
+                <ListaDaReceita texto={item.descricao_item!} />
+              </div>
+            )}
+            {gruposFixos.map(({ categoria, nomes }) => (
+              <div key={categoria} className="copo__camada">
+                <span className="copo__rotulo">{categoria}</span>
+                <ListaDeNomes nomes={nomes} />
+              </div>
+            ))}
+            {gruposEscolhidos.map(({ categoria, opcoes }) => (
+              <div key={categoria} className="copo__camada">
+                <span className="copo__rotulo">{categoria}</span>
+                <ListaDeAdicionais opcoes={opcoes} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {item.observacoes && <p className="order-card__item-obs">Obs: {item.observacoes}</p>}
+    </>
+  )
+}
+
 interface Props {
+  /** Quem preparou os copos deste pedido. */
+  preparadoPor?: { nome: string; cor: string }[]
   order: OrderWithItems
   isNew: boolean
   now: Date
@@ -167,6 +215,7 @@ export default function OrderCard({
   onRequestDelete,
   onPrint,
   ingredientesCopoPronto,
+  preparadoPor,
 }: Props) {
   const pendingCash = !!order.aguardandoDinheiro
   const nextLabel = NEXT_ACTION_LABEL[order.status]
@@ -226,15 +275,18 @@ export default function OrderCard({
         </button>
       </header>
 
+      {!!preparadoPor?.length && (
+        <div className="cup-card__tags">
+          {preparadoPor.map((p) => (
+            <span key={p.nome} className="cup-card__tag cup-card__tag--dono" style={{ background: p.cor }}>
+              {p.nome}
+            </span>
+          ))}
+        </div>
+      )}
+
       <ul className="order-card__items">
         {order.items.map((item) => {
-          const ingredientesFixos = item.menu_item_id ? ingredientesCopoPronto[item.menu_item_id] : undefined
-          const gruposFixos = ingredientesFixos ? agruparIngredientesFixos(ingredientesFixos) : []
-          const gruposEscolhidos = agruparPorCategoria(item.modifiers_selecionados)
-          // Texto solto só entra quando o produto não tem a receita cadastrada
-          // como copo pronto — senão a receita de verdade (gruposFixos) já cobre.
-          const mostrarTextoLivre = gruposFixos.length === 0 && !!item.descricao_item
-
           return (
             <li key={item.id} className="order-card__item">
               <div className="order-card__item-row">
@@ -242,32 +294,7 @@ export default function OrderCard({
                 <span className="order-card__item-name">{item.nome_item}</span>
               </div>
 
-              {(mostrarTextoLivre || gruposFixos.length > 0 || gruposEscolhidos.length > 0) && (
-                <div className="copo">
-                  <div className="copo__corpo">
-                    {mostrarTextoLivre && (
-                      <div className="copo__camada">
-                        <span className="copo__rotulo">Receita</span>
-                        <ListaDaReceita texto={item.descricao_item!} />
-                      </div>
-                    )}
-                    {gruposFixos.map(({ categoria, nomes }) => (
-                      <div key={categoria} className="copo__camada">
-                        <span className="copo__rotulo">{categoria}</span>
-                        <ListaDeNomes nomes={nomes} />
-                      </div>
-                    ))}
-                    {gruposEscolhidos.map(({ categoria, opcoes }) => (
-                      <div key={categoria} className="copo__camada">
-                        <span className="copo__rotulo">{categoria}</span>
-                        <ListaDeAdicionais opcoes={opcoes} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {item.observacoes && <p className="order-card__item-obs">Obs: {item.observacoes}</p>}
+              <CopoConteudo item={item} ingredientesCopoPronto={ingredientesCopoPronto} />
             </li>
           )
         })}

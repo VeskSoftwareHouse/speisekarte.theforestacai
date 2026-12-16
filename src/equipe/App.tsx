@@ -9,6 +9,9 @@ import { useTwintPendingOrders } from './hooks/useTwintPendingOrders'
 import { useAuth } from './hooks/useAuth'
 import { useStalePaymentSweeper } from './hooks/useStalePaymentSweeper'
 import OrderCard from './components/OrderCard'
+import PreparoBoard from './components/PreparoBoard'
+import { useCups } from './hooks/useCups'
+import { COR_PADRAO } from './staffColors'
 import ComandaPrint from './components/ComandaPrint'
 import ConfirmDialog from './components/ConfirmDialog'
 import TwintPendingPanel from './components/TwintPendingPanel'
@@ -34,7 +37,7 @@ export default function App() {
   const [tab, setTab] = useState<PanelTab>('pedidos')
   // "Entregues" é um recorte dos pedidos do dia, não uma quarta seção do
   // painel: mora aqui dentro, ao lado do calendário que escolhe o dia.
-  const [showDelivered, setShowDelivered] = useState(false)
+  const [visao, setVisao] = useState<'fila' | 'equipe' | 'entregues'>('fila')
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()))
   const [viewedMonthKey, setViewedMonthKey] = useState(() => toMonthKey(new Date()))
 
@@ -43,6 +46,10 @@ export default function App() {
   const { confirmCash } = useCashPendingOrders(user?.id ?? '')
   const { orders: twintPendingOrders, confirmTwint } = useTwintPendingOrders(user?.id ?? '')
   useStalePaymentSweeper(!!session)
+  const { ativo: filaPorCopo, porPedido, ocupados, aviso, agir } = useCups(selectedDateKey)
+  const showDelivered = visao === 'entregues'
+  const nomeUsuario: string = user?.user_metadata?.nome || user?.email?.split('@')[0] || ''
+  const corUsuario: string | undefined = user?.user_metadata?.cor || undefined
   const ingredientesCopoPronto = useCopoProntoIngredientes()
   // Confirmação antes de excluir um pedido (ex: pedido de teste) — nunca
   // apaga direto no clique da lixeira, ver OrderCard.
@@ -101,6 +108,16 @@ export default function App() {
   const activeCount = orders.length - byStatus.entregue.length
   const deliveredCount = byStatus.entregue.length
 
+  function quemPreparou(orderId: string) {
+    const nomes = new Map<string, { nome: string; cor: string }>()
+    for (const c of porPedido[orderId] ?? []) {
+      if (c.responsavel_nome) {
+        nomes.set(c.responsavel_nome, { nome: c.responsavel_nome, cor: c.responsavel_cor ?? COR_PADRAO })
+      }
+    }
+    return [...nomes.values()]
+  }
+
   if (authLoading) {
     return (
       <div className="login-screen">
@@ -122,6 +139,8 @@ export default function App() {
         connected={realtimeConnected && !error}
         connectionError={error ?? (!realtimeConnected ? 'Conexão em tempo real caiu — reconectando…' : null)}
         userEmail={user?.email}
+        userName={nomeUsuario}
+        userColor={corUsuario}
         onSignOut={signOut}
       />
 
@@ -151,22 +170,24 @@ export default function App() {
             orderCountByDate={orderCountByDate}
             trailing={
               <div className="orders-switch" role="tablist" aria-label="Pedidos do dia">
-                <button
-                  role="tab"
-                  aria-selected={!showDelivered}
-                  className={`orders-switch__item ${!showDelivered ? 'orders-switch__item--active' : ''}`}
-                  onClick={() => setShowDelivered(false)}
-                >
-                  Em andamento<span className="orders-switch__count">{activeCount}</span>
-                </button>
-                <button
-                  role="tab"
-                  aria-selected={showDelivered}
-                  className={`orders-switch__item ${showDelivered ? 'orders-switch__item--active' : ''}`}
-                  onClick={() => setShowDelivered(true)}
-                >
-                  Entregues<span className="orders-switch__count">{deliveredCount}</span>
-                </button>
+                {(
+                  [
+                    ['fila', filaPorCopo ? 'Preparação' : 'Em andamento', activeCount],
+                    ...(filaPorCopo ? [['equipe', 'Toda a equipe', null] as const] : []),
+                    ['entregues', filaPorCopo ? 'Concluídos' : 'Entregues', deliveredCount],
+                  ] as const
+                ).map(([id, rotulo, quantos]) => (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={visao === id}
+                    className={`orders-switch__item ${visao === id ? 'orders-switch__item--active' : ''}`}
+                    onClick={() => setVisao(id)}
+                  >
+                    {rotulo}
+                    {quantos !== null && <span className="orders-switch__count">{quantos}</span>}
+                  </button>
+                ))}
               </div>
             }
           />
@@ -194,12 +215,53 @@ export default function App() {
                   onRequestDelete={setDeleteOrderTarget}
                   onPrint={setPrintOrder}
                   ingredientesCopoPronto={ingredientesCopoPronto}
+                  preparadoPor={quemPreparou(order.id)}
                 />
               ))}
             </main>
           )}
 
-          {!showDelivered && (
+          {aviso && (
+            <p className="equipe-app__error" role="alert">
+              {aviso}
+            </p>
+          )}
+
+          {!showDelivered && filaPorCopo && (
+            <PreparoBoard
+              visao={visao === 'equipe' ? 'equipe' : 'fila'}
+              accessToken={session.access_token}
+              userId={user!.id}
+              now={now}
+              loading={loading}
+              orders={orders}
+              cupsPorPedido={porPedido}
+              ocupados={ocupados}
+              newOrderIds={newOrderIds}
+              onAcao={agir}
+              onSeen={markSeen}
+              onPrint={setPrintOrder}
+              onRequestDelete={setDeleteOrderTarget}
+              ingredientesCopoPronto={ingredientesCopoPronto}
+              renderPedido={(order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  isNew={newOrderIds.has(order.id)}
+                  now={now}
+                  onAdvance={advanceStatus}
+                  onConfirmCash={confirmCash}
+                  onSeen={markSeen}
+                  onRequestDelete={setDeleteOrderTarget}
+                  onPrint={setPrintOrder}
+                  ingredientesCopoPronto={ingredientesCopoPronto}
+                  preparadoPor={quemPreparou(order.id)}
+                />
+              )}
+            />
+          )}
+
+          {!showDelivered && !filaPorCopo && (
             <main className="kanban">
               {COLUMNS.map((col) => (
                 <section key={col.status} className="kanban-column">

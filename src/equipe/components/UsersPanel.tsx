@@ -43,7 +43,7 @@ export default function UsersPanel({ users, currentUserId, onAdd, onEdit, onDele
         )}
         {filteredUsers.map((u) => (
           <article key={u.id} className="admin-user-row">
-            <div className="admin-user-row__avatar">
+            <div className="admin-user-row__avatar" style={u.cor ? { background: u.cor } : undefined}>
               <UserRound size={20} strokeWidth={1.5} aria-hidden />
             </div>
             <div className="admin-user-row__info">

@@ -6,6 +6,7 @@ export interface AdminUser {
   id: string
   email: string
   nome: string
+  cor: string
   created_at: string
   last_sign_in_at: string | null
 }
@@ -14,6 +15,7 @@ export interface UserInput {
   email: string
   password?: string
   nome: string
+  cor: string
 }
 
 async function request(accessToken: string, path: string, init?: RequestInit) {

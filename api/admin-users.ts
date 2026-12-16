@@ -16,9 +16,14 @@ function mapUser(u: {
     id: u.id,
     email: u.email ?? '',
     nome: typeof u.user_metadata?.nome === 'string' ? (u.user_metadata.nome as string) : '',
+    cor: typeof u.user_metadata?.cor === 'string' ? (u.user_metadata.cor as string) : '',
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at ?? null,
   }
+}
+
+function corValida(cor: unknown): string {
+  return typeof cor === 'string' && /^#[0-9a-f]{6}$/i.test(cor) ? cor : ''
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -46,7 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'POST') {
-      const { email, password, nome } = req.body ?? {}
+      const { email, password, nome, cor } = req.body ?? {}
       if (!email || !password) {
         res.status(400).json({ error: 'Email e senha são obrigatórios.' })
         return
@@ -55,7 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         email,
         password,
         email_confirm: true,
-        user_metadata: nome ? { nome } : undefined,
+        user_metadata: { nome: nome ?? '', cor: corValida(cor) },
       })
       if (error) throw error
       res.status(201).json({ user: mapUser(data.user) })
@@ -68,11 +73,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         res.status(400).json({ error: 'ID do usuário é obrigatório.' })
         return
       }
-      const { email, password, nome } = req.body ?? {}
+      const { email, password, nome, cor } = req.body ?? {}
       const attrs: { email?: string; password?: string; user_metadata?: Record<string, unknown> } = {}
       if (email) attrs.email = email
       if (password) attrs.password = password
-      if (nome !== undefined) attrs.user_metadata = { nome }
+      if (nome !== undefined) attrs.user_metadata = { nome, cor: corValida(cor) }
       const { data, error } = await admin.auth.admin.updateUserById(id, attrs)
       if (error) throw error
       res.status(200).json({ user: mapUser(data.user) })

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { AdminUser, UserInput } from '../hooks/useUserAdmin'
+import { CORES_EQUIPE } from '../staffColors'
 
 interface Props {
   user: AdminUser | null
@@ -12,6 +13,7 @@ export default function UserFormModal({ user, onClose, onSave }: Props) {
   const [nome, setNome] = useState(user?.nome ?? '')
   const [email, setEmail] = useState(user?.email ?? '')
   const [password, setPassword] = useState('')
+  const [cor, setCor] = useState(user?.cor ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -21,7 +23,7 @@ export default function UserFormModal({ user, onClose, onSave }: Props) {
     setSaving(true)
     setError(null)
     try {
-      await onSave({ email: email.trim(), nome: nome.trim(), password: password || undefined })
+      await onSave({ email: email.trim(), nome: nome.trim(), cor, password: password || undefined })
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível salvar.')
@@ -44,6 +46,24 @@ export default function UserFormModal({ user, onClose, onSave }: Props) {
             <span>Nome</span>
             <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Maria" />
           </label>
+
+          <fieldset className="admin-form__field cor-picker">
+            <span>Cor no painel de preparação</span>
+            <div>
+              {CORES_EQUIPE.map((c) => (
+                <button
+                  key={c.valor}
+                  type="button"
+                  className="cor-picker__item"
+                  style={{ background: c.valor }}
+                  aria-label={c.nome}
+                  title={c.nome}
+                  aria-pressed={cor === c.valor}
+                  onClick={() => setCor(c.valor)}
+                />
+              ))}
+            </div>
+          </fieldset>
 
           <label className="admin-form__field">
             <span>Email</span>
