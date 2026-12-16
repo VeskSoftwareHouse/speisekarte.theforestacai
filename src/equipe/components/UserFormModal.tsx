@@ -50,6 +50,16 @@ export default function UserFormModal({ user, onClose, onSave }: Props) {
           <fieldset className="admin-form__field cor-picker">
             <span>Cor no painel de preparação</span>
             <div>
+              <button
+                type="button"
+                className="cor-picker__item cor-picker__item--nenhuma"
+                aria-label="Sem cor: não prepara pedidos"
+                title="Sem cor: não prepara pedidos"
+                aria-pressed={!cor}
+                onClick={() => setCor('')}
+              >
+                <X size={18} strokeWidth={2} aria-hidden />
+              </button>
               {CORES_EQUIPE.map((c) => (
                 <button
                   key={c.valor}
@@ -63,6 +73,7 @@ export default function UserFormModal({ user, onClose, onSave }: Props) {
                 />
               ))}
             </div>
+            <small>Sem cor (✕), a pessoa não aparece na equipe de preparação.</small>
           </fieldset>
 
           <label className="admin-form__field">

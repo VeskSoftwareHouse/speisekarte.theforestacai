@@ -80,6 +80,8 @@ function Coluna(props: {
 export default function PreparoBoard(props: Props) {
   const { visao, userId, now, loading, orders, cupsPorPedido, newOrderIds } = props
   const { users } = useUserAdmin(props.accessToken)
+  // Só quem tem cor no cadastro prepara copos; contas de gestão ficam de fora.
+  const preparadores = users.filter((u) => u.cor)
 
   // `orders` já vem por ordem de chegada.
   const naCozinha = orders.filter((o) => o.status === 'recebido' || o.status === 'em_preparo')
@@ -99,7 +101,7 @@ export default function PreparoBoard(props: Props) {
       copo={copo}
       now={now}
       userId={userId}
-      equipe={users}
+      equipe={preparadores}
       ocupado={props.ocupados.has(copo.cup.id)}
       isNew={newOrderIds.has(copo.order.id)}
       onAcao={props.onAcao}
@@ -111,9 +113,9 @@ export default function PreparoBoard(props: Props) {
   )
 
   if (visao === 'equipe') {
-    // Uma coluna por funcionário cadastrado, mais quem tiver copo em andamento.
+    // Uma coluna por preparador, mais quem tiver copo em andamento.
     const pessoas = new Map<string, { nome: string; cor: string }>(
-      users.map((u) => [u.id, { nome: u.nome || u.email, cor: u.cor || COR_PADRAO }]),
+      preparadores.map((u) => [u.id, { nome: u.nome || u.email, cor: u.cor }]),
     )
     for (const { cup } of emPreparo) {
       if (cup.responsavel_id && !pessoas.has(cup.responsavel_id)) {

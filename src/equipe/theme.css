@@ -819,3 +819,6 @@ body { background: var(--color-bg); }
 .cup-card__extras { flex-wrap: wrap; }
 .cup-card__extras button,
 .cup-card__extras select { flex: 1 1 140px; }
+
+.cor-picker__item--nenhuma { display: flex; align-items: center; justify-content: center; background: var(--tint); color: var(--color-text-muted); }
+.cor-picker small { display: block; margin-top: 8px; color: var(--color-text-muted); }
