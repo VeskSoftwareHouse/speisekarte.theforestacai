@@ -34,22 +34,10 @@
   .equipe-app .banner-hamburger,
   .equipe-app .banner-signout__label { display: none; }
   .equipe-app .banner-account { gap: var(--space-2); }
+  /* Sem o Tuco no celular, e sem o espaço que o cabeçalho reservava pra ele. */
   .equipe-app .assistant-fab,
-  .equipe-app .assistant-fab:has(.assistant-fab__mascote) {
-    position: fixed;
-    top: max(9px, calc(env(safe-area-inset-top) - 1px));
-    right: 12px;
-  }
-  .equipe-app .assistant-panel {
-    top: calc(72px + env(safe-area-inset-top));
-    bottom: auto;
-    left: var(--space-2);
-    right: var(--space-2);
-    width: auto;
-    max-width: none;
-    height: calc(100dvh - 72px - var(--tabbar) - 8px - env(safe-area-inset-top));
-    max-height: none;
-  }
+  .equipe-app .assistant-panel { display: none; }
+  .equipe-app .brand-banner { padding-right: var(--space-3); }
 
   /* Barra de navegação */
   .tabbar {
@@ -150,15 +138,11 @@
   .reports__presets { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .reports__presets > * { flex: 0 0 auto; min-height: 38px; }
 
-  /* Formulários e conversa do assistente: nada passa da largura da janela. */
+  /* Formulários: nada passa da largura da janela. */
   .admin-form__row { flex-wrap: wrap; grid-template-columns: minmax(0, 1fr); }
   .admin-form__row > * { flex: 1 1 130px; min-width: 0; }
   .admin-form__field input,
   .admin-form__field select { width: 100%; min-width: 0; }
-  .assistant-panel__form input:not(.visually-hidden) { flex: 1; width: 0; min-width: 0; }
-  .assistant-panel__anexar-btn,
-  .assistant-panel__mic-btn,
-  .assistant-panel__form .btn { flex: 0 0 40px; width: 40px; min-width: 0; height: 44px; padding: 0; }
 }
 
 @media screen and (max-width: 360px) {
