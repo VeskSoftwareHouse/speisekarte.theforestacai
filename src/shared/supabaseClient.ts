@@ -10,3 +10,6 @@ if (!url || !anonKey) {
 }
 
 export const supabase = createClient(url, anonKey)
+
+/** Para o totem, que mantém uma conexão de tempo real própria (ver totemPresence). */
+export const realtimeConfig = { url: `${url.replace(/^http/, 'ws')}/realtime/v1`, anonKey }

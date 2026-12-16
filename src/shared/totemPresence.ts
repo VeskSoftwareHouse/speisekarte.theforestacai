@@ -1,4 +1,5 @@
-import { supabase } from './supabaseClient'
+import { RealtimeClient, type RealtimeChannel } from '@supabase/supabase-js'
+import { realtimeConfig } from './supabaseClient'
 import { capturarFalhas, lerFalhas, registrarFalha, type Falha } from './totemLog'
 
 /**
@@ -32,6 +33,8 @@ const PULSO_MS = 4_000
 /** Sem pulso por este tempo, o painel considera o totem fora do ar. */
 export const PULSO_LIMITE_MS = 10_000
 export const PULSO_EVENTO = 'pulso'
+/** Tanto tempo sem o servidor confirmar um pulso e o totem refaz a conexão. */
+const RELIGAR_MS = 20_000
 const DEVICE_KEY = 'totem:deviceId'
 
 let atividade = 'dashboard'
@@ -63,12 +66,16 @@ export function announceTotem() {
 
   const id = deviceId()
   const abertoEm = new Date().toISOString()
-  const criar = () => supabase.channel(TOTEM_CHANNEL, { config: { presence: { key: id } } })
-  let channel = criar()
+  // Conexão só do totem, descartável: quando a internet cai, a antiga pode
+  // ficar morta sem avisar, e reaproveitá-la deixava o totem mudo para o
+  // painel enquanto continuava vendendo. Refazer do zero não depende dela.
+  let client: RealtimeClient | null = null
+  let channel: RealtimeChannel | null = null
   let pronto = false
+  let ultimoOk = 0
 
   publicar = () => {
-    if (!pronto) return
+    if (!pronto || !channel) return
     const info: TotemPresence = {
       deviceId: id,
       abertoEm,
@@ -84,27 +91,34 @@ export function announceTotem() {
     void channel.track(info)
   }
 
-  capturarFalhas(() => publicar?.())
-
-  const assinar = () =>
-    channel.subscribe((status) => {
+  const ligar = () => {
+    channel?.teardown()
+    void client?.disconnect()
+    pronto = false
+    ultimoOk = Date.now()
+    client = new RealtimeClient(realtimeConfig.url, { params: { apikey: realtimeConfig.anonKey } })
+    const canal = client.channel(TOTEM_CHANNEL, { config: { presence: { key: id }, broadcast: { ack: true } } })
+    channel = canal
+    canal.subscribe((status) => {
+      if (canal !== channel) return
       pronto = status === 'SUBSCRIBED'
       publicar?.()
     })
-  assinar()
+  }
 
-  setInterval(() => {
+  capturarFalhas(() => publicar?.())
+  ligar()
+
+  setInterval(async () => {
+    if (!navigator.onLine) return
     // Fora do canal, `send` viraria uma requisição avulsa: não vale a pena.
-    if (pronto && navigator.onLine) void channel.send({ type: 'broadcast', event: PULSO_EVENTO, payload: { deviceId: id } })
+    if (pronto && channel?.state === 'joined') {
+      const resposta = await channel.send({ type: 'broadcast', event: PULSO_EVENTO, payload: { deviceId: id } })
+      if (resposta === 'ok') ultimoOk = Date.now()
+    }
+    if (Date.now() - ultimoOk > RELIGAR_MS) ligar()
   }, PULSO_MS)
 
-  // Quando a internet volta, a conexão antiga pode estar morta sem saber:
-  // refazer o canal faz o totem reaparecer na hora.
-  window.addEventListener('online', async () => {
-    pronto = false
-    await supabase.removeChannel(channel)
-    channel = criar()
-    assinar()
-  })
+  window.addEventListener('online', ligar)
   setInterval(() => publicar?.(), HEARTBEAT_MS)
 }
