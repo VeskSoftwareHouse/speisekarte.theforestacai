@@ -1360,6 +1360,13 @@ begin
   if v_pedido is null then
     return false;
   end if;
+  -- A comanda é de uma pessoa só: se um colega já está com algum copo deste
+  -- pedido, os que sobraram não podem ser pegos por outra.
+  if exists (select 1 from order_cups
+              where order_id = v_pedido and status = 'em_preparo'
+                and responsavel_id is distinct from auth.uid()) then
+    return false;
+  end if;
   update order_cups c
      set status = 'em_preparo',
          responsavel_id = u.id,

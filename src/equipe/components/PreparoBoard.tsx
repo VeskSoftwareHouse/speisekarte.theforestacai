@@ -90,7 +90,12 @@ export default function PreparoBoard(props: Props) {
   // Pedido sem copo registrado continua visível, com a comanda inteira.
   const semCopos = pagos.filter((o) => !cupsPorPedido[o.id]?.length)
   const copos = pagos.flatMap((o) => coposDoPedido(o, cupsPorPedido[o.id] ?? []))
-  const disponiveis = copos.filter((c) => c.cup.status === 'disponivel')
+  // Comanda que um colega já assumiu não se oferece a mais ninguém, mesmo
+  // enquanto os copos dela ainda estão sendo gravados um a um.
+  const deColega = new Set(
+    copos.filter((c) => c.cup.status === 'em_preparo' && c.cup.responsavel_id !== userId).map((c) => c.order.id),
+  )
+  const disponiveis = copos.filter((c) => c.cup.status === 'disponivel' && !deColega.has(c.order.id))
   const emPreparo = copos.filter((c) => c.cup.status === 'em_preparo')
   const meus = emPreparo.filter((c) => c.cup.responsavel_id === userId)
   // Pronto continua só com quem preparou, até a entrega (aí vai para Concluídos,

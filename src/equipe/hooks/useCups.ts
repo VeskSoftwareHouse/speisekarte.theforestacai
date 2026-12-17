@@ -91,7 +91,8 @@ export function useCups(selectedDateKey: string) {
     async (acao: AcaoCopo, cupIds: string[], paraId?: string) => {
       setOcupados((prev) => new Set([...prev, ...cupIds]))
       setAviso(null)
-      for (const [i, id] of cupIds.entries()) {
+      // Sempre na mesma ordem, venha a lista como vier em cada tablet.
+      for (const [i, id] of [...cupIds].sort().entries()) {
         const { data, error } = await supabase.rpc(acao, paraId ? { p_copo: id, p_para: paraId } : { p_copo: id })
         if (error) setAviso(`Não foi possível salvar: ${error.message}`)
         else if (data === false) setAviso(RECUSA[acao])
