@@ -1,4 +1,4 @@
-import { Soup, BicepsFlexed, Gift, CupSoda, Citrus, Sparkles, Grape, Flame, type LucideIcon } from 'lucide-react'
+import { IceCreamBowl, Layers, ChefHat, Coffee, BicepsFlexed, Gift, CupSoda, Citrus, Sparkles, Grape, Flame, type LucideIcon } from 'lucide-react'
 
 // Cada ícone da sidebar ganha um movimento com a cara do que ele representa: a
 // chama tremula, o presente chacoalha, o copo balança. O nome vira a classe
@@ -12,10 +12,11 @@ interface CategoryIcon {
 }
 
 const CATEGORY_ICON: Record<string, CategoryIcon> = {
-  'Açaí im Becher': { icon: Soup, motion: 'bowl' },
-  'Açaí  becher 500ml': { icon: Soup, motion: 'bowl' },
-  'Açaí bowl 300ml': { icon: Soup, motion: 'bowl' },
-  'Stelle deinen eigenen Açaí-Becher zusammen!': { icon: Soup, motion: 'bowl' },
+  'Açaí im Becher': { icon: Layers, motion: 'bowl' },
+  'Açaí  becher 500ml': { icon: Layers, motion: 'bowl' },
+  'Açaí bowl 300ml': { icon: IceCreamBowl, motion: 'bowl' },
+  'Stelle deinen eigenen Açaí-Becher zusammen!': { icon: ChefHat, motion: 'bowl' },
+  Kaffee: { icon: Coffee, motion: 'cup' },
   'Protein shake': { icon: BicepsFlexed, motion: 'flex' },
   Kombos: { icon: Gift, motion: 'gift' },
   'Säfte Klassiker': { icon: CupSoda, motion: 'cup' },
