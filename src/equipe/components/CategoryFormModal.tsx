@@ -111,7 +111,7 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
 
           <label className="admin-form__checkbox">
             <input type="checkbox" checked={oculta} onChange={(e) => setOculta(e.target.checked)} />
-            <span>Ocultar no cardápio (a categoria e os produtos dela somem para os clientes; nada é apagado)</span>
+            <span>Ocultar da lista de categorias (os produtos continuam nos Destaques; nada é apagado)</span>
           </label>
 
           {error && <p className="admin-form__error">{error}</p>}

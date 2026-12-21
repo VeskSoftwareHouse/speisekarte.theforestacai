@@ -44,7 +44,7 @@ export default function App() {
   // desativados — itemsByCategory já só traz os disponíveis) não aparece na
   // barra lateral: não faz sentido o cliente entrar numa categoria pra achar
   // "nenhum item aqui".
-  const visibleCategories = categories.filter((c) => (itemsByCategory[c.id]?.length ?? 0) > 0)
+  const visibleCategories = categories.filter((c) => !c.oculta && (itemsByCategory[c.id]?.length ?? 0) > 0)
 
   const [shownCategory, setShownCategory] = useState<string>(FEATURED_ID)
   const [leaving, setLeaving] = useState(false)

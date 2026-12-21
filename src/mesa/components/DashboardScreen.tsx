@@ -61,7 +61,7 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
   // barra lateral: não faz sentido a equipe/cliente entrar numa categoria
   // pra achar "nenhum item aqui".
   const visibleCategories = useMemo(
-    () => categories.filter((c) => (itemsByCategory[c.id]?.length ?? 0) > 0),
+    () => categories.filter((c) => !c.oculta && (itemsByCategory[c.id]?.length ?? 0) > 0),
     [categories, itemsByCategory],
   )
 

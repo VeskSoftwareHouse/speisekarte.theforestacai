@@ -38,7 +38,7 @@ export interface Category {
   ordem: number
   /** Traduções manuais do nome por idioma (chaves: fr, it, en, pt, es). Alemão vem de `nome`. */
   nome_i18n: Record<string, string>
-  /** Escondida do cardápio (mesa, totem e consulta); a equipe liga e desliga no painel. */
+  /** Fora da lista de categorias do cardápio (mesa, totem e consulta); os produtos seguem nos Destaques. */
   oculta?: boolean
   /** Chave do ícone escolhido no painel (ver ICON_LIBRARY em mesa/categoryIcons). Vazio: ícone padrão pelo nome. */
   icone?: string | null

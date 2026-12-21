@@ -81,11 +81,9 @@ function writeCache(menu: RawMenu) {
 }
 
 function assembleRaw(m: RawMenu) {
-  // Categoria oculta some do cardápio junto com os produtos dela.
-  const hidden = new Set(m.cats.filter((c) => c.oculta).map((c) => c.id))
-  const cats = m.cats.filter((c) => !hidden.has(c.id))
-  const items = m.items.filter((i) => !hidden.has(i.categoria_id))
-  return assemble(cats, items, m.mods, m.opts, m.links, m.ingredientes)
+  // Categoria oculta continua aqui (os produtos dela seguem nos Destaques e no
+  // campeão); só sai da lista de categorias, filtrada nas telas.
+  return assemble(m.cats, m.items, m.mods, m.opts, m.links, m.ingredientes)
 }
 
 /**

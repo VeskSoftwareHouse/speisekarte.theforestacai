@@ -146,8 +146,8 @@ export default function CategoryPanel({
             <button className="admin-category-row__label" onClick={() => onSelect(c.id)}>
               <span>{c.nome}</span>
               {c.oculta && (
-                <span className="admin-category-row__hidden" title="Oculta no cardápio">
-                  <EyeOff size={14} strokeWidth={2} aria-label="Oculta no cardápio" />
+                <span className="admin-category-row__hidden" title="Oculta da lista de categorias">
+                  <EyeOff size={14} strokeWidth={2} aria-label="Oculta da lista de categorias" />
                 </span>
               )}
               <span className="admin-category-row__count">{itemCountByCategory[c.id] ?? 0}</span>
