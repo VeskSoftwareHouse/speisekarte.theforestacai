@@ -673,10 +673,10 @@ html[data-totem] .cupfill .cf { animation: var(--cf-a) !important; }
   html[data-totem] .cupfill .cf { animation: none !important; }
 }
 
-/* Copo de montar: o card acompanha a proporção da foto (1122 x 1402), então a
+/* Copo de montar: o card acompanha a proporção da foto (1124 x 1399), então a
    imagem e a animação preenchem a área inteira, sem faixas dos lados. */
 .item-card__photo-wrap.item-card__photo-wrap--copo,
 html[data-totem] .dashboard .item-card__photo-wrap.item-card__photo-wrap--copo {
   height: auto;
-  aspect-ratio: 1122 / 1402;
+  aspect-ratio: 1124 / 1399;
 }
