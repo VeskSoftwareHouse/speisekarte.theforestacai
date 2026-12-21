@@ -425,33 +425,6 @@ html[data-totem] .dashboard .item-card__add { width: 52px; height: 52px; }
   background: #1d0227;
   box-shadow: 0 0 0 4px #fff4d2, 0 0 0 6px #b98a2b;
 }
-/* Aura atrás do copo: um clarão dourado e violeta que pulsa no mesmo ritmo do
-   copo (2,6 s). Só transform e opacity, sem blur: o degradê já é suave. */
-.champion__photo::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 118%;
-  aspect-ratio: 1;
-  margin: -59% 0 0 -59%;
-  border-radius: 50%;
-  /* Vazado no meio: o brilho nasce em volta do copo, não por cima dele. */
-  background: radial-gradient(closest-side, rgba(255, 214, 110, 0) 0%, rgba(255, 214, 110, 0) 30%, rgba(255, 205, 100, 0.55) 52%, rgba(190, 110, 255, 0.32) 68%, rgba(120, 40, 200, 0) 86%);
-  z-index: 1;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: vt-aura 2.6s ease-in-out infinite;
-}
-@keyframes vt-aura {
-  0%, 100% { transform: scale(0.82); opacity: 0.45; }
-  50% { transform: scale(1.12); opacity: 1; }
-}
-html[data-totem] .champion__photo::before { animation: vt-aura 2.6s ease-in-out infinite !important; }
-@media (prefers-reduced-motion: reduce) {
-  .champion__photo::before,
-  html[data-totem] .champion__photo::before { animation: none !important; opacity: 0.6; }
-}
 .champion__photo img {
   position: absolute;
   inset: 0;
