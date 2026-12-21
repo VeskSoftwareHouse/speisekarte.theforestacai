@@ -71,7 +71,7 @@ export default function App() {
   const SectionIcon = shownCategory === FEATURED_ID ? FeaturedIcon : iconFor(shownCategoryObj?.nome ?? '', shownCategoryObj?.icone)
 
   return (
-    <div className="dashboard">
+    <div className="dashboard dashboard--consulta">
       <div className="dashboard__top">
         <Sidebar categories={visibleCategories} activeId={activeCategory} onSelect={setActiveCategory} />
 

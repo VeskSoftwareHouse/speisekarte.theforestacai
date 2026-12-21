@@ -371,6 +371,8 @@ html[data-totem] .dashboard .item-card__add { width: 52px; height: 52px; }
   text-wrap: balance;
 }
 .champion__desc {
+  /* Deixa a vaga do Tuco, que fica de pé na ponta direita da coluna do texto. */
+  max-width: calc(100% - 140px);
   margin: 0;
   color: var(--vt-ouro-tinta);
   font-size: 1rem;
@@ -645,6 +647,37 @@ html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot { grid-column:
 html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--montar { grid-column: span 3; }
 html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--nova-linha { grid-column: 1 / span 2; }
 html[data-totem] .dashboard .item-card-slot--montar .item-card__photo { object-fit: contain; }
+
+/* Cardápio de consulta em tela larga: a grade tem trilhos pares (cada card comum
+   ocupa 2) para os dois copos de montar dividirem a primeira linha inteira, qualquer
+   que seja o número de colunas. Sem isto sobrava um buraco ao lado deles. As faixas
+   seguem o ponto em que a grade ganha mais uma coluna (cards de 230 px no mínimo). */
+@media (min-width: 1072px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 1326px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 1580px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+@media (min-width: 1834px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+@media (min-width: 1072px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot { grid-column: span 2; }
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot--montar { grid-column: span 3; }
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot--nova-linha { grid-column: 1 / span 2; }
+}
+@media (min-width: 1326px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot--montar { grid-column: span 4; }
+}
+@media (min-width: 1580px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot--montar { grid-column: span 5; }
+}
+@media (min-width: 1834px) {
+  html:not([data-totem]) .dashboard--consulta .menu-grid--dashboard .item-card-slot--montar { grid-column: span 6; }
+}
 
 /* ===== Copo de montar enchendo (CupFill): ciclo de 10 s. As camadas de açaí e
    creme crescem de baixo para cima; depois os toppings caem; o copo cheio
