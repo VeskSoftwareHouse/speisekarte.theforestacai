@@ -82,7 +82,7 @@ export interface StringDict {
   amountToPayLabel: string
   twintTimeoutTitle: string
   twintTimeoutBody: string
-  /** Aviso no cardápio de só-consulta (/cardapio), no lugar do "vai pra cozinha" do totem. */
+  /** Aviso no cardápio de só-consulta (/menu), no lugar do "vai pra cozinha" do totem. */
   catalogNotice: string
   /** Botão no card de um "copo pronto" (MenuItem.copo_pronto) que abre o popup de ingredientes. */
   ingredientsButton: string

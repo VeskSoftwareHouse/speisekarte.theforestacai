@@ -3232,6 +3232,11 @@ var server = http.createServer(async (req, res) => {
       res.statusCode = 405;
       return res.end();
     }
+    if (url.pathname === "/cardapio" || url.pathname.startsWith("/cardapio/")) {
+      res.statusCode = 301;
+      res.setHeader("Location", "/menu/" + url.pathname.slice("/cardapio".length).replace(/^\//, "") + url.search);
+      return res.end();
+    }
     if (url.pathname === "/") url.pathname = "/mesa/index.html";
     if (url.pathname === "/apps" || url.pathname === "/apps/") url.pathname = "/index.html";
     await serveStatic(req, res, url);

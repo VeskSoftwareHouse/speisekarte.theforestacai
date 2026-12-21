@@ -229,6 +229,13 @@ const server = http.createServer(async (req, res) => {
     }
     // A página inicial É o App da Mesa (mesma página de /mesa/, sem redirecionar,
     // para a URL ficar limpa). O seletor de apps continua em /apps.
+    // O endereço antigo do cardápio de consulta (/cardapio) segue valendo, para
+    // não quebrar QR codes e links já distribuídos.
+    if (url.pathname === '/cardapio' || url.pathname.startsWith('/cardapio/')) {
+      res.statusCode = 301
+      res.setHeader('Location', '/menu/' + url.pathname.slice('/cardapio'.length).replace(/^\//, '') + url.search)
+      return res.end()
+    }
     if (url.pathname === '/') url.pathname = '/mesa/index.html'
     if (url.pathname === '/apps' || url.pathname === '/apps/') url.pathname = '/index.html'
     await serveStatic(req, res, url)
