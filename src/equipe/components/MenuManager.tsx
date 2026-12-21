@@ -56,6 +56,7 @@ export default function MenuManager({ accessToken, currentUserId, section }: Pro
     error,
     createCategory,
     updateCategory,
+    reorderCategories,
     deleteCategory,
     createProduct,
     updateProduct,
@@ -274,6 +275,12 @@ export default function MenuManager({ accessToken, currentUserId, section }: Pro
             onAdd={() => setCategoryForm('new')}
             onEdit={(c) => setCategoryForm(c)}
             onDelete={(c) => setDeleteTarget({ kind: 'category', item: c })}
+            onReorder={(ids) => {
+              setActionError(null)
+              reorderCategories(ids).catch((err) =>
+                setActionError(err instanceof Error ? err.message : 'Não foi possível mudar a ordem.'),
+              )
+            }}
           />
           <ProductPanel
             products={visibleProducts}

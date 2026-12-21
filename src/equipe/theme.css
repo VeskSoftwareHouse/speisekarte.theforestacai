@@ -1538,3 +1538,32 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
 
 /* Etiqueta do copo campeão do mês, em dourado cheio. */
 .admin-product-row__featured--campeao { background: linear-gradient(135deg, #f0d58a, #d6a93b); color: #4a3100; }
+
+/* --- Categorias: arrastar para mudar a ordem --- */
+.admin-category-row__grip {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  margin-left: -8px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.admin-category-row__grip:hover { background: var(--tint); color: var(--color-ink); }
+.admin-category-row__grip:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 1px; }
+.admin-category-row--dragging {
+  position: relative;
+  z-index: 2;
+  background: #fff;
+  box-shadow: 0 10px 26px -10px rgba(40, 20, 90, 0.35), 0 0 0 1px var(--color-border);
+  cursor: grabbing;
+}
+.admin-category-row--dragging .admin-category-row__grip { cursor: grabbing; }

@@ -124,6 +124,28 @@ export function useMenuAdmin() {
     await fetchAll()
   }
 
+  /**
+   * Grava a nova ordem das categorias: a lista chega na ordem desejada e cada
+   * uma ganha 1, 2, 3... (assim também se desfazem ordens repetidas). A tela já
+   * mostra a ordem nova de imediato; se o banco recusar, volta ao que estava.
+   */
+  async function reorderCategories(orderedIds: string[]) {
+    const byId = new Map(categories.map((c) => [c.id, c]))
+    const next = orderedIds
+      .map((id, i) => ({ cat: byId.get(id), ordem: i + 1 }))
+      .filter((x): x is { cat: Category; ordem: number } => !!x.cat)
+    setCategories(next.map(({ cat, ordem }) => ({ ...cat, ordem })))
+    const changed = next.filter(({ cat, ordem }) => cat.ordem !== ordem)
+    const results = await Promise.all(
+      changed.map(({ cat, ordem }) => supabase.from('categories').update({ ordem }).eq('id', cat.id)),
+    )
+    const failed = results.find((r) => r.error)
+    if (failed?.error) {
+      await fetchAll()
+      throw new Error(failed.error.message)
+    }
+  }
+
   async function deleteCategory(id: string) {
     const { error: err } = await supabase.from('categories').delete().eq('id', id)
     if (err) {
@@ -220,6 +242,7 @@ export function useMenuAdmin() {
     error,
     createCategory,
     updateCategory,
+    reorderCategories,
     deleteCategory,
     createProduct,
     updateProduct,
