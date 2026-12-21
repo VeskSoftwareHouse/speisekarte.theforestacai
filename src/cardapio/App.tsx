@@ -10,6 +10,7 @@ import { iconFor, FeaturedIcon, FallbackPhotoIcon } from '../mesa/categoryIcons'
 import { useLanguage } from '../mesa/i18n/LanguageContext'
 import { translatedField } from '../mesa/i18n/menuTranslations'
 import CatalogItemModal from './CatalogItemModal'
+import CupFill from '../mesa/components/CupFill'
 import ChampionHero, { useChampion, useChampionLabel } from '../mesa/components/ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
@@ -130,14 +131,16 @@ export default function App() {
                         className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
                         onClick={() => setSelectedItem(item)}
                       >
-                        <div className="item-card__photo-wrap">
+                        <div className={`item-card__photo-wrap ${item.foto_url && isBuildYourOwn(item) ? 'item-card__photo-wrap--copo' : ''}`}>
                           {item.campeao_mes && (
                             <span className="item-card__crown">
                               <Crown size={14} strokeWidth={2.5} aria-hidden />
                               {championLabel(item)}
                             </span>
                           )}
-                          {item.foto_url ? (
+                          {item.foto_url && isBuildYourOwn(item) ? (
+                            <CupFill src={item.foto_url} alt={nome} />
+                          ) : item.foto_url ? (
                             <img className="item-card__photo" src={item.foto_url} alt={nome} loading="lazy" />
                           ) : (
                             <FallbackPhotoIcon

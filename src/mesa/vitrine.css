@@ -640,3 +640,43 @@ html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot { grid-column:
 html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--montar { grid-column: span 3; }
 html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--nova-linha { grid-column: 1 / span 2; }
 html[data-totem] .dashboard .item-card-slot--montar .item-card__photo { object-fit: contain; }
+
+/* ===== Copo de montar enchendo (CupFill): ciclo de 10 s. As camadas de açaí e
+   creme crescem de baixo para cima; depois os toppings caem; o copo cheio
+   segura um pouco, some e recomeça. Só transform e opacity. ===== */
+.cupfill { display: block; width: 100%; height: 100%; }
+.cupfill .cf { transform-box: fill-box; will-change: transform, opacity; animation: var(--cf-a); }
+.cupfill .cf-b1,.cupfill .cf-b2,.cupfill .cf-b3,.cupfill .cf-b4,.cupfill .cf-b5 { transform-origin: 50% 100%; }
+.cupfill .cf-t1,.cupfill .cf-t2,.cupfill .cf-t3,.cupfill .cf-t4 { transform-origin: 50% 100%; }
+@keyframes vt-cf-b1 { 0%, 4% { transform: scaleY(0); opacity: 1; } 17% { transform: scaleY(1); opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.cupfill .cf-b1 { --cf-a: vt-cf-b1 10s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes vt-cf-b2 { 0%, 17% { transform: scaleY(0); opacity: 1; } 28% { transform: scaleY(1); opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.cupfill .cf-b2 { --cf-a: vt-cf-b2 10s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes vt-cf-b3 { 0%, 28% { transform: scaleY(0); opacity: 1; } 39% { transform: scaleY(1); opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.cupfill .cf-b3 { --cf-a: vt-cf-b3 10s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes vt-cf-b4 { 0%, 39% { transform: scaleY(0); opacity: 1; } 50% { transform: scaleY(1); opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.cupfill .cf-b4 { --cf-a: vt-cf-b4 10s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes vt-cf-b5 { 0%, 50% { transform: scaleY(0); opacity: 1; } 61% { transform: scaleY(1); opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.cupfill .cf-b5 { --cf-a: vt-cf-b5 10s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes vt-cf-t1 { 0%, 60% { transform: translateY(-260px); opacity: 0; } 62% { opacity: 1; } 67% { transform: translateY(0); } 68.5% { transform: translateY(-10px); } 70% { transform: translateY(0); } 88% { transform: translateY(0); opacity: 1; } 95%, 100% { transform: translateY(0); opacity: 0; } }
+.cupfill .cf-t1 { --cf-a: vt-cf-t1 10s cubic-bezier(.5,0,.8,.5) infinite; }
+@keyframes vt-cf-t2 { 0%, 64% { transform: translateY(-260px); opacity: 0; } 66% { opacity: 1; } 71% { transform: translateY(0); } 72.5% { transform: translateY(-10px); } 74% { transform: translateY(0); } 88% { transform: translateY(0); opacity: 1; } 95%, 100% { transform: translateY(0); opacity: 0; } }
+.cupfill .cf-t2 { --cf-a: vt-cf-t2 10s cubic-bezier(.5,0,.8,.5) infinite; }
+@keyframes vt-cf-t3 { 0%, 68% { transform: translateY(-260px); opacity: 0; } 70% { opacity: 1; } 75% { transform: translateY(0); } 76.5% { transform: translateY(-10px); } 78% { transform: translateY(0); } 88% { transform: translateY(0); opacity: 1; } 95%, 100% { transform: translateY(0); opacity: 0; } }
+.cupfill .cf-t3 { --cf-a: vt-cf-t3 10s cubic-bezier(.5,0,.8,.5) infinite; }
+@keyframes vt-cf-t4 { 0%, 72% { transform: translateY(-260px); opacity: 0; } 74% { opacity: 1; } 79% { transform: translateY(0); } 80.5% { transform: translateY(-10px); } 82% { transform: translateY(0); } 88% { transform: translateY(0); opacity: 1; } 95%, 100% { transform: translateY(0); opacity: 0; } }
+.cupfill .cf-t4 { --cf-a: vt-cf-t4 10s cubic-bezier(.5,0,.8,.5) infinite; }
+/* O modo leve do totem desliga toda animação à força; esta é a exceção. */
+html[data-totem] .cupfill .cf { animation: var(--cf-a) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cupfill .cf,
+  html[data-totem] .cupfill .cf { animation: none !important; }
+}
+
+/* Copo de montar: o card acompanha a proporção da foto (1122 x 1402), então a
+   imagem e a animação preenchem a área inteira, sem faixas dos lados. */
+.item-card__photo-wrap.item-card__photo-wrap--copo,
+html[data-totem] .dashboard .item-card__photo-wrap.item-card__photo-wrap--copo {
+  height: auto;
+  aspect-ratio: 1122 / 1402;
+}

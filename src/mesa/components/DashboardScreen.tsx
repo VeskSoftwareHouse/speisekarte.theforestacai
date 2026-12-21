@@ -15,6 +15,7 @@ import type { CartItem } from '../types'
 import { cartItemTotal } from '../types'
 import { useFlyToCart } from './useFlyToCart'
 import { productPhoto, productPhotoUrl } from '../photo'
+import CupFill from './CupFill'
 import ChampionHero, { useChampion, useChampionLabel } from './ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
@@ -209,14 +210,16 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
                         className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
                         onClick={(e) => handleCardClick(item, e.currentTarget)}
                       >
-                        <div className="item-card__photo-wrap">
+                        <div className={`item-card__photo-wrap ${item.foto_url && isBuildYourOwn(item) ? 'item-card__photo-wrap--copo' : ''}`}>
                           {item.campeao_mes && (
                             <span className="item-card__crown">
                               <Crown size={14} strokeWidth={2.5} aria-hidden />
                               {championLabel(item)}
                             </span>
                           )}
-                          {item.foto_url ? (
+                          {item.foto_url && isBuildYourOwn(item) ? (
+                            <CupFill src={item.foto_url} alt={nome} />
+                          ) : item.foto_url ? (
                             <img className="item-card__photo" {...productPhoto(item.foto_url)} alt={nome} loading="lazy" />
                           ) : (
                             <FallbackPhotoIcon
