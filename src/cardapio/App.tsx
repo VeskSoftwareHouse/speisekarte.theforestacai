@@ -3,6 +3,7 @@ import { Crown, Info } from 'lucide-react'
 import { useMenu } from '@shared/hooks/useMenu'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
+import { sortFeatured } from '../mesa/featuredOrder'
 import Sidebar, { FEATURED_ID } from '../mesa/components/Sidebar'
 import IngredientsPopup from '../mesa/components/IngredientsPopup'
 import { iconFor, FeaturedIcon, FallbackPhotoIcon } from '../mesa/categoryIcons'
@@ -33,7 +34,7 @@ export default function App() {
 
   const featuredItems = (() => {
     const curated = categories.flatMap((c) => (itemsByCategory[c.id] ?? []).filter((i) => i.destaque))
-    if (curated.length > 0) return curated
+    if (curated.length > 0) return sortFeatured(curated)
     return categories.flatMap((c) => (itemsByCategory[c.id] ?? []).slice(0, 2)).slice(0, 6)
   })()
 

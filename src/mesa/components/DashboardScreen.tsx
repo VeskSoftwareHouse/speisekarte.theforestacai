@@ -3,6 +3,7 @@ import { Check, Crown, Info, Plus, ShoppingBag } from 'lucide-react'
 import { useMenu } from '@shared/hooks/useMenu'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
+import { sortFeatured } from '../featuredOrder'
 import Sidebar, { FEATURED_ID } from './Sidebar'
 import CartPanel from './CartPanel'
 import ItemModal from './ItemModal'
@@ -49,7 +50,7 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
   // primeiro uso do recurso.
   const featuredItems = useMemo(() => {
     const curated = categories.flatMap((c) => (itemsByCategory[c.id] ?? []).filter((i) => i.destaque))
-    if (curated.length > 0) return curated
+    if (curated.length > 0) return sortFeatured(curated)
     return categories.flatMap((c) => (itemsByCategory[c.id] ?? []).slice(0, 2)).slice(0, 6)
   }, [categories, itemsByCategory])
 
