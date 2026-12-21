@@ -38,6 +38,8 @@ export interface Category {
   ordem: number
   /** Traduções manuais do nome por idioma (chaves: fr, it, en, pt, es). Alemão vem de `nome`. */
   nome_i18n: Record<string, string>
+  /** Escondida do cardápio (mesa, totem e consulta); a equipe liga e desliga no painel. */
+  oculta?: boolean
 }
 
 export interface MenuItem {

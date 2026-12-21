@@ -18,6 +18,7 @@ create table if not exists categories (
 
 -- traduções manuais do nome por idioma (mesmo formato de menu_items.nome_i18n).
 alter table categories add column if not exists nome_i18n jsonb not null default '{}'::jsonb;
+alter table categories add column if not exists oculta boolean not null default false;
 
 -- ---------------------------------------------------------------------
 -- menu_items

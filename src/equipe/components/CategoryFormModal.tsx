@@ -14,6 +14,7 @@ interface Props {
 export default function CategoryFormModal({ category, accessToken, onClose, onSave }: Props) {
   const [nome, setNome] = useState(category?.nome ?? '')
   const [ordem, setOrdem] = useState(category?.ordem ?? 0)
+  const [oculta, setOculta] = useState(category?.oculta ?? false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -24,7 +25,8 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
     setError(null)
     try {
       const { nome_i18n } = await translationsFor({ nome }, category, accessToken)
-      await onSave({ nome: nome.trim(), nome_i18n, ordem })
+      const mudouOculta = oculta !== (category?.oculta ?? false)
+      await onSave({ nome: nome.trim(), nome_i18n, ordem, ...(mudouOculta ? { oculta } : {}) })
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível salvar.')
@@ -60,6 +62,11 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
               onChange={(e) => setOrdem(Number(e.target.value))}
               min={0}
             />
+          </label>
+
+          <label className="admin-form__checkbox">
+            <input type="checkbox" checked={oculta} onChange={(e) => setOculta(e.target.checked)} />
+            <span>Ocultar no cardápio (a categoria e os produtos dela somem para os clientes; nada é apagado)</span>
           </label>
 
           {error && <p className="admin-form__error">{error}</p>}

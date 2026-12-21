@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus, Pencil, Trash2, GripVertical } from 'lucide-react'
+import { Plus, Pencil, Trash2, GripVertical, EyeOff } from 'lucide-react'
 import type { Category } from '@shared/types'
 
 interface Props {
@@ -128,6 +128,8 @@ export default function CategoryPanel({
               rowRefs.current[c.id] = el
             }}
             className={`admin-category-row ${selectedId === c.id ? 'admin-category-row--active' : ''} ${
+              c.oculta ? 'admin-category-row--oculta' : ''
+            } ${
               dragId === c.id ? 'admin-category-row--dragging' : ''
             }`}
           >
@@ -143,6 +145,11 @@ export default function CategoryPanel({
             </button>
             <button className="admin-category-row__label" onClick={() => onSelect(c.id)}>
               <span>{c.nome}</span>
+              {c.oculta && (
+                <span className="admin-category-row__hidden" title="Oculta no cardápio">
+                  <EyeOff size={14} strokeWidth={2} aria-label="Oculta no cardápio" />
+                </span>
+              )}
               <span className="admin-category-row__count">{itemCountByCategory[c.id] ?? 0}</span>
             </button>
             <div className="admin-category-row__actions">

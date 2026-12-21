@@ -1567,3 +1567,7 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
   cursor: grabbing;
 }
 .admin-category-row--dragging .admin-category-row__grip { cursor: grabbing; }
+
+/* --- Categoria oculta no cardápio --- */
+.admin-category-row--oculta .admin-category-row__label > span:first-child { opacity: 0.55; }
+.admin-category-row__hidden { display: inline-flex; flex: 0 0 auto; margin-left: auto; color: var(--color-text-muted); }

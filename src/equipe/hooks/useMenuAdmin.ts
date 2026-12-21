@@ -44,6 +44,8 @@ export interface CategoryInput {
   nome: string
   nome_i18n: Record<string, string>
   ordem: number
+  /** Só vai ao banco quando muda, para não depender da coluna em bancos sem a migração. */
+  oculta?: boolean
 }
 
 export interface ProductInput {
