@@ -52,6 +52,9 @@ export interface MenuItem {
   destaque: boolean
   /** Copo campeão do mês: ganha o destaque dourado no topo do cardápio. Só um por vez. */
   campeao_mes?: boolean
+  /** Frase do selo do campeão (em alemão). Vazia = usa a frase padrão do idioma. */
+  campeao_titulo?: string | null
+  campeao_titulo_i18n?: Record<string, string> | null
   /** Se true, a descrição vai carimbada em `order_items.descricao_item` a cada pedido e aparece na comanda da cozinha. */
   descricao_na_comanda: boolean
   /** Produto com receita fixa (ex: um açaí já montado) — mostra ao cliente um

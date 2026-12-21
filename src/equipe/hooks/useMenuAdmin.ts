@@ -58,6 +58,9 @@ export interface ProductInput {
   destaque: boolean
   /** Só vai quando muda: assim o painel segue salvando mesmo antes de a coluna existir no banco. */
   campeao_mes?: boolean
+  /** Idem: só vão quando mudam. */
+  campeao_titulo?: string
+  campeao_titulo_i18n?: Record<string, string>
   descricao_na_comanda: boolean
   copo_pronto: boolean
   ordem: number

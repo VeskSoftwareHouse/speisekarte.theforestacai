@@ -58,6 +58,7 @@ export default function ProductFormModal({
   const [disponivel, setDisponivel] = useState(product?.disponivel ?? true)
   const [destaque, setDestaque] = useState(product?.destaque ?? false)
   const [campeao, setCampeao] = useState(product?.campeao_mes ?? false)
+  const [campeaoTitulo, setCampeaoTitulo] = useState(product?.campeao_titulo ?? '')
   const [descricaoNaComanda, setDescricaoNaComanda] = useState(product?.descricao_na_comanda ?? false)
   const [copoPronto, setCopoPronto] = useState(product?.copo_pronto ?? false)
   const [ordem, setOrdem] = useState(product?.ordem ?? 0)
@@ -118,6 +119,13 @@ export default function ProductFormModal({
         product,
         accessToken,
       )
+      // A frase do selo também é traduzida sozinha; só chama a API se ela mudou.
+      const tituloMudou = campeaoTitulo.trim() !== (product?.campeao_titulo ?? '').trim()
+      let tituloI18n: Record<string, string> = {}
+      if (tituloMudou && campeaoTitulo.trim()) {
+        const tr = await translationsFor({ nome: campeaoTitulo }, null, accessToken)
+        tituloI18n = tr.nome_i18n
+      }
       await onSave(
         {
           nome: nome.trim(),
@@ -130,6 +138,7 @@ export default function ProductFormModal({
           disponivel,
           destaque,
           ...(campeao !== (product?.campeao_mes ?? false) ? { campeao_mes: campeao } : {}),
+          ...(tituloMudou ? { campeao_titulo: campeaoTitulo.trim(), campeao_titulo_i18n: tituloI18n } : {}),
           descricao_na_comanda: descricaoNaComanda,
           copo_pronto: copoPronto,
           ordem,
@@ -267,6 +276,22 @@ export default function ProductFormModal({
             <input type="checkbox" checked={campeao} onChange={(e) => setCampeao(e.target.checked)} />
             <span>Copo campeão do mês (card dourado no topo do cardápio; só um por vez — este substitui o atual)</span>
           </label>
+
+          {campeao && (
+            <label className="admin-form__field">
+              <span>Frase do selo do campeão (alemão)</span>
+              <input
+                value={campeaoTitulo}
+                onChange={(e) => setCampeaoTitulo(e.target.value)}
+                maxLength={24}
+                placeholder="Becher des Monats"
+              />
+              <small className="admin-form__hint">
+                Aparece na etiqueta e no selo giratório do card dourado. Deixe vazio para usar a frase padrão.
+                Use poucas palavras (até 24 letras); as traduções são geradas ao salvar.
+              </small>
+            </label>
+          )}
 
           <label className="admin-form__checkbox">
             <input type="checkbox" checked={copoPronto} onChange={(e) => setCopoPronto(e.target.checked)} />

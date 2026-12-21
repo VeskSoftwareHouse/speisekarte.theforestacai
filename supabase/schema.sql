@@ -46,6 +46,8 @@ alter table menu_items add column if not exists destaque boolean not null defaul
 -- copo campeão do mês (um só por vez): card dourado no topo do cardápio.
 alter table menu_items add column if not exists campeao_mes boolean not null default false;
 create unique index if not exists menu_items_um_campeao on menu_items ((true)) where campeao_mes;
+alter table menu_items add column if not exists campeao_titulo text;
+alter table menu_items add column if not exists campeao_titulo_i18n jsonb not null default '{}'::jsonb;
 -- quando true, a descrição do produto (a receita/composição, ex: "Tapioka
 -- Cremig, michpulver, kokosraspel...") é copiada para `order_items.descricao_item`
 -- no momento do pedido e aparece na comanda da cozinha — útil pra combos

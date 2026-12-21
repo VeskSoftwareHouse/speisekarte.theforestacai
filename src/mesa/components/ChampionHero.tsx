@@ -12,6 +12,16 @@ export function useChampion(itemsByCategory: Record<string, MenuItemWithModifier
     .find((i) => i.campeao_mes)
 }
 
+/**
+ * A frase do selo do campeão: a que a equipe escreveu no painel (traduzida para
+ * o idioma da tela) ou, se estiver vazia, a frase padrão ("Becher des Monats").
+ */
+export function useChampionLabel() {
+  const { lang, t } = useLanguage()
+  return (item: MenuItemWithModifiers) =>
+    translatedField(item.campeao_titulo_i18n ?? {}, lang, item.campeao_titulo ?? null)?.trim() || t('championLabel')
+}
+
 /** O nome do mês corrente no idioma da tela ("Dezember", "décembre"...). */
 function useMonthName() {
   const { lang } = useLanguage()
@@ -29,6 +39,7 @@ interface Props {
 export default function ChampionHero({ item, onOpen, withCta = true, onIngredients }: Props) {
   const { lang, t } = useLanguage()
   const month = useMonthName()
+  const label = useChampionLabel()(item)
   const nome = translatedField(item.nome_i18n, lang, item.nome) ?? item.nome
   const desc = translatedField(item.descricao_i18n, lang, item.descricao)
 
@@ -43,7 +54,7 @@ export default function ChampionHero({ item, onOpen, withCta = true, onIngredien
         <div className="champion__text">
           <span className="champion__seal">
             <Crown size={16} strokeWidth={2.25} aria-hidden />
-            {t('championLabel')}
+            {label}
           </span>
           <h2 className="champion__name">{nome}</h2>
           {desc && <p className="champion__desc">{desc}</p>}
@@ -72,7 +83,7 @@ export default function ChampionHero({ item, onOpen, withCta = true, onIngredien
               </defs>
               <text>
                 <textPath href="#champion-ring" textLength="230" lengthAdjust="spacing">
-                  {`${t('championLabel')} ★ ${t('championLabel')} ★ `}
+                  {`${label} ★ ${label} ★ `}
                 </textPath>
               </text>
             </svg>

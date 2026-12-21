@@ -15,7 +15,7 @@ import type { CartItem } from '../types'
 import { cartItemTotal } from '../types'
 import { useFlyToCart } from './useFlyToCart'
 import { productPhoto, productPhotoUrl } from '../photo'
-import ChampionHero, { useChampion } from './ChampionHero'
+import ChampionHero, { useChampion, useChampionLabel } from './ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
 const CATEGORY_EXIT_MS = 180
@@ -40,6 +40,7 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
   const { launch, layer: flyLayer } = useFlyToCart()
 
   const champion = useChampion(itemsByCategory)
+  const championLabel = useChampionLabel()
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantidade, 0)
   const cartTotal = cart.reduce((sum, i) => sum + cartItemTotal(i), 0)
@@ -207,7 +208,7 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
                           {item.campeao_mes && (
                             <span className="item-card__crown">
                               <Crown size={14} strokeWidth={2.5} aria-hidden />
-                              {t('championLabel')}
+                              {championLabel(item)}
                             </span>
                           )}
                           {item.foto_url ? (

@@ -10,7 +10,7 @@ import { iconFor, FeaturedIcon, FallbackPhotoIcon } from '../mesa/categoryIcons'
 import { useLanguage } from '../mesa/i18n/LanguageContext'
 import { translatedField } from '../mesa/i18n/menuTranslations'
 import CatalogItemModal from './CatalogItemModal'
-import ChampionHero, { useChampion } from '../mesa/components/ChampionHero'
+import ChampionHero, { useChampion, useChampionLabel } from '../mesa/components/ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
 const CATEGORY_EXIT_MS = 180
@@ -31,6 +31,7 @@ export default function App() {
   const [ingredientsItem, setIngredientsItem] = useState<MenuItemWithModifiers | null>(null)
 
   const champion = useChampion(itemsByCategory)
+  const championLabel = useChampionLabel()
 
   const featuredItems = (() => {
     const curated = categories.flatMap((c) => (itemsByCategory[c.id] ?? []).filter((i) => i.destaque))
@@ -128,7 +129,7 @@ export default function App() {
                           {item.campeao_mes && (
                             <span className="item-card__crown">
                               <Crown size={14} strokeWidth={2.5} aria-hidden />
-                              {t('championLabel')}
+                              {championLabel(item)}
                             </span>
                           )}
                           {item.foto_url ? (
