@@ -68,7 +68,7 @@ export default function App() {
     shownCategory === FEATURED_ID
       ? t('navFeatured')
       : translatedField(shownCategoryObj?.nome_i18n, lang, shownCategoryObj?.nome ?? '')
-  const SectionIcon = shownCategory === FEATURED_ID ? FeaturedIcon : iconFor(shownCategoryObj?.nome ?? '')
+  const SectionIcon = shownCategory === FEATURED_ID ? FeaturedIcon : iconFor(shownCategoryObj?.nome ?? '', shownCategoryObj?.icone)
 
   return (
     <div className="dashboard">

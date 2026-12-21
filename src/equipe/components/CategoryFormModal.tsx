@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X, Check } from 'lucide-react'
+import { ICON_LIBRARY, iconFor } from '../../mesa/categoryIcons'
 import type { Category } from '@shared/types'
 import { translationsFor } from '../autoTranslate'
 import type { CategoryInput } from '../hooks/useMenuAdmin'
@@ -15,6 +16,8 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
   const [nome, setNome] = useState(category?.nome ?? '')
   const [ordem, setOrdem] = useState(category?.ordem ?? 0)
   const [oculta, setOculta] = useState(category?.oculta ?? false)
+  // Sem escolha ('' ), a categoria segue com o ícone padrão pelo nome.
+  const [icone, setIcone] = useState(category?.icone ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,7 +29,14 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
     try {
       const { nome_i18n } = await translationsFor({ nome }, category, accessToken)
       const mudouOculta = oculta !== (category?.oculta ?? false)
-      await onSave({ nome: nome.trim(), nome_i18n, ordem, ...(mudouOculta ? { oculta } : {}) })
+      const mudouIcone = icone !== (category?.icone ?? '')
+      await onSave({
+        nome: nome.trim(),
+        nome_i18n,
+        ordem,
+        ...(mudouOculta ? { oculta } : {}),
+        ...(mudouIcone ? { icone: icone || null } : {}),
+      })
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível salvar.')
@@ -63,6 +73,41 @@ export default function CategoryFormModal({ category, accessToken, onClose, onSa
               min={0}
             />
           </label>
+
+          <div className="admin-form__field">
+            <span>Ícone no cardápio</span>
+            <div className="admin-icon-picker" role="radiogroup" aria-label="Ícone da categoria">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={icone === ''}
+                className={`admin-icon-picker__item ${icone === '' ? 'admin-icon-picker__item--on' : ''}`}
+                onClick={() => setIcone('')}
+                title="Padrão (pelo nome da categoria)"
+              >
+                {(() => {
+                  const Padrao = iconFor(nome, null)
+                  return <Padrao size={22} strokeWidth={2} />
+                })()}
+                <small>Padrão</small>
+              </button>
+              {ICON_LIBRARY.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={icone === key}
+                  className={`admin-icon-picker__item ${icone === key ? 'admin-icon-picker__item--on' : ''}`}
+                  onClick={() => setIcone(key)}
+                  title={label}
+                >
+                  <Icon size={22} strokeWidth={2} />
+                  <small>{label}</small>
+                  {icone === key && <Check className="admin-icon-picker__check" size={12} strokeWidth={3} />}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <label className="admin-form__checkbox">
             <input type="checkbox" checked={oculta} onChange={(e) => setOculta(e.target.checked)} />

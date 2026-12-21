@@ -40,6 +40,8 @@ export interface Category {
   nome_i18n: Record<string, string>
   /** Escondida do cardápio (mesa, totem e consulta); a equipe liga e desliga no painel. */
   oculta?: boolean
+  /** Chave do ícone escolhido no painel (ver ICON_LIBRARY em mesa/categoryIcons). Vazio: ícone padrão pelo nome. */
+  icone?: string | null
 }
 
 export interface MenuItem {

@@ -66,8 +66,8 @@ export default function Sidebar({ categories, activeId, onSelect, cartSlot }: Pr
             <span className="sidebar__item-label">{t('navFeatured')}</span>
           </button>
           {categories.map((c, i) => {
-            const Icon = iconFor(c.nome)
-            const motion = motionFor(c.nome)
+            const Icon = iconFor(c.nome, c.icone)
+            const motion = motionFor(c.nome, c.icone)
             return (
               <button
                 key={c.id}

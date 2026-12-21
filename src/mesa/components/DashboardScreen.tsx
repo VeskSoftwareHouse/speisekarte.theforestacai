@@ -91,7 +91,7 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
     shownCategory === FEATURED_ID
       ? t('navFeatured')
       : translatedField(shownCategoryObj?.nome_i18n, lang, shownCategoryObj?.nome ?? '')
-  const SectionIcon = shownCategory === FEATURED_ID ? FeaturedIcon : iconFor(shownCategoryObj?.nome ?? '')
+  const SectionIcon = shownCategory === FEATURED_ID ? FeaturedIcon : iconFor(shownCategoryObj?.nome ?? '', shownCategoryObj?.icone)
 
   function handleAddDirect(item: MenuItemWithModifiers, card: HTMLElement) {
     launch(card.querySelector('.item-card__photo-wrap'), productPhotoUrl(item.foto_url))

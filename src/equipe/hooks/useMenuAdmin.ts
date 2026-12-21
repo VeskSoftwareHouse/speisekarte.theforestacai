@@ -46,6 +46,8 @@ export interface CategoryInput {
   ordem: number
   /** Só vai ao banco quando muda, para não depender da coluna em bancos sem a migração. */
   oculta?: boolean
+  /** Também só vai ao banco quando muda. */
+  icone?: string | null
 }
 
 export interface ProductInput {
