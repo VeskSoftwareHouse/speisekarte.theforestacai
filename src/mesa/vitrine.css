@@ -419,6 +419,9 @@ html[data-totem] .dashboard .item-card__add { width: 52px; height: 52px; }
 .champion__photo {
   position: relative;
   flex: 1;
+  /* Altura própria: navegadores de totem mais antigos não esticam esta caixa
+     até a altura do card, e sem isto ela sumia (e o copo junto). */
+  min-height: 396px;
   overflow: hidden;
   border-radius: 999px 999px 24px 24px;
   /* Mesmo tom escuro do fundo da foto, para a emenda não aparecer. */
@@ -427,6 +430,8 @@ html[data-totem] .dashboard .item-card__add { width: 52px; height: 52px; }
 }
 .champion__photo img {
   position: absolute;
+  top: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -618,7 +623,7 @@ html[data-totem] .dashboard .cart-panel__footer { padding-bottom: 24px; }
   html:not([data-totem]) .dashboard .dashboard__section-title { font-size: 1.4rem; }
   html:not([data-totem]) .champion__card { grid-template-columns: 1fr; min-height: 0; }
   html:not([data-totem]) .champion__niche { order: -1; padding: 22px 16px 0; height: 360px; }
-  html:not([data-totem]) .champion__photo { flex: 0 1 232px; margin: 0 auto; }
+  html:not([data-totem]) .champion__photo { flex: 0 1 232px; margin: 0 auto; min-height: 338px; }
   html:not([data-totem]) .champion__stamp { left: 14px; top: 34px; width: 92px; height: 92px; }
   html:not([data-totem]) .champion__tuco { right: 10px; bottom: 10px; width: 100px; }
   html:not([data-totem]) .champion__foot { max-width: calc(100% - 104px); }
