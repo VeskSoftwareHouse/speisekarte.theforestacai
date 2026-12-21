@@ -1,5 +1,10 @@
 import type { MenuItem } from '../shared/types'
 
+/** Copo de montar: o cliente escolhe os ingredientes (não é um copo pronto). */
+export function isBuildYourOwn(item: MenuItem): boolean {
+  return !item.copo_pronto && item.nome.toLowerCase().includes('açaí')
+}
+
 /**
  * Ordem da página de Destaques: primeiro os copos de montar, depois os copos
  * prontos de 500 ml, depois os prontos de 300 ml e, por último, o resto.
@@ -7,7 +12,7 @@ import type { MenuItem } from '../shared/types'
  */
 function featuredRank(item: MenuItem): number {
   const nome = item.nome.toLowerCase()
-  if (!item.copo_pronto && nome.includes('açaí')) return 0
+  if (isBuildYourOwn(item)) return 0
   if (item.copo_pronto && nome.includes('500')) return 1
   if (item.copo_pronto && nome.includes('300')) return 2
   return 3

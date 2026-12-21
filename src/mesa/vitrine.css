@@ -627,3 +627,6 @@ html[data-totem] .dashboard .cart-panel__footer { padding-bottom: 24px; }
   html:not([data-totem]) .champion__month { font-size: 3.2rem; top: 376px; left: 22px; }
   html:not([data-totem]) .champion__ingredients { right: 50%; bottom: auto; top: 328px; }
 }
+
+/* Destaques: o primeiro produto depois dos copos de montar começa uma linha nova. */
+.menu-grid .item-card-slot--nova-linha { grid-column-start: 1; }

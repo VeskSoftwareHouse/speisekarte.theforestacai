@@ -3,7 +3,7 @@ import { Check, Crown, Info, Plus, ShoppingBag } from 'lucide-react'
 import { useMenu } from '@shared/hooks/useMenu'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
-import { sortFeatured } from '../featuredOrder'
+import { sortFeatured, isBuildYourOwn } from '../featuredOrder'
 import Sidebar, { FEATURED_ID } from './Sidebar'
 import CartPanel from './CartPanel'
 import ItemModal from './ItemModal'
@@ -195,11 +195,15 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
               <div className="menu-grid menu-grid--dashboard">
                 {items.length === 0 && <p className="menu-screen__status">{t('noItemsInCategory')}</p>}
                 {items.map((item, i) => {
+                  // Os copos de montar ficam sozinhos na primeira linha dos Destaques:
+                  // o primeiro produto depois deles começa uma linha nova.
+                  const startsNewRow =
+                    shownCategory === FEATURED_ID && i > 0 && isBuildYourOwn(items[i - 1]) && !isBuildYourOwn(item)
                   const desc = translatedField(item.descricao_i18n, lang, item.descricao)
                   const nome = translatedField(item.nome_i18n, lang, item.nome) ?? item.nome
                   const showIngredients = item.copo_pronto && item.ingredientes.length > 0
                   return (
-                    <div key={item.id} className="item-card-slot" style={{ '--i': i } as CSSProperties}>
+                    <div key={item.id} className={`item-card-slot ${startsNewRow ? 'item-card-slot--nova-linha' : ''}`} style={{ '--i': i } as CSSProperties}>
                       <button
                         className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
                         onClick={(e) => handleCardClick(item, e.currentTarget)}
