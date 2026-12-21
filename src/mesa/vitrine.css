@@ -1,0 +1,629 @@
+/* =====================================================================
+   Vitrine "floresta à noite": o visual do cardápio do cliente.
+
+   A ideia: o cardápio inteiro mergulha no roxo do açaí, quase preto. As fotos
+   dos copos já têm fundo roxo escuro, então elas deixam de ser caixas coladas
+   num fundo claro e passam a flutuar na página. Três cores com papéis fixos:
+     - roxo-noite: o palco (fundo, cards, menu lateral);
+     - verde-folha (a folhinha da logo): tudo que é ação, o "+", a categoria
+       aberta, o botão de enviar;
+     - ouro: só o copo campeão do mês. Nada mais brilha assim.
+   O carrinho vira um recibo de papel, com borda picotada.
+
+   Totem (1080x1920, GPU fraca): só cor, gradiente e máscara estáticos; nada
+   de desfoque nem animação nova (o modo leve do mesa.css desliga o resto).
+   Os seletores começam em :root .dashboard (ou html[data-totem] .dashboard)
+   para vencer as regras do mesa.css sem !important. As regras gerais mexem só
+   em cor e tipografia; medidas de layout ficam presas ao totem, para não
+   atropelar o layout de celular que já existe.
+   ===================================================================== */
+:root {
+  --vt-noite: #16052a;
+  --vt-card: #1f0839;
+  --vt-dossel: #0e021d;
+  --vt-marfim: #f8f1e4;
+  --vt-lilas: #bba9dd;
+  --vt-folha: #e8c46a;
+  --vt-folha-grad: linear-gradient(135deg, #f6e1a0 0%, #e2b955 55%, #c99a35 100%);
+  --vt-folha-tinta: #3a2700;
+  --vt-papel: #fbf6ec;
+  --vt-tinta: #2a0e4a;
+  --vt-ouro-tinta: #5b430c;
+  --vt-fronde: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 420' fill='%23e8c46a' fill-opacity='0.10' stroke-opacity='0.10'%3E%3Cpath d='M30 400 Q120 90 380 40' stroke='%23e8c46a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath transform='translate%2850 341%29 rotate%28-117%29' d='M0 0Q49 -21 141 0Q49 21 0 0Z'/%3E%3Cpath transform='translate%2850 341%29 rotate%28-21%29' d='M0 0Q49 -21 141 0Q49 21 0 0Z'/%3E%3Cpath transform='translate%2869 294%29 rotate%28-115%29' d='M0 0Q46 -20 133 0Q46 20 0 0Z'/%3E%3Cpath transform='translate%2869 294%29 rotate%28-15%29' d='M0 0Q46 -20 133 0Q46 20 0 0Z'/%3E%3Cpath transform='translate%2892 251%29 rotate%28-112%29' d='M0 0Q44 -19 125 0Q44 19 0 0Z'/%3E%3Cpath transform='translate%2892 251%29 rotate%28-9%29' d='M0 0Q44 -19 125 0Q44 19 0 0Z'/%3E%3Cpath transform='translate%28116 211%29 rotate%28-108%29' d='M0 0Q41 -18 117 0Q41 18 0 0Z'/%3E%3Cpath transform='translate%28116 211%29 rotate%28-2%29' d='M0 0Q41 -18 117 0Q41 18 0 0Z'/%3E%3Cpath transform='translate%28143 176%29 rotate%28-104%29' d='M0 0Q38 -16 109 0Q38 16 0 0Z'/%3E%3Cpath transform='translate%28143 176%29 rotate%285%29' d='M0 0Q38 -16 109 0Q38 16 0 0Z'/%3E%3Cpath transform='translate%28173 144%29 rotate%28-100%29' d='M0 0Q35 -15 101 0Q35 15 0 0Z'/%3E%3Cpath transform='translate%28173 144%29 rotate%2813%29' d='M0 0Q35 -15 101 0Q35 15 0 0Z'/%3E%3Cpath transform='translate%28205 117%29 rotate%28-96%29' d='M0 0Q32 -14 93 0Q32 14 0 0Z'/%3E%3Cpath transform='translate%28205 117%29 rotate%2821%29' d='M0 0Q32 -14 93 0Q32 14 0 0Z'/%3E%3Cpath transform='translate%28240 93%29 rotate%28-91%29' d='M0 0Q30 -13 85 0Q30 13 0 0Z'/%3E%3Cpath transform='translate%28240 93%29 rotate%2829%29' d='M0 0Q30 -13 85 0Q30 13 0 0Z'/%3E%3Cpath transform='translate%28277 73%29 rotate%28-87%29' d='M0 0Q27 -12 77 0Q27 12 0 0Z'/%3E%3Cpath transform='translate%28277 73%29 rotate%2837%29' d='M0 0Q27 -12 77 0Q27 12 0 0Z'/%3E%3Cpath transform='translate%28317 57%29 rotate%28-83%29' d='M0 0Q24 -10 69 0Q24 10 0 0Z'/%3E%3Cpath transform='translate%28317 57%29 rotate%2844%29' d='M0 0Q24 -10 69 0Q24 10 0 0Z'/%3E%3Cpath transform='translate%28359 44%29 rotate%28-79%29' d='M0 0Q21 -9 61 0Q21 9 0 0Z'/%3E%3Cpath transform='translate%28359 44%29 rotate%2852%29' d='M0 0Q21 -9 61 0Q21 9 0 0Z'/%3E%3C/svg%3E");
+  --vt-fronde-lilas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 420' fill='%23b99cff' fill-opacity='0.07' stroke-opacity='0.07'%3E%3Cpath d='M30 400 Q120 90 380 40' stroke='%23b99cff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath transform='translate%2850 341%29 rotate%28-117%29' d='M0 0Q49 -21 141 0Q49 21 0 0Z'/%3E%3Cpath transform='translate%2850 341%29 rotate%28-21%29' d='M0 0Q49 -21 141 0Q49 21 0 0Z'/%3E%3Cpath transform='translate%2869 294%29 rotate%28-115%29' d='M0 0Q46 -20 133 0Q46 20 0 0Z'/%3E%3Cpath transform='translate%2869 294%29 rotate%28-15%29' d='M0 0Q46 -20 133 0Q46 20 0 0Z'/%3E%3Cpath transform='translate%2892 251%29 rotate%28-112%29' d='M0 0Q44 -19 125 0Q44 19 0 0Z'/%3E%3Cpath transform='translate%2892 251%29 rotate%28-9%29' d='M0 0Q44 -19 125 0Q44 19 0 0Z'/%3E%3Cpath transform='translate%28116 211%29 rotate%28-108%29' d='M0 0Q41 -18 117 0Q41 18 0 0Z'/%3E%3Cpath transform='translate%28116 211%29 rotate%28-2%29' d='M0 0Q41 -18 117 0Q41 18 0 0Z'/%3E%3Cpath transform='translate%28143 176%29 rotate%28-104%29' d='M0 0Q38 -16 109 0Q38 16 0 0Z'/%3E%3Cpath transform='translate%28143 176%29 rotate%285%29' d='M0 0Q38 -16 109 0Q38 16 0 0Z'/%3E%3Cpath transform='translate%28173 144%29 rotate%28-100%29' d='M0 0Q35 -15 101 0Q35 15 0 0Z'/%3E%3Cpath transform='translate%28173 144%29 rotate%2813%29' d='M0 0Q35 -15 101 0Q35 15 0 0Z'/%3E%3Cpath transform='translate%28205 117%29 rotate%28-96%29' d='M0 0Q32 -14 93 0Q32 14 0 0Z'/%3E%3Cpath transform='translate%28205 117%29 rotate%2821%29' d='M0 0Q32 -14 93 0Q32 14 0 0Z'/%3E%3Cpath transform='translate%28240 93%29 rotate%28-91%29' d='M0 0Q30 -13 85 0Q30 13 0 0Z'/%3E%3Cpath transform='translate%28240 93%29 rotate%2829%29' d='M0 0Q30 -13 85 0Q30 13 0 0Z'/%3E%3Cpath transform='translate%28277 73%29 rotate%28-87%29' d='M0 0Q27 -12 77 0Q27 12 0 0Z'/%3E%3Cpath transform='translate%28277 73%29 rotate%2837%29' d='M0 0Q27 -12 77 0Q27 12 0 0Z'/%3E%3Cpath transform='translate%28317 57%29 rotate%28-83%29' d='M0 0Q24 -10 69 0Q24 10 0 0Z'/%3E%3Cpath transform='translate%28317 57%29 rotate%2844%29' d='M0 0Q24 -10 69 0Q24 10 0 0Z'/%3E%3Cpath transform='translate%28359 44%29 rotate%28-79%29' d='M0 0Q21 -9 61 0Q21 9 0 0Z'/%3E%3Cpath transform='translate%28359 44%29 rotate%2852%29' d='M0 0Q21 -9 61 0Q21 9 0 0Z'/%3E%3C/svg%3E");
+}
+
+/* ----- Palco ----- */
+:root .dashboard {
+  background:
+    radial-gradient(80% 40% at 100% 0%, rgba(108, 60, 230, 0.3) 0%, rgba(108, 60, 230, 0) 62%),
+    radial-gradient(60% 34% at 0% 100%, rgba(233, 196, 106, 0.07) 0%, rgba(233, 196, 106, 0) 60%),
+    linear-gradient(180deg, #1b0733 0%, #13042a 55%, #10031f 100%);
+}
+:root .dashboard .dashboard__main {
+  color: var(--vt-marfim);
+  /* A fronde inteira no canto, acima do card do campeão. "local" faz ela rolar
+     junto com o conteúdo, como se fosse parte do cabeçalho. */
+  background: var(--vt-fronde) no-repeat right 12px top 14px / 210px 210px;
+  background-attachment: local;
+}
+:root .dashboard .dashboard__main .menu-screen__status {
+  color: var(--vt-lilas);
+}
+
+/* ----- Menu lateral: o dossel, mais escuro que o palco ----- */
+:root .dashboard .sidebar {
+  background: var(--vt-fronde-lilas) no-repeat right -90px bottom -70px / 420px 420px, var(--vt-dossel);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+:root .dashboard .sidebar__logo-tag { color: var(--vt-lilas); }
+:root .dashboard .sidebar__item {
+  animation: none;
+  color: #e6dcf6;
+  font-weight: 600;
+  border-radius: 16px;
+}
+:root .dashboard .sidebar__item::before {
+  background: transparent;
+  box-shadow: none;
+}
+:root .dashboard .sidebar__item::after { display: none; }
+:root .dashboard .sidebar__item-icon-wrap {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  /* Todas as categorias com o ícone em ouro; a aberta se distingue pela linha. */
+  background: var(--vt-folha-grad);
+  color: var(--vt-folha-tinta);
+}
+:root .dashboard .sidebar__item:active::before { background: rgba(255, 255, 255, 0.1); }
+:root .dashboard .sidebar__item--active {
+  color: #fff;
+  font-weight: 700;
+}
+:root .dashboard .sidebar__item--active::before {
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.28);
+}
+:root .dashboard .sidebar__item--active .sidebar__item-icon-wrap {
+  background: var(--vt-folha-grad);
+  color: var(--vt-folha-tinta);
+}
+:root .dashboard .sidebar__divider,
+:root .dashboard .sidebar__footer { border-color: rgba(255, 255, 255, 0.08); }
+:root .dashboard .sidebar__divider { background: rgba(255, 255, 255, 0.08); }
+
+html[data-totem] .dashboard .sidebar__nav { gap: 4px; }
+html[data-totem] .dashboard .sidebar__item {
+  min-height: 56px;
+  padding: 8px 14px 8px 8px;
+  gap: 14px;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+/* ----- Cabeçalho: grande, direto, com uma fronde no canto ----- */
+:root .dashboard .dashboard__header {
+  display: block;
+  margin-bottom: 28px;
+  padding-right: 150px;
+}
+:root .dashboard .dashboard__header h1 {
+  margin: 0;
+  color: var(--vt-marfim);
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+:root .dashboard .dashboard__header p {
+  margin: 10px 0 0;
+  color: var(--vt-lilas);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+:root .dashboard .dashboard__notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  margin-top: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #d8cdee;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+:root .dashboard .dashboard__notice svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 999px;
+  background: rgba(233, 196, 106, 0.14);
+  color: var(--vt-folha);
+}
+html[data-totem] .dashboard .dashboard__header h1 { font-size: 2.9rem; }
+html[data-totem] .dashboard .dashboard__header { margin-bottom: 36px; }
+
+/* ----- Título da seção: nome, contagem e uma linha que corre até a borda ----- */
+:root .dashboard .dashboard__section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: var(--vt-marfim);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+:root .dashboard .dashboard__section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+}
+:root .dashboard .dashboard__section-icon {
+  display: inline-flex;
+  color: var(--vt-folha);
+}
+:root .dashboard .dashboard__count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(233, 196, 106, 0.13);
+  color: var(--vt-folha);
+  font: 800 0.88rem var(--font-ui);
+}
+html[data-totem] .dashboard .dashboard__section-title { font-size: 1.9rem; }
+
+/* ----- Cards: a foto se dissolve no próprio card ----- */
+:root .dashboard .item-card {
+  --vt-card-fundo: var(--vt-card);
+  background: var(--vt-card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 26px;
+  box-shadow: none;
+  color: var(--vt-marfim);
+}
+:root .dashboard .item-card:active { border-color: rgba(233, 196, 106, 0.5); }
+:root .dashboard .item-card__photo-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 96px;
+  background: linear-gradient(180deg, rgba(31, 8, 57, 0) 0%, var(--vt-card-fundo) 88%);
+  pointer-events: none;
+}
+:root .dashboard .item-card__body {
+  position: relative;
+  z-index: 1;
+  gap: 6px;
+  margin-top: -30px;
+  padding: 0 16px 16px;
+}
+:root .dashboard .item-card__name {
+  color: var(--vt-marfim);
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+:root .dashboard .item-card__desc {
+  color: var(--vt-lilas);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+:root .dashboard .item-card__footer { padding-top: 12px; }
+:root .dashboard .item-card__price {
+  color: var(--vt-marfim);
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+:root .dashboard .item-card__add {
+  width: 48px;
+  height: 48px;
+  background: var(--vt-folha-grad);
+  color: var(--vt-folha-tinta);
+  box-shadow: 0 0 0 6px rgba(233, 196, 106, 0.1);
+}
+:root .dashboard .item-card__add--done {
+  background: var(--vt-marfim);
+  color: #8a6410;
+}
+:root .dashboard .item-card__ingredients-btn {
+  top: 12px;
+  right: 12px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 3, 24, 0.62);
+  box-shadow: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+html[data-totem] .dashboard .menu-grid--dashboard { gap: 20px; }
+html[data-totem] .dashboard .item-card__photo-wrap { height: 340px; }
+html[data-totem] .dashboard .item-card__add { width: 52px; height: 52px; }
+
+/* O campeão dentro das listas: o mesmo ouro do card grande, em escala de card. */
+:root .dashboard .item-card--campeao {
+  --vt-card-fundo: #edcb76;
+  border: none;
+  background: linear-gradient(180deg, #f7e4a4 0%, #e8c368 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 214, 0.8);
+  color: var(--vt-tinta);
+}
+:root .dashboard .item-card--campeao .item-card__name {
+  color: var(--vt-tinta);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.4rem;
+  letter-spacing: 0;
+}
+:root .dashboard .item-card--campeao .item-card__desc { color: var(--vt-ouro-tinta); }
+:root .dashboard .item-card--campeao .item-card__price { color: var(--vt-tinta); }
+:root .dashboard .item-card--campeao .item-card__add {
+  background: var(--vt-tinta);
+  color: #f3dc91;
+  box-shadow: none;
+}
+:root .dashboard .item-card__crown {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--vt-tinta);
+  color: #f3dc91;
+  font: 800 0.74rem var(--font-ui);
+  line-height: 1.1;
+}
+
+/* ----- O copo campeão do mês: um nicho de troféu em folha de ouro ----- */
+.champion {
+  position: relative;
+  margin: 0 0 40px;
+}
+.champion__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  width: 100%;
+  min-height: 440px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 32px;
+  color: var(--vt-tinta);
+  text-align: left;
+  background:
+    radial-gradient(90% 70% at 8% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(255, 255, 255, 0) 1px 9px),
+    linear-gradient(140deg, #fbeab2 0%, #efcf7d 36%, #dcaf4a 72%, #c69430 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 222, 0.75),
+    0 34px 70px -34px rgba(233, 190, 90, 0.55);
+}
+.champion__card:active { transform: scale(0.988); }
+/* O mês, enorme e em tom sobre tom: lido de longe, sem brigar com o nome. */
+.champion__month {
+  position: absolute;
+  z-index: 0;
+  left: 30px;
+  top: 20px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 3.8rem;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: rgba(130, 86, 6, 0.2);
+  pointer-events: none;
+}
+.champion__text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 118px 12px 40px 38px;
+}
+.champion__seal {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 12px;
+  border-radius: 999px;
+  background: var(--vt-tinta);
+  color: #f3dc91;
+  font: 700 0.86rem var(--font-ui);
+}
+/* A única letra com serifa do cardápio: é ela que diz "este é diferente". */
+.champion__name {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 2.85rem;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.champion__desc {
+  margin: 0;
+  color: var(--vt-ouro-tinta);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.champion__foot {
+  /* Deixa o canto de baixo livre para o Tuco: preço e botão empilham. */
+  max-width: calc(100% - 140px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 6px;
+}
+.champion__price {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.champion__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--vt-tinta);
+  color: #fff;
+  font: 800 1.05rem var(--font-ui);
+  box-shadow: 0 12px 22px -12px rgba(42, 14, 74, 0.9);
+}
+.champion__cta svg { color: var(--vt-folha); }
+/* O nicho: um arco com moldura dupla de ouro, e o copo pousado dentro dele. */
+.champion__niche {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  padding: 22px 22px 22px 0;
+}
+.champion__photo {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px 999px 24px 24px;
+  /* Mesmo tom escuro do fundo da foto, para a emenda não aparecer. */
+  background: #1d0227;
+  box-shadow: 0 0 0 4px #fff4d2, 0 0 0 6px #b98a2b;
+}
+.champion__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* contain: o copo aparece inteiro. O fundo da foto é o mesmo roxo do arco,
+     então a sobra de cima e de baixo some na moldura. */
+  object-fit: contain;
+  object-position: 50% 50%;
+  /* As bordas de cima e de baixo da foto se dissolvem no roxo do arco. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 72%, transparent 96%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 72%, transparent 96%);
+  /* O copo pulsa devagar, como se respirasse. */
+  transform-origin: 50% 55%;
+  will-change: transform;
+  animation: vt-pulso 2.6s ease-in-out infinite;
+}
+/* Só transform: roda na placa de vídeo, sem repintar a página. O arco corta
+   o que passar da moldura. */
+@keyframes vt-pulso {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+/* O modo leve do totem desliga toda animação à força; esta é a exceção. */
+html[data-totem] .champion__photo img { animation: vt-pulso 2.6s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  .champion__photo img,
+  html[data-totem] .champion__photo img { animation: none !important; }
+}
+.champion__ingredients {
+  position: absolute;
+  z-index: 2;
+  right: 167px;
+  bottom: 38px;
+  transform: translateX(50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(12, 3, 24, 0.66);
+  color: #fff;
+  font: 700 0.84rem var(--font-ui);
+  white-space: nowrap;
+}
+
+/* O Tuco de joinha, de pé ao lado do botão, no canto de baixo do texto. */
+.champion__tuco {
+  position: absolute;
+  z-index: 1;
+  right: 292px;
+  bottom: 8px;
+  width: 150px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 8px rgba(90, 60, 0, 0.3));
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: vt-tuco 5s ease-in-out infinite;
+}
+/* Quase o tempo todo parado; a cada 5 s dá dois pulinhos com um leve balanço,
+   como quem comemora. Só transform, então não repinta a página. */
+@keyframes vt-tuco {
+  0%, 58%, 100% { transform: translateY(0) rotate(0); }
+  64% { transform: translateY(-14px) rotate(-3deg) scale(1.02, 0.98); }
+  70% { transform: translateY(0) rotate(0) scale(1.03, 0.97); }
+  76% { transform: translateY(-9px) rotate(3deg); }
+  82% { transform: translateY(0) rotate(0); }
+}
+html[data-totem] .champion__tuco { animation: vt-tuco 5s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  .champion__tuco,
+  html[data-totem] .champion__tuco { animation: none !important; }
+}
+
+/* O carimbo de campeão, no alto do arco: disco roxo com aro de ouro, coroa
+   parada no centro e o título girando em volta. Só transform, numa camada
+   própria (will-change): a placa de vídeo gira o anel sem repintar a página. */
+.champion__stamp {
+  position: absolute;
+  z-index: 3;
+  left: 2px;
+  top: 28px;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(70% 70% at 35% 30%, #4a1585 0%, #2a0a50 70%, #1b0636 100%);
+  box-shadow: inset 0 0 0 2px #e8c46a, inset 0 0 0 5px #2a0a50, 0 10px 18px -8px rgba(20, 4, 40, 0.7);
+  color: #f3dc91;
+}
+.champion__stamp-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #f3dc91;
+  font: 800 8.6px var(--font-ui);
+  text-transform: uppercase;
+  will-change: transform;
+  animation: vt-gira 18s linear infinite;
+}
+@keyframes vt-gira { to { transform: rotate(360deg); } }
+/* No modo leve do totem toda animação é desligada à força; esta é a exceção,
+   por ser só uma rotação num elemento pequeno e isolado. */
+html[data-totem] .champion__stamp-ring { animation: vt-gira 18s linear infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  .champion__stamp-ring,
+  html[data-totem] .champion__stamp-ring { animation: none !important; }
+}
+
+/* Fora do totem um brilho atravessa o ouro uma vez, ao abrir a página. */
+html:not([data-totem]) .champion__card::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: vt-brilho 1.5s ease 0.6s 1 both;
+  pointer-events: none;
+}
+@keyframes vt-brilho { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-totem]) .champion__card::after { display: none; }
+}
+
+/* ----- Carrinho: um recibo de papel, com as bordas picotadas ----- */
+:root .dashboard .cart-panel {
+  background: var(--vt-papel);
+  border: none;
+  color: var(--color-text);
+}
+:root .dashboard .cart-panel__header {
+  color: var(--vt-tinta);
+  border-bottom: 2px dashed rgba(42, 14, 74, 0.16);
+}
+:root .dashboard .cart-panel__footer { border-top: 2px dashed rgba(42, 14, 74, 0.16); }
+:root .dashboard .cart-panel__total strong,
+:root .dashboard .cart-panel__total-value,
+:root .dashboard .cart-panel__price { color: var(--vt-tinta); }
+:root .dashboard .cart-panel__count { background: var(--vt-tinta); }
+:root .dashboard .cart-panel__thumb { background: #2b0753; }
+:root .dashboard .cart-panel__footer .btn-primary {
+  background: var(--vt-folha-grad);
+  color: var(--vt-folha-tinta);
+  box-shadow: none;
+}
+:root .dashboard .cart-panel__footer .btn-primary:disabled {
+  background: #e3dccd;
+  color: #8d8473;
+  opacity: 1;
+}
+html[data-totem] .dashboard .cart-panel {
+  margin: 22px 0 18px;
+  border-radius: 4px;
+  box-shadow: none;
+  /* Os dentes do papel: uma fileira de meias-luas recortadas em cima e outra
+     embaixo. Máscara fixa, pintada uma vez. */
+  -webkit-mask:
+    radial-gradient(circle 7px at 50% 0, transparent 96%, #000) 50% 0 / 18px 51% repeat-x,
+    radial-gradient(circle 7px at 50% 100%, transparent 96%, #000) 50% 100% / 18px 51% repeat-x;
+  mask:
+    radial-gradient(circle 7px at 50% 0, transparent 96%, #000) 50% 0 / 18px 51% repeat-x,
+    radial-gradient(circle 7px at 50% 100%, transparent 96%, #000) 50% 100% / 18px 51% repeat-x;
+}
+html[data-totem] .dashboard .cart-panel__header { padding-top: 22px; }
+html[data-totem] .dashboard .cart-panel__footer { padding-bottom: 24px; }
+
+/* Botão flutuante do carrinho (celular). */
+:root .dashboard .cart-fab {
+  background: var(--vt-folha-grad);
+  color: var(--vt-folha-tinta);
+}
+
+/* ----- Celular e tablet em pé ----- */
+@media (max-width: 900px) {
+  html:not([data-totem]) .dashboard .sidebar { background: var(--vt-dossel); }
+  html:not([data-totem]) .dashboard .sidebar__drawer { background: var(--vt-dossel); }
+  html:not([data-totem]) .dashboard .dashboard__header {
+    padding-right: 84px;
+  }
+  html:not([data-totem]) .dashboard .dashboard__main {
+    background-size: 130px 130px;
+    background-position: right 8px top 10px;
+  }
+  html:not([data-totem]) .dashboard .dashboard__header h1 { font-size: 1.75rem; }
+  html:not([data-totem]) .dashboard .dashboard__section-title { font-size: 1.4rem; }
+  html:not([data-totem]) .champion__card { grid-template-columns: 1fr; min-height: 0; }
+  html:not([data-totem]) .champion__niche { order: -1; padding: 22px 16px 0; height: 360px; }
+  html:not([data-totem]) .champion__photo { flex: 0 1 232px; margin: 0 auto; }
+  html:not([data-totem]) .champion__stamp { left: 14px; top: 34px; width: 92px; height: 92px; }
+  html:not([data-totem]) .champion__tuco { right: 10px; bottom: 10px; width: 100px; }
+  html:not([data-totem]) .champion__foot { max-width: calc(100% - 104px); }
+  html:not([data-totem]) .champion__text { padding: 96px 22px 92px; }
+  html:not([data-totem]) .champion__name { font-size: 2.15rem; }
+  html:not([data-totem]) .champion__month { font-size: 3.2rem; top: 376px; left: 22px; }
+  html:not([data-totem]) .champion__ingredients { right: 50%; bottom: auto; top: 328px; }
+}

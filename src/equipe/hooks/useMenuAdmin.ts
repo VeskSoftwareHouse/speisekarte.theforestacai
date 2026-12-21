@@ -56,6 +56,8 @@ export interface ProductInput {
   foto_url: string | null
   disponivel: boolean
   destaque: boolean
+  /** Só vai quando muda: assim o painel segue salvando mesmo antes de a coluna existir no banco. */
+  campeao_mes?: boolean
   descricao_na_comanda: boolean
   copo_pronto: boolean
   ordem: number
@@ -128,7 +130,16 @@ export function useMenuAdmin() {
     await fetchAll()
   }
 
+  /** Só um campeão por vez: quem estava com a coroa a entrega antes. */
+  async function liberarCampeao(exceto?: string) {
+    let q = supabase.from('menu_items').update({ campeao_mes: false }).eq('campeao_mes', true)
+    if (exceto) q = q.neq('id', exceto)
+    const { error: err } = await q
+    if (err) throw new Error(err.message)
+  }
+
   async function createProduct(input: ProductInput): Promise<MenuItem> {
+    if (input.campeao_mes) await liberarCampeao()
     const { data, error: err } = await supabase.from('menu_items').insert(input).select().single()
     if (err) throw new Error(err.message)
     await fetchAll()
@@ -136,6 +147,7 @@ export function useMenuAdmin() {
   }
 
   async function updateProduct(id: string, input: ProductInput) {
+    if (input.campeao_mes) await liberarCampeao(id)
     const { error: err } = await supabase.from('menu_items').update(input).eq('id', id)
     if (err) throw new Error(err.message)
     await fetchAll()

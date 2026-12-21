@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { Check, ChefHat, Info, Plus, ShoppingBag } from 'lucide-react'
+import { Check, Crown, Info, Plus, ShoppingBag } from 'lucide-react'
 import { useMenu } from '@shared/hooks/useMenu'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
@@ -14,6 +14,7 @@ import type { CartItem } from '../types'
 import { cartItemTotal } from '../types'
 import { useFlyToCart } from './useFlyToCart'
 import { productPhoto, productPhotoUrl } from '../photo'
+import ChampionHero, { useChampion } from './ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
 const CATEGORY_EXIT_MS = 180
@@ -36,6 +37,8 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
   const [cartOpen, setCartOpen] = useState(false)
   const [justAdded, setJustAdded] = useState<Set<string>>(new Set())
   const { launch, layer: flyLayer } = useFlyToCart()
+
+  const champion = useChampion(itemsByCategory)
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantidade, 0)
   const cartTotal = cart.reduce((sum, i) => sum + cartItemTotal(i), 0)
@@ -74,7 +77,12 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
     return () => window.clearTimeout(id)
   }, [activeCategory, shownCategory])
 
-  const items = shownCategory === FEATURED_ID ? featuredItems : itemsByCategory[shownCategory] ?? []
+  // Na página de Destaques o campeão já abre a tela no card dourado: não repete na grade.
+  const items =
+    shownCategory === FEATURED_ID
+      ? featuredItems.filter((i) => i.id !== champion?.id)
+      : itemsByCategory[shownCategory] ?? []
+  const showChampion = shownCategory === FEATURED_ID && !!champion
   const shownCategoryObj = categories.find((c) => c.id === shownCategory)
   const sectionTitle =
     shownCategory === FEATURED_ID
@@ -147,10 +155,6 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
               <h1>{t('greetingTitle')}</h1>
               <p>{t('greetingSubtitle')}</p>
             </div>
-            <div className="dashboard__notice">
-              <ChefHat size={18} strokeWidth={2} aria-hidden />
-              {t('kitchenNotice')}
-            </div>
           </header>
 
           {error && (
@@ -166,8 +170,24 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
             // animações de entrada mesmo quando um produto aparece nas duas
             // listas (os destaques repetem itens das categorias).
             <div key={shownCategory} className={`catalog ${leaving ? 'catalog--leaving' : ''}`}>
+              {showChampion && champion && (
+                <ChampionHero
+                  item={champion}
+                  onOpen={(card) => handleCardClick(champion, card)}
+                  onIngredients={
+                    champion.copo_pronto && champion.ingredientes.length > 0
+                      ? () => setIngredientsItem(champion)
+                      : undefined
+                  }
+                />
+              )}
+
               <h2 className="dashboard__section-title">
-                <SectionIcon size={22} strokeWidth={2} aria-hidden /> {sectionTitle}
+                <span className="dashboard__section-icon">
+                  <SectionIcon size={20} strokeWidth={2.25} aria-hidden />
+                </span>
+                {sectionTitle}
+                <span className="dashboard__count">{items.length}</span>
               </h2>
 
               <div className="menu-grid menu-grid--dashboard">
@@ -178,8 +198,17 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
                   const showIngredients = item.copo_pronto && item.ingredientes.length > 0
                   return (
                     <div key={item.id} className="item-card-slot" style={{ '--i': i } as CSSProperties}>
-                      <button className="item-card" onClick={(e) => handleCardClick(item, e.currentTarget)}>
+                      <button
+                        className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
+                        onClick={(e) => handleCardClick(item, e.currentTarget)}
+                      >
                         <div className="item-card__photo-wrap">
+                          {item.campeao_mes && (
+                            <span className="item-card__crown">
+                              <Crown size={14} strokeWidth={2.5} aria-hidden />
+                              {t('championLabel')}
+                            </span>
+                          )}
                           {item.foto_url ? (
                             <img className="item-card__photo" {...productPhoto(item.foto_url)} alt={nome} loading="lazy" />
                           ) : (

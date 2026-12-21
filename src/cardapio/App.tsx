@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Info } from 'lucide-react'
+import { Crown, Info } from 'lucide-react'
 import { useMenu } from '@shared/hooks/useMenu'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
@@ -9,6 +9,7 @@ import { iconFor, FeaturedIcon, FallbackPhotoIcon } from '../mesa/categoryIcons'
 import { useLanguage } from '../mesa/i18n/LanguageContext'
 import { translatedField } from '../mesa/i18n/menuTranslations'
 import CatalogItemModal from './CatalogItemModal'
+import ChampionHero, { useChampion } from '../mesa/components/ChampionHero'
 
 // Precisa bater com a duração de .catalog--leaving no mesa.css.
 const CATEGORY_EXIT_MS = 180
@@ -27,6 +28,8 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<string>(FEATURED_ID)
   const [selectedItem, setSelectedItem] = useState<MenuItemWithModifiers | null>(null)
   const [ingredientsItem, setIngredientsItem] = useState<MenuItemWithModifiers | null>(null)
+
+  const champion = useChampion(itemsByCategory)
 
   const featuredItems = (() => {
     const curated = categories.flatMap((c) => (itemsByCategory[c.id] ?? []).filter((i) => i.destaque))
@@ -52,7 +55,11 @@ export default function App() {
     return () => window.clearTimeout(id)
   }, [activeCategory, shownCategory])
 
-  const items = shownCategory === FEATURED_ID ? featuredItems : itemsByCategory[shownCategory] ?? []
+  const items =
+    shownCategory === FEATURED_ID
+      ? featuredItems.filter((i) => i.id !== champion?.id)
+      : itemsByCategory[shownCategory] ?? []
+  const showChampion = shownCategory === FEATURED_ID && !!champion
   const shownCategoryObj = categories.find((c) => c.id === shownCategory)
   const sectionTitle =
     shownCategory === FEATURED_ID
@@ -83,8 +90,25 @@ export default function App() {
 
           {!loading && (
             <div key={shownCategory} className={`catalog ${leaving ? 'catalog--leaving' : ''}`}>
+              {showChampion && champion && (
+                <ChampionHero
+                  item={champion}
+                  withCta={false}
+                  onOpen={() => setSelectedItem(champion)}
+                  onIngredients={
+                    champion.copo_pronto && champion.ingredientes.length > 0
+                      ? () => setIngredientsItem(champion)
+                      : undefined
+                  }
+                />
+              )}
+
               <h2 className="dashboard__section-title">
-                <SectionIcon size={22} strokeWidth={2} aria-hidden /> {sectionTitle}
+                <span className="dashboard__section-icon">
+                  <SectionIcon size={20} strokeWidth={2.25} aria-hidden />
+                </span>
+                {sectionTitle}
+                <span className="dashboard__count">{items.length}</span>
               </h2>
 
               <div className="menu-grid menu-grid--dashboard">
@@ -95,8 +119,17 @@ export default function App() {
                   const showIngredients = item.copo_pronto && item.ingredientes.length > 0
                   return (
                     <div key={item.id} className="item-card-slot" style={{ '--i': i } as CSSProperties}>
-                      <button className="item-card" onClick={() => setSelectedItem(item)}>
+                      <button
+                        className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
+                        onClick={() => setSelectedItem(item)}
+                      >
                         <div className="item-card__photo-wrap">
+                          {item.campeao_mes && (
+                            <span className="item-card__crown">
+                              <Crown size={14} strokeWidth={2.5} aria-hidden />
+                              {t('championLabel')}
+                            </span>
+                          )}
                           {item.foto_url ? (
                             <img className="item-card__photo" src={item.foto_url} alt={nome} loading="lazy" />
                           ) : (

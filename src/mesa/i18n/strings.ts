@@ -5,6 +5,9 @@ export interface StringDict {
   screensaverHint: string
   menuLabel: string
   navFeatured: string
+  /** Selo do copo campeão do mês, ex: "Copo campeão do mês · dezembro". */
+  championLabel: string
+  championCta: string
   greetingTitle: string
   greetingSubtitle: string
   kitchenNotice: string
@@ -107,6 +110,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Hier bestellen',
     menuLabel: 'Menü',
     navFeatured: 'Empfehlungen',
+    championLabel: 'Becher des Monats',
+    championCta: 'Jetzt probieren',
     greetingTitle: 'Hallo! Worauf hast du heute Lust?',
     greetingSubtitle: 'Stelle es dir selbst zusammen oder wähle eine unserer Optionen',
     kitchenNotice: 'Bestellungen werden direkt an die Küche gesendet',
@@ -189,6 +194,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Commandez ici',
     menuLabel: 'Menu',
     navFeatured: 'Nos coups de cœur',
+    championLabel: 'Coupe du mois',
+    championCta: 'Je goûte',
     greetingTitle: "Bonjour ! Qu'est-ce que ce sera aujourd'hui ?",
     greetingSubtitle: "Composez à votre façon ou choisissez l'une de nos options",
     kitchenNotice: 'Les commandes passées ici sont envoyées directement en cuisine',
@@ -271,6 +278,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Ordina qui',
     menuLabel: 'Menu',
     navFeatured: 'In evidenza',
+    championLabel: 'Coppa del mese',
+    championCta: 'Voglio provarla',
     greetingTitle: 'Ciao! Cosa ti va oggi?',
     greetingSubtitle: 'Componi a modo tuo o scegli una delle nostre proposte',
     kitchenNotice: 'Gli ordini effettuati qui vengono inviati direttamente in cucina',
@@ -353,6 +362,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Order here',
     menuLabel: 'Menu',
     navFeatured: 'Highlights',
+    championLabel: 'Cup of the month',
+    championCta: 'Try it now',
     greetingTitle: 'Hi! What will it be today?',
     greetingSubtitle: 'Build it your way or pick one of our options',
     kitchenNotice: 'Orders placed here are sent straight to the kitchen',
@@ -435,6 +446,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Peça aqui',
     menuLabel: 'Menu',
     navFeatured: 'Destaques',
+    championLabel: 'Copo campeão do mês',
+    championCta: 'Quero este',
     greetingTitle: 'Olá! O que vai ser hoje?',
     greetingSubtitle: 'Monte do seu jeito ou escolha uma das nossas opções',
     kitchenNotice: 'Pedidos feitos aqui são enviados direto para a cozinha',
@@ -517,6 +530,8 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     screensaverHint: 'Pide aquí',
     menuLabel: 'Menú',
     navFeatured: 'Destacados',
+    championLabel: 'Copa del mes',
+    championCta: 'Quiero probarla',
     greetingTitle: '¡Hola! ¿Qué va a ser hoy?',
     greetingSubtitle: 'Arma tu pedido a tu manera o elige una de nuestras opciones',
     kitchenNotice: 'Los pedidos hechos aquí se envían directo a la cocina',

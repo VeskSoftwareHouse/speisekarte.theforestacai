@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, ImageOff, Flame } from 'lucide-react'
+import { Plus, Pencil, Trash2, ImageOff, Flame, Crown } from 'lucide-react'
 import type { Category, MenuItem } from '@shared/types'
 import { formatCHF } from '@shared/format'
 import AdminSearchInput from './AdminSearchInput'
@@ -58,6 +58,12 @@ export default function ProductPanel({
               <div className="admin-product-row__title">
                 <strong>{p.nome}</strong>
                 <span className="admin-product-row__category">{categoriesById[p.categoria_id]?.nome ?? '—'}</span>
+                {p.campeao_mes && (
+                  <span className="admin-product-row__featured admin-product-row__featured--campeao" title="Copo campeão do mês">
+                    <Crown size={12} strokeWidth={2.5} />
+                    Campeão do mês
+                  </span>
+                )}
                 {p.destaque && (
                   <span className="admin-product-row__featured" title="Aparece na página de Destaques">
                     <Flame size={12} strokeWidth={2.5} />

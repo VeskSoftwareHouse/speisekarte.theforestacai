@@ -5,6 +5,7 @@ import { LanguageProvider } from './i18n/LanguageContext'
 import '@shared/styles/base.css'
 import '@shared/styles/logo-bird.css'
 import './mesa.css'
+import './vitrine.css'
 import { applyTotemMode, showDiagnostics } from './totem'
 import { announceTotem } from '@shared/totemPresence'
 

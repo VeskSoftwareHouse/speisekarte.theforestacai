@@ -1535,3 +1535,6 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
   .side-nav__install { transition: none; }
   .side-nav__install:hover .install-icon svg { animation: none; }
 }
+
+/* Etiqueta do copo campeão do mês, em dourado cheio. */
+.admin-product-row__featured--campeao { background: linear-gradient(135deg, #f0d58a, #d6a93b); color: #4a3100; }

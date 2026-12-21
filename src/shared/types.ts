@@ -50,6 +50,8 @@ export interface MenuItem {
   disponivel: boolean
   /** Escolhido a dedo pela equipe para aparecer na página "Destaques" do cardápio. */
   destaque: boolean
+  /** Copo campeão do mês: ganha o destaque dourado no topo do cardápio. Só um por vez. */
+  campeao_mes?: boolean
   /** Se true, a descrição vai carimbada em `order_items.descricao_item` a cada pedido e aparece na comanda da cozinha. */
   descricao_na_comanda: boolean
   /** Produto com receita fixa (ex: um açaí já montado) — mostra ao cliente um

@@ -57,6 +57,7 @@ export default function ProductFormModal({
   const [preco, setPreco] = useState(product?.preco ?? 0)
   const [disponivel, setDisponivel] = useState(product?.disponivel ?? true)
   const [destaque, setDestaque] = useState(product?.destaque ?? false)
+  const [campeao, setCampeao] = useState(product?.campeao_mes ?? false)
   const [descricaoNaComanda, setDescricaoNaComanda] = useState(product?.descricao_na_comanda ?? false)
   const [copoPronto, setCopoPronto] = useState(product?.copo_pronto ?? false)
   const [ordem, setOrdem] = useState(product?.ordem ?? 0)
@@ -128,6 +129,7 @@ export default function ProductFormModal({
           foto_url: fotoUrl.trim() || null,
           disponivel,
           destaque,
+          ...(campeao !== (product?.campeao_mes ?? false) ? { campeao_mes: campeao } : {}),
           descricao_na_comanda: descricaoNaComanda,
           copo_pronto: copoPronto,
           ordem,
@@ -259,6 +261,11 @@ export default function ProductFormModal({
           <label className="admin-form__checkbox">
             <input type="checkbox" checked={destaque} onChange={(e) => setDestaque(e.target.checked)} />
             <span>Destaque (aparece na página de Destaques)</span>
+          </label>
+
+          <label className="admin-form__checkbox">
+            <input type="checkbox" checked={campeao} onChange={(e) => setCampeao(e.target.checked)} />
+            <span>Copo campeão do mês (card dourado no topo do cardápio; só um por vez — este substitui o atual)</span>
           </label>
 
           <label className="admin-form__checkbox">
