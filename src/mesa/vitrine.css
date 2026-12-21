@@ -630,3 +630,13 @@ html[data-totem] .dashboard .cart-panel__footer { padding-bottom: 24px; }
 
 /* Destaques: o primeiro produto depois dos copos de montar começa uma linha nova. */
 .menu-grid .item-card-slot--nova-linha { grid-column-start: 1; }
+
+/* No totem a grade tem 3 colunas; nos Destaques os dois copos de montar dividem
+   a primeira linha inteira, 1,5 coluna cada. A grade vira de 6 trilhos: os cards
+   comuns ocupam 2 e os de montar ocupam 3. Foto inteira (contain), para o
+   cartaz "Stell dir deinen Açaí-Becher zusammen!" não ser cortado ao alargar. */
+html[data-totem] .dashboard .menu-grid--dashboard { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot { grid-column: span 2; }
+html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--montar { grid-column: span 3; }
+html[data-totem] .dashboard .menu-grid--dashboard .item-card-slot--nova-linha { grid-column: 1 / span 2; }
+html[data-totem] .dashboard .item-card-slot--montar .item-card__photo { object-fit: contain; }

@@ -197,13 +197,14 @@ export default function DashboardScreen({ cart, onAddToCart, onChangeQuantity, o
                 {items.map((item, i) => {
                   // Os copos de montar ficam sozinhos na primeira linha dos Destaques:
                   // o primeiro produto depois deles começa uma linha nova.
+                  const isMontarDestaque = shownCategory === FEATURED_ID && isBuildYourOwn(item)
                   const startsNewRow =
                     shownCategory === FEATURED_ID && i > 0 && isBuildYourOwn(items[i - 1]) && !isBuildYourOwn(item)
                   const desc = translatedField(item.descricao_i18n, lang, item.descricao)
                   const nome = translatedField(item.nome_i18n, lang, item.nome) ?? item.nome
                   const showIngredients = item.copo_pronto && item.ingredientes.length > 0
                   return (
-                    <div key={item.id} className={`item-card-slot ${startsNewRow ? 'item-card-slot--nova-linha' : ''}`} style={{ '--i': i } as CSSProperties}>
+                    <div key={item.id} className={`item-card-slot ${startsNewRow ? 'item-card-slot--nova-linha' : ''} ${isMontarDestaque ? 'item-card-slot--montar' : ''}`} style={{ '--i': i } as CSSProperties}>
                       <button
                         className={`item-card ${item.campeao_mes ? 'item-card--campeao' : ''}`}
                         onClick={(e) => handleCardClick(item, e.currentTarget)}
