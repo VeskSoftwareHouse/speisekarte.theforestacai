@@ -1616,3 +1616,7 @@ html.user-tinted .kanban-column:nth-child(n) { --tone: var(--color-primary); --t
   background: var(--color-gold);
   color: #fff;
 }
+
+.connection__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
+.connection__repair--destaque { background: var(--color-primary, #5b2d8e); border-color: transparent; color: #fff; }
+.connection__summary > .connection__actions { flex: 0 0 auto; min-width: 0; }

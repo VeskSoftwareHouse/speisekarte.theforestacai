@@ -24,6 +24,7 @@ import deviceStatus from '../api/device-status'
 import health from '../api/health'
 import orderStatus from '../api/order-status'
 import receipt from '../api/receipt'
+import resetReader from '../api/reset-reader'
 import sumupConfirmPayment from '../api/sumup-confirm-payment'
 import sumupCreateCheckout from '../api/sumup-create-checkout'
 import translate from '../api/translate'
@@ -43,6 +44,7 @@ const routes: Record<string, Handler> = {
   health,
   'order-status': orderStatus,
   receipt,
+  'reset-reader': resetReader,
   'sumup-confirm-payment': sumupConfirmPayment,
   'sumup-create-checkout': sumupCreateCheckout,
   translate,

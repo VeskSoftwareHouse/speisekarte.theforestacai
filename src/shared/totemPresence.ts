@@ -33,16 +33,21 @@ const PULSO_MS = 4_000
 /** Sem pulso por este tempo, o painel considera o totem fora do ar. */
 export const PULSO_LIMITE_MS = 10_000
 export const PULSO_EVENTO = 'pulso'
+/** Pedido do painel ("Reparar conexão"): o totem recarrega a página quando está livre. */
+export const REPARAR_EVENTO = 'reparar'
 /** Tanto tempo sem o servidor confirmar um pulso e o totem refaz a conexão. */
 const RELIGAR_MS = 20_000
 const DEVICE_KEY = 'totem:deviceId'
 
 let atividade = 'dashboard'
 let publicar: (() => void) | null = null
+/** Reparo pedido enquanto um cliente usava o totem: vale quando voltar ao cardápio. */
+let repararDepois = false
 
 /** A tela em que o cliente está; vai junto no próximo sinal. */
 export function setTotemActivity(next: string) {
   atividade = next
+  if (repararDepois && next === 'dashboard') location.reload()
   if (next === 'payment_failed') registrarFalha('pagamento', 'Pagamento não concluído (tela de falha mostrada ao cliente)')
   publicar?.()
 }
@@ -99,6 +104,11 @@ export function announceTotem() {
     client = new RealtimeClient(realtimeConfig.url, { params: { apikey: realtimeConfig.anonKey } })
     const canal = client.channel(TOTEM_CHANNEL, { config: { presence: { key: id }, broadcast: { ack: true } } })
     channel = canal
+    canal.on('broadcast', { event: REPARAR_EVENTO }, () => {
+      // Nunca recarrega com cliente no meio de um pagamento.
+      if (atividade === 'dashboard') location.reload()
+      else repararDepois = true
+    })
     canal.subscribe((status) => {
       if (canal !== channel) return
       pronto = status === 'SUBSCRIBED'

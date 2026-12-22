@@ -2573,6 +2573,37 @@ async function handler10(req, res) {
   res.status(200).json({ order: data });
 }
 
+// api/reset-reader.ts
+async function handler11(req, res) {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
+    return;
+  }
+  if (!await requireCaller(req)) {
+    res.status(401).json({ error: "Fa\xE7a login no painel." });
+    return;
+  }
+  const { SUMUP_API_KEY, SUMUP_MERCHANT_CODE, SUMUP_READER_ID } = process.env;
+  if (!SUMUP_API_KEY || !SUMUP_MERCHANT_CODE || !SUMUP_READER_ID) {
+    res.status(409).json({ error: "Nenhuma maquininha configurada no servidor." });
+    return;
+  }
+  try {
+    const r = await fetch(
+      `https://api.sumup.com/v0.1/merchants/${encodeURIComponent(SUMUP_MERCHANT_CODE)}/readers/${encodeURIComponent(SUMUP_READER_ID)}/terminate`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${SUMUP_API_KEY}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(8e3)
+      }
+    );
+    res.status(200).json({ ok: r.ok, status: r.status });
+  } catch (err) {
+    registrarFalhaServidor("pagamento", `Reparar conex\xE3o: a maquininha n\xE3o respondeu (${err instanceof Error ? err.message : String(err)})`);
+    res.status(200).json({ ok: false, status: 0 });
+  }
+}
+
 // api/sumup-confirm-payment.ts
 import { createClient as createClient10 } from "@supabase/supabase-js";
 
@@ -2680,7 +2711,7 @@ function describePaymentMethod(source) {
   const brand = typeof tx.card?.type === "string" ? tx.card.type : null;
   return brand ? `${base} \xB7 ${brand}` : base;
 }
-async function handler11(req, res) {
+async function handler12(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2782,7 +2813,7 @@ var sumupApiKey4 = process.env.SUMUP_API_KEY;
 var sumupMerchantCode4 = process.env.SUMUP_MERCHANT_CODE;
 var sumupReaderId = process.env.SUMUP_READER_ID;
 var sumupAffiliateKey2 = process.env.SUMUP_AFFILIATE_KEY;
-async function handler12(req, res) {
+async function handler13(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2940,7 +2971,7 @@ function buildSchema(fields) {
     required: [...TARGET_LANGS]
   };
 }
-async function handler13(req, res) {
+async function handler14(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2997,7 +3028,7 @@ var geminiApiKey3 = process.env.GEMINI_API_KEY;
 var MODEL2 = "gemini-3.1-flash-tts-preview";
 var VOZ = "Puck";
 var MAX_CARACTERES = 1500;
-async function handler14(req, res) {
+async function handler15(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -3071,10 +3102,11 @@ var routes = {
   health: handler8,
   "order-status": handler9,
   receipt: handler10,
-  "sumup-confirm-payment": handler11,
-  "sumup-create-checkout": handler12,
-  translate: handler13,
-  "tuco-voz": handler14
+  "reset-reader": handler11,
+  "sumup-confirm-payment": handler12,
+  "sumup-create-checkout": handler13,
+  translate: handler14,
+  "tuco-voz": handler15
 };
 var root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 var distDir = path.join(root, "dist");
@@ -3142,8 +3174,8 @@ function decorate(res) {
 }
 async function handleApi(req, res, url) {
   const name = url.pathname.replace(/^\/api\//, "").replace(/\/$/, "");
-  const handler15 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
-  if (!handler15) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
+  const handler16 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
+  if (!handler16) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
   const r = req;
   r.query = Object.fromEntries(url.searchParams);
   r.body = void 0;
@@ -3160,7 +3192,7 @@ async function handleApi(req, res, url) {
     }
   }
   try {
-    await handler15(r, decorate(res));
+    await handler16(r, decorate(res));
     if (res.statusCode >= 500) registrarFalhaServidor("codigo", `/api/${name} respondeu ${res.statusCode}`);
   } catch (e) {
     console.error(`[api/${name}]`, e);

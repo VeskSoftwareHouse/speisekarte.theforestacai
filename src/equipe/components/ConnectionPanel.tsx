@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity, Battery, Check, Clock, Cpu, Fingerprint, Hash, Link2, Loader, Monitor, RefreshCw, Smartphone, Tablet, Tag,
-  TriangleAlert, Wifi, type LucideIcon,
+  TriangleAlert, Wifi, Wrench, type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '@shared/supabaseClient'
-import { PULSO_EVENTO, PULSO_LIMITE_MS, TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
+import { PULSO_EVENTO, PULSO_LIMITE_MS, REPARAR_EVENTO, TOTEM_CHANNEL, type TotemPresence } from '@shared/totemPresence'
 import { diagnosticar, type Reader } from '../diagnostico'
 import DiagnosticPanel, { type Evento } from './DiagnosticPanel'
 
@@ -170,9 +170,13 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
   const [consultadoEm, setConsultadoEm] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [atualizando, setAtualizando] = useState(false)
+  const [reparando, setReparando] = useState(false)
+  const [resultadoReparo, setResultadoReparo] = useState<string | null>(null)
+  const canalRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
 
   useEffect(() => {
     const channel = supabase.channel(TOTEM_CHANNEL)
+    canalRef.current = channel
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState<TotemPresence>()
@@ -218,6 +222,44 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
       setAtualizando(false)
     }
   }, [accessToken])
+
+  /**
+   * Tenta consertar de uma vez: manda a maquininha largar cobrança pendurada,
+   * pede ao totem para recarregar a página (só se ninguém estiver pagando) e
+   * refaz as consultas deste painel.
+   */
+  const reparar = async () => {
+    setReparando(true)
+    setResultadoReparo(null)
+    const passos: string[] = []
+    try {
+      const livre = !totem || totem.atividade === 'dashboard'
+      if (livre) {
+        try {
+          const res = await fetch('/api/reset-reader', { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` } })
+          const d = (await res.json().catch(() => null)) as { ok?: boolean } | null
+          passos.push(d?.ok ? 'Maquininha reiniciada.' : 'Maquininha já estava livre.')
+        } catch {
+          passos.push('Não consegui falar com a maquininha.')
+        }
+      } else {
+        passos.push('Um cliente está usando o totem: a maquininha foi deixada em paz.')
+      }
+      if (totem) {
+        const r = await canalRef.current?.send({ type: 'broadcast', event: REPARAR_EVENTO, payload: {} })
+        passos.push(
+          r !== 'ok' ? 'Não consegui avisar o totem.' : livre ? 'Totem recarregando a página.' : 'Totem recarrega assim que o cliente terminar.',
+        )
+      } else {
+        passos.push('O totem não está respondendo: recarregue a página nele ou confira internet e energia.')
+      }
+      await consultar()
+      fetch('/api/health').then((r) => (r.ok ? r.json() : null)).then(setSaude).catch(() => setSaude(null))
+    } finally {
+      setResultadoReparo(passos.join(' '))
+      setReparando(false)
+    }
+  }
 
   useEffect(() => {
     consultar()
@@ -362,10 +404,21 @@ export default function ConnectionPanel({ accessToken }: { accessToken: string }
           <strong>{resumo}</strong>
           <p>Maquininha consultada às {hora(consultadoEm)} · atualiza a cada 10 s</p>
           {erro && <p>Não foi possível consultar a maquininha: {erro}</p>}
+          {resultadoReparo && <p role="status">{resultadoReparo}</p>}
         </div>
-        <button type="button" className="connection__refresh" onClick={consultar} disabled={atualizando}>
-          <RefreshCw size={18} aria-hidden className={atualizando ? 'admin-spin' : ''} /> Atualizar agora
-        </button>
+        <div className="connection__actions">
+          <button
+            type="button"
+            className={`connection__refresh connection__repair${tomGeral === 'ruim' || problemas.length ? ' connection__repair--destaque' : ''}`}
+            onClick={reparar}
+            disabled={reparando}
+          >
+            <Wrench size={18} aria-hidden className={reparando ? 'admin-spin' : ''} /> {reparando ? 'Reparando…' : 'Reparar conexão'}
+          </button>
+          <button type="button" className="connection__refresh" onClick={consultar} disabled={atualizando}>
+            <RefreshCw size={18} aria-hidden className={atualizando ? 'admin-spin' : ''} /> Atualizar agora
+          </button>
+        </div>
       </div>
 
       <DiagnosticPanel
