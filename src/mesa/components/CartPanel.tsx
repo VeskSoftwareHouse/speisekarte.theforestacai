@@ -31,11 +31,14 @@ function useLingeringRows(items: CartItem[]): { item: CartItem; leaving: boolean
     if (gone.length === 0) return
 
     setRemoved((list) => [...list, ...gone])
-    const id = window.setTimeout(() => {
+    // Sem cancelar o timer quando `items` muda de novo: cada lote de linhas
+    // removidas tem o seu próprio relógio. Cancelar deixava, com alguém
+    // adicionando e tirando itens rápido, linhas "fantasma" presas na lista
+    // para sempre (com 6 itens e CHF 100,40 no total, via-se 10 linhas).
+    window.setTimeout(() => {
       const ids = new Set(gone.map((g) => g.cartId))
       setRemoved((list) => list.filter((r) => !ids.has(r.cartId)))
     }, ROW_EXIT_MS)
-    return () => window.clearTimeout(id)
   }, [items])
 
   return [
