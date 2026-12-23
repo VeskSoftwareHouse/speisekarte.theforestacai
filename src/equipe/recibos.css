@@ -1,0 +1,248 @@
+/* Aba "Meus recibos" (Estoque). Tudo sob .rec / .rec__* para não vazar. */
+.rec__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.rec__abas, .rec__anos { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--color-bg); overflow-x: auto; }
+.rec__abas button, .rec__anos button { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: transparent; font-weight: 700; color: var(--color-text-muted); white-space: nowrap; }
+.rec__abas button.on, .rec__anos button.on { background: var(--color-primary); color: var(--color-primary-contrast); }
+.rec__aviso { margin: 0 0 var(--space-3); padding: 10px 14px; border-radius: var(--radius-sm); background: #e3f5e9; color: #1f6b3b; font-weight: 600; }
+
+.rec__meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 720px) { .rec__meses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rec__mes { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 10px 14px; min-height: 72px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); text-align: start; overflow: hidden; }
+.rec__mes small { font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: capitalize; }
+.rec__mes b { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.rec__mes i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--color-primary-light); border-radius: 0 3px 0 0; }
+.rec__mes.zero b { color: var(--color-text-muted); font-weight: 600; }
+.rec__mes.on { background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold)); border-color: transparent; }
+.rec__mes.on small { color: #5b4a1a; }
+.rec__mes.on i { background: var(--color-ink); }
+
+.rec__hero { margin: var(--space-4) 0 var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold)); color: var(--color-ink); }
+.rec__hero small { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; }
+.rec__hero small::first-letter { text-transform: uppercase; }
+.rec__hero b { display: block; font-family: var(--font-display); font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rec__hero span { opacity: 0.8; }
+.rec__hero--claro { background: var(--color-bg); }
+
+.rec__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: var(--space-3) 0; }
+.rec__cards > div { padding: 14px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.rec__cards small { display: block; font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); }
+.rec__cards b { display: block; margin: 4px 0; font-size: 1.1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.rec__cards span { font-size: 0.85rem; color: var(--color-text-muted); }
+
+.rec__sec { margin: var(--space-5) 0 var(--space-3); font-size: 1.15rem; }
+.rec__cab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.rec__cab .rec__sec { margin: 0; margin-inline-end: auto; }
+.rec__cab .rec__sec::first-letter { text-transform: uppercase; }
+.rec__cab select, .rec__form input, .rec__busca { min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); font: inherit; }
+.rec__busca { width: 100%; margin-bottom: var(--space-3); }
+.rec__vazio, .rec__nota { color: var(--color-text-muted); font-size: 0.95rem; }
+.rec__ferramentas { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+.rec__form { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.rec__form input { flex: 1 1 140px; }
+
+.rec__barra { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px 10px; border: 0; border-radius: 12px; background: none; text-align: start; }
+.rec__barra.on { background: var(--color-bg); outline: 2px solid var(--color-gold); }
+.rec__trilho { height: 12px; border-radius: 6px; background: var(--color-bg); }
+.rec__trilho i { display: block; height: 100%; border-radius: 6px; }
+.rec__valor { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rec__ponto { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 50%; }
+
+.rec__dia { margin: var(--space-4) 0 6px; font-size: 0.9rem; font-weight: 700; color: var(--color-text-muted); }
+.rec__dia::first-letter { text-transform: uppercase; }
+.rec__linha { display: flex; gap: 6px; margin-bottom: 8px; }
+.rec__item { flex: 1; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); text-align: start; }
+.rec__item img, .rec__sem-foto { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: var(--color-bg); display: grid; place-items: center; font-size: 0.7rem; color: var(--color-text-muted); }
+.rec__item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec__item small { color: var(--color-text-muted); }
+.rec__item em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rec__lixo { flex: none; width: 48px; display: grid; place-items: center; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); color: var(--color-danger); }
+
+.rec__galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.rec__foto { padding: 0; border: 1px solid var(--color-border); border-radius: 16px; overflow: hidden; background: var(--color-surface); text-align: start; }
+.rec__foto img, .rec__foto .rec__sem-foto { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 0; object-fit: cover; }
+.rec__foto span:last-child { display: block; padding: 8px 10px; font-size: 0.8rem; }
+.rec__foto b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rec__tabela { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); }
+.rec__tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rec__tabela th, .rec__tabela td { padding: 9px 12px; border-bottom: 1px solid var(--color-border); text-align: start; white-space: nowrap; font-size: 0.9rem; }
+.rec__tabela th { background: var(--color-bg); color: var(--color-text-muted); font-weight: 700; }
+.rec__tabela .n { text-align: end; }
+.rec__tabela td.ob { white-space: normal; min-width: 10em; }
+.rec__tabela td.vazio { color: var(--color-text-muted); }
+.rec__tabela td.z { color: var(--color-border); }
+.rec__tabela td.tc { font-weight: 800; }
+.rec__tabela td.falta { color: var(--color-danger); font-weight: 700; }
+.rec__tabela tr.clicavel { cursor: pointer; }
+.rec__tabela tr.clicavel:hover td { background: var(--color-bg); }
+.rec__tabela tr.fin td { background: var(--color-gold-light); font-weight: 800; border-bottom: 0; }
+.rec__apagar { min-height: 32px; padding: 0 10px; border: 0; background: none; color: var(--color-danger); font-weight: 700; font-size: 0.8rem; }
+.rec__apagar--ok { color: var(--color-primary); }
+
+.rec__pedido { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.rec__pedido-cab { display: flex; align-items: flex-start; gap: 10px; }
+.rec__pedido-cab > div { flex: 1; }
+.rec__pedido-cab b { display: block; }
+.rec__pedido-cab small { color: var(--color-text-muted); }
+.rec__pedido ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.9rem; }
+.rec__pedido-foto { display: block; width: 72px; height: 72px; margin-top: 10px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-border); }
+
+/* ---------------------------------------------------------------
+   Layout largo: ocupa toda a largura útil do painel (como Visão Geral).
+   --------------------------------------------------------------- */
+.rec.admin-panel { border-radius: 18px; box-shadow: 0 1px 2px rgba(20, 12, 60, 0.04), 0 8px 28px rgba(20, 12, 60, 0.05); }
+.rec .admin-panel__header { padding: var(--space-5) var(--space-6) var(--space-3); }
+.rec .admin-panel__header h2 { font-weight: 700; font-size: 1.6rem; }
+.rec .admin-panel__body { padding: 0 var(--space-6) var(--space-6); }
+
+/* barra de navegação: abas à esquerda, ano à direita (rola junto com a página) */
+.rec__nav { margin: 0 calc(var(--space-6) * -1) var(--space-5); padding: var(--space-3) var(--space-6); background: color-mix(in srgb, var(--color-surface) 94%, transparent); border-bottom: 1px solid var(--color-border); }
+.rec__abas button, .rec__anos button { min-height: 42px; transition: background 0.15s, color 0.15s; }
+.rec__abas button:not(.on):hover, .rec__anos button:not(.on):hover { background: var(--color-surface); color: var(--color-ink); }
+.rec__abas button { padding: 0 var(--space-5); font-size: 0.95rem; }
+
+/* os 12 meses numa fileira só */
+.rec__meses { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .rec__meses { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rec__meses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rec__mes { min-height: 84px; padding: 12px 12px 16px; border-radius: 14px; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.rec__mes:hover { transform: translateY(-2px); border-color: var(--color-primary-light); box-shadow: 0 6px 16px rgba(60, 30, 160, 0.1); }
+.rec__mes b { font-size: 1.05rem; }
+.rec__mes i { height: 6px; }
+.rec__mes.on { box-shadow: 0 8px 20px rgba(200, 150, 30, 0.28); }
+
+/* resumo: total do mês grande à esquerda, quatro indicadores à direita */
+.rec__resumo { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: var(--space-6); margin: var(--space-4) 0 var(--space-6); align-items: stretch; }
+@media (max-width: 1000px) { .rec__resumo { grid-template-columns: 1fr; } }
+.rec__resumo .rec__hero { margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: var(--space-5) var(--space-6); border-radius: 18px; box-shadow: 0 10px 26px rgba(200, 150, 30, 0.22); }
+.rec__resumo .rec__hero small { font-size: 1.15rem; opacity: 0.85; }
+.rec__resumo .rec__hero b { font-size: clamp(2.2rem, 3.4vw, 3.1rem); }
+.rec__resumo .rec__cards { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .rec__resumo .rec__cards { grid-template-columns: 1fr; } }
+.rec__cards > div { position: relative; padding: 16px 18px 16px 22px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.rec__cards > div::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--color-gold); }
+.rec__cards > div:nth-child(2)::before { background: var(--color-primary); }
+.rec__cards > div:nth-child(3)::before { background: #1fa463; }
+.rec__cards > div:nth-child(4)::before { background: #3b82f6; }
+.rec__cards b { font-size: 1.25rem; }
+
+/* corpo: categorias numa coluna lateral, recibos ocupando o resto */
+.rec__corpo { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 1000px) { .rec__corpo { grid-template-columns: 1fr; gap: 0; } }
+.rec__lateral { position: sticky; top: 84px; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); }
+@media (max-width: 1000px) { .rec__lateral { position: static; } }
+.rec__lateral .rec__sec { margin-top: 0; }
+.rec__lateral .rec__barra { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 8px 10px; }
+.rec__lateral .rec__barra > span:first-child { grid-column: 1; font-weight: 600; font-size: 0.92rem; }
+.rec__lateral .rec__barra > .rec__valor { grid-column: 2; grid-row: 1; font-size: 0.92rem; }
+.rec__lateral .rec__barra > .rec__trilho { grid-column: 1 / -1; grid-row: 2; }
+.rec__barra:hover { background: var(--color-bg); }
+.rec__lista .rec__sec { margin-top: 0; }
+
+/* lista de recibos */
+.rec__busca { margin-bottom: var(--space-4); background: var(--color-bg); border-color: transparent; }
+.rec__busca:focus { background: var(--color-surface); border-color: var(--color-primary-light); outline: none; }
+.rec__dia { margin-top: var(--space-5); padding-bottom: 6px; font-size: 0.8rem; letter-spacing: 0.02em; border-bottom: 1px solid var(--color-border); }
+.rec__lista > div:first-of-type .rec__dia { margin-top: 0; }
+.rec__linha { margin: 8px 0 0; }
+.rec__item { grid-template-columns: 64px minmax(0, 1fr) auto; padding: 10px 16px 10px 10px; transition: box-shadow 0.15s, border-color 0.15s; }
+.rec__item:hover { border-color: var(--color-primary-light); box-shadow: 0 6px 18px rgba(60, 30, 160, 0.08); }
+.rec__item img, .rec__sem-foto { width: 64px; height: 64px; }
+.rec__item b { font-size: 1rem; }
+.rec__item em { font-size: 1.1rem; }
+.rec__lixo { transition: background 0.15s; }
+.rec__lixo:hover { background: #fdecee; }
+
+/* arquivo: galeria em tela cheia */
+.rec__galeria { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.rec__foto { transition: transform 0.15s, box-shadow 0.15s; }
+.rec__foto:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(60, 30, 160, 0.12); }
+.rec .rec__hero--claro { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-3); border-radius: 16px; }
+.rec .rec__hero--claro b { font-size: 2rem; }
+
+/* tabelas e pedidos usam toda a largura */
+.rec__tabela { border-radius: 16px; }
+.rec__tabela th, .rec__tabela td { padding: 11px 14px; }
+.rec__pedido { border-radius: 14px; }
+
+/* ---------------------------------------------------------------
+   Sistema de controles da aba: tudo com a mesma altura e o mesmo
+   arredondamento. Pílulas só para abas e ano; botões e campos = 12px.
+   --------------------------------------------------------------- */
+.rec { --rec-raio: 12px; --rec-alt: 40px; }
+
+.rec .btn { min-height: var(--rec-alt); height: var(--rec-alt); padding: 0 18px; border-radius: var(--rec-raio); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.005em; gap: 8px; white-space: nowrap; }
+.rec .btn svg { width: 17px; height: 17px; flex: none; }
+.rec .btn-primary { background: var(--color-primary); color: var(--color-primary-contrast); box-shadow: 0 1px 2px rgba(40, 20, 120, 0.25), 0 4px 12px rgb(var(--rgb-primary) / 0.22); transition: filter 0.15s, box-shadow 0.15s, transform 0.12s; }
+.rec .btn-primary:hover:not(:disabled) { filter: brightness(1.07); box-shadow: 0 2px 4px rgba(40, 20, 120, 0.28), 0 8px 18px rgb(var(--rgb-primary) / 0.28); }
+.rec .btn-outline, .rec .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold) { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-ink); box-shadow: 0 1px 1px rgba(20, 12, 60, 0.04); transition: background 0.15s, border-color 0.15s; }
+.rec .btn-outline:hover:not(:disabled), .rec .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):hover:not(:disabled) { background: var(--color-bg); border-color: var(--color-primary-light); }
+.rec .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.rec .btn:focus-visible, .rec select:focus-visible, .rec input:focus-visible, .rec textarea:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+.rec .admin-panel__header .admin-add-btn { border-radius: var(--rec-raio); box-shadow: 0 1px 2px rgba(40, 20, 120, 0.25), 0 4px 12px rgb(var(--rgb-primary) / 0.22); }
+
+/* campos */
+.rec select, .rec__form input, .rec__busca, .rec .admin-form__field input, .rec .admin-form__field select, .rec .admin-form__field textarea { border-radius: var(--rec-raio); min-height: var(--rec-alt); font-size: 0.92rem; }
+.rec .admin-form__field input, .rec .admin-form__field select, .rec .admin-form__field textarea { border: 1px solid var(--color-border); padding: 0 12px; background: var(--color-surface); transition: border-color 0.15s, box-shadow 0.15s; }
+.rec .admin-form__field input:focus, .rec .admin-form__field select:focus, .rec .admin-form__field textarea:focus { border-color: var(--color-primary-light); box-shadow: 0 0 0 3px rgb(var(--rgb-primary) / 0.12); outline: none; }
+.rec .admin-form__field textarea { min-height: 72px; padding-top: 10px; }
+.rec__lixo { width: var(--rec-alt); border-radius: var(--rec-raio); }
+.rec__item, .rec__foto, .rec__pedido, .rec__lateral, .rec__cards > div, .rec__tabela { border-radius: 14px; }
+.rec__apagar { border-radius: 8px; }
+.rec__ferramentas { align-items: center; margin: var(--space-3) 0; }
+
+/* formulário do recibo (modal) */
+.rec .rec-foto { border-radius: 14px; min-height: 120px; border-width: 1.5px; }
+.rec .rec-foto__botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.rec-foto__botoes .btn { width: 100%; }
+.rec .admin-form__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.rec .admin-form__actions .btn { flex: 0 0 auto; min-width: 110px; }
+.rec .admin-form__field > span { font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--color-ink); }
+.rec .admin-modal__header h2 { font-size: 1.15rem; font-weight: 700; }
+
+/* Formulário do recibo */
+.rec-foto { display: grid; place-items: center; min-height: 140px; border: 2px dashed var(--color-gold); border-radius: 16px; background: var(--color-bg); color: var(--color-text-muted); overflow: hidden; }
+.rec-foto img { max-width: 100%; max-height: 260px; }
+.rec-foto__botoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rec-duas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+/* Paleta da aba: violeta profundo da marca, sem dourado. */
+.rec .rec__mes.on { background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary-dark)); border-color: transparent; box-shadow: 0 8px 20px rgb(var(--rgb-primary) / 0.35); }
+.rec .rec__mes.on small { color: rgba(255, 255, 255, 0.78); }
+.rec .rec__mes.on b { color: #fff; }
+.rec .rec__mes.on i { background: rgba(255, 255, 255, 0.85); }
+.rec .rec__resumo .rec__hero { position: relative; overflow: hidden; color: #fff; border: 0; background: radial-gradient(90% 120% at 100% 0%, rgba(138, 92, 240, 0.55) 0%, transparent 60%), linear-gradient(145deg, #1a1040 0%, #2c1a72 55%, #4a26b0 100%); box-shadow: 0 14px 32px rgba(40, 20, 120, 0.28); }
+.rec .rec__resumo .rec__hero::after { content: ''; position: absolute; right: -40px; bottom: -60px; width: 190px; height: 190px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.04); pointer-events: none; }
+.rec .rec__resumo .rec__hero small { color: rgba(255, 255, 255, 0.72); font-weight: 600; opacity: 1; }
+.rec .rec__resumo .rec__hero b { color: #fff; }
+.rec .rec__resumo .rec__hero span { color: rgba(255, 255, 255, 0.7); opacity: 1; }
+.rec .rec__cards > div::before, .rec .rec__cards > div:nth-child(n)::before { background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary-dark)); }
+.rec__barra.on { outline-color: var(--color-primary-light); }
+.rec__tabela tr.fin td { background: #eee9fc; color: var(--color-ink); }
+.rec .rec-foto { border-color: var(--color-primary-light); }
+
+/* Itens de estoque no formulário do recibo */
+.rec .rec-compra { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg); }
+.rec .rec-compra__cab { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.rec .rec-compra__cab input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--color-primary); flex: none; }
+.rec .rec-compra__cab b { display: block; font-size: 0.92rem; }
+.rec .rec-compra__cab small { display: block; color: var(--color-text-muted); font-size: 0.8rem; line-height: 1.35; }
+.rec .rec-compra__item { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.rec .rec-compra__item select, .rec .rec-compra__item input { min-height: 38px; border: 1px solid var(--color-border); border-radius: 10px; padding: 0 10px; background: var(--color-surface); font: inherit; font-size: 0.9rem; width: 100%; }
+.rec .rec-compra__linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px; gap: 8px; align-items: center; }
+.rec .rec-compra__linha label { position: relative; display: block; }
+.rec .rec-compra__linha label input { padding-right: 46px; }
+.rec .rec-compra__linha em { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 0.75rem; color: var(--color-text-muted); pointer-events: none; }
+.rec .rec-compra__x { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-danger); }
+.rec .rec-compra__alerta { color: #9a5b00; background: #fff4de; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; line-height: 1.35; }
+.rec .rec-compra__desc { color: var(--color-text-muted); font-size: 0.75rem; }
+
+/* Imprimir só o relatório: a tela de planilha, sem menus nem botões. */
+@media print {
+  .no-print, .menu-manager__tabs, .submenu-hamburger, .rec__nav, .rec__aviso, .admin-panel__header { display: none !important; }
+  .rec__tabela { border: 0; overflow: visible; }
+}
+
+/* mensagem de status do recibo, com o ícone girando enquanto a IA lê a foto */
+.rec-msg { display: flex; align-items: center; gap: 8px; }
+.rec-msg svg { flex: 0 0 auto; color: var(--color-primary); }

@@ -71,5 +71,17 @@ export function useEstoqueMovimentos(currentUserId: string) {
     await fetchAll()
   }
 
-  return { movimentos, saldoPorInsumo, loading, error, lancarMovimentoManual, reload: fetchAll }
+  /**
+   * Apaga uma movimentação (o saldo é a soma de todas, então ele se corrige
+   * sozinho). Sem a policy de delete o banco ignora o pedido sem erro, por isso
+   * confere se alguma linha foi mesmo removida.
+   */
+  async function apagarMovimento(id: string) {
+    const { data, error: err } = await supabase.from('movimentacoes_estoque').delete().eq('id', id).select('id')
+    if (err) throw new Error(err.message)
+    if (!data?.length) throw new Error('Não foi possível apagar. Falta rodar supabase/migracao-apagar-movimentacoes.sql no Supabase.')
+    await fetchAll()
+  }
+
+  return { movimentos, saldoPorInsumo, loading, error, lancarMovimentoManual, apagarMovimento, reload: fetchAll }
 }

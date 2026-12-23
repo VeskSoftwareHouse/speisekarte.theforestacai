@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { Insumo, Unidade } from '@shared/types'
-import { UNIDADE_LABEL } from '@shared/unidadeLabel'
+import { UNIDADE_LABEL, UNIDADE_NOME } from '@shared/unidadeLabel'
 import type { InsumoInput } from '../hooks/useInsumoAdmin'
 
 const UNIDADES: { value: Unidade; label: string }[] = (['kg', 'g', 'l', 'ml', 'unidade'] as const).map((value) => ({
   value,
-  label: UNIDADE_LABEL[value][0].toUpperCase() + UNIDADE_LABEL[value].slice(1),
+  label: UNIDADE_NOME[value][0].toUpperCase() + UNIDADE_NOME[value].slice(1),
 }))
 
 interface Props {

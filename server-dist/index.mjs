@@ -2542,11 +2542,89 @@ async function handler9(req, res) {
   res.status(200).json({ status: data.status });
 }
 
+// api/read-receipt.ts
+import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
+var geminiApiKey2 = process.env.GEMINI_API_KEY;
+var MODEL2 = "gemini-3.6-flash";
+var CATEGORIAS = "comida (Comida e supermercado), restaurante (Restaurante e caf\xE9), material (Material e loja), eletro (Eletrodom\xE9sticos), casa (Casa e contas), transporte (Transporte), saude (Sa\xFAde e farm\xE1cia), roupa (Roupas), outros (Outros)";
+var PROMPTS = {
+  recibo: `Leia este recibo/cupom de compra (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Identifique a loja pelo nome ou logotipo impresso. Escolha a categoria pelos produtos comprados e pelo tipo de loja. Responda s\xF3 com JSON: {"store": nome da loja, "amount": valor total pago como n\xFAmero, "date": "AAAA-MM-DD" ou null, "cat": uma destas chaves: ${CATEGORIAS}}. Se n\xE3o souber um campo, use null.`,
+  extrato: 'Leia este extrato banc\xE1rio ou de cart\xE3o (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Liste s\xF3 as sa\xEDdas de dinheiro (compras, pagamentos, d\xE9bitos), n\xE3o os cr\xE9ditos nem saldos. Responda s\xF3 com JSON: {"items":[{"date":"AAAA-MM-DD","desc":nome curto do estabelecimento ou descri\xE7\xE3o,"amount":valor positivo como n\xFAmero}]}.',
+  pedido: 'Leia esta foto de um pedido a fornecedor (nota de encomenda, confirma\xE7\xE3o, e-mail, lista ou fatura; pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Identifique o fornecedor pelo nome ou logotipo. Responda s\xF3 com JSON: {"sup": nome do fornecedor, "date": "AAAA-MM-DD" do pedido ou null, "items":[{"qty": quantidade com unidade como texto, "desc": produto}]}. Se n\xE3o souber um campo, use null.'
+};
+async function handler10(req, res) {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
+    return;
+  }
+  if (!geminiApiKey2) {
+    res.status(500).json({ error: "Servidor n\xE3o configurado (GEMINI_API_KEY ausente)." });
+    return;
+  }
+  if (!await requireCaller(req)) {
+    res.status(401).json({ error: "Fa\xE7a login no painel." });
+    return;
+  }
+  const modo = String(req.body?.modo ?? "");
+  let prompt = PROMPTS[modo];
+  const insumos = (Array.isArray(req.body?.insumos) ? req.body.insumos : []).filter((i) => typeof i?.id === "string" && typeof i?.nome === "string" && typeof i?.unidade === "string").slice(0, 150).map((i) => ({ id: String(i.id), nome: String(i.nome).slice(0, 60), unidade: String(i.unidade).slice(0, 10) }));
+  if (modo === "recibo" && insumos.length > 0) {
+    prompt += ' Al\xE9m disso, devolva tamb\xE9m "lines": uma entrada para cada linha de produto do recibo, no formato {"desc": texto da linha, "insumo_id": o id EXATO de um insumo da lista abaixo que seja claramente o mesmo ingrediente ou material, ou null se nenhum corresponder com seguran\xE7a, "qty": quantidade comprada convertida para a unidade do insumo (ex.: 500 g de um insumo em kg = 0.5; 2 pacotes de 6 de um insumo em unidade = 12), "total": valor total pago por essa linha, "check": true quando a quantidade na unidade do insumo N\xC3O aparece no recibo (ex.: "6 x 2,99" de morangos sem o peso de cada embalagem): nesse caso ainda associe o insumo e use em qty o n\xFAmero de embalagens/unidades, marcando check true; sen\xE3o check false}. Reconhe\xE7a os nomes em alem\xE3o, franc\xEAs e italiano (ex.: Erdbeeren = morango, Heidelbeeren = mirtilo, Bananen = banana, Kiwi = kiwi, Himbeeren = framboesa, Mango = manga, Milch = leite). N\xE3o associe por semelhan\xE7a vaga de produto diferente: mantenha null quando houver d\xFAvida. Insumos (id | nome | unidade): ' + insumos.map((i) => `${i.id} | ${i.nome} | ${i.unidade}`).join("; ");
+  }
+  const imagens = Array.isArray(req.body?.imagens) ? req.body.imagens : [];
+  if (!prompt || imagens.length === 0 || imagens.length > 6) {
+    res.status(400).json({ error: "Envie de 1 a 6 fotos." });
+    return;
+  }
+  const partes = [];
+  let total = 0;
+  for (const img of imagens) {
+    if (typeof img?.base64 !== "string" || !img.mimeType?.startsWith("image/")) {
+      res.status(400).json({ error: "Foto inv\xE1lida." });
+      return;
+    }
+    total += img.base64.length;
+    partes.push({ inlineData: { data: img.base64, mimeType: img.mimeType } });
+  }
+  if (total > 12e6) {
+    res.status(400).json({ error: "As fotos s\xE3o grandes demais \u2014 tente imagens menores." });
+    return;
+  }
+  try {
+    const client = new GoogleGenAI2({ apiKey: geminiApiKey2 });
+    const response = await client.models.generateContent({
+      model: MODEL2,
+      contents: [{ role: "user", parts: [...partes, { text: prompt }] }],
+      config: { responseMimeType: "application/json" }
+    });
+    const texto = response.text;
+    if (!texto) {
+      res.status(502).json({ error: "Resposta vazia ao ler a foto." });
+      return;
+    }
+    const dados = JSON.parse(texto);
+    if (modo === "recibo") {
+      const ids = new Set(insumos.map((i) => i.id));
+      const linhas = Array.isArray(dados?.lines) ? dados.lines : [];
+      dados.lines = linhas.filter((l) => typeof l?.insumo_id === "string" && ids.has(l.insumo_id) && Number(l.qty) > 0).map((l) => ({
+        desc: String(l.desc ?? "").slice(0, 80),
+        check: l.check === true,
+        insumo_id: l.insumo_id,
+        qty: Math.round(Number(l.qty) * 1e3) / 1e3,
+        total: l.total != null && !isNaN(Number(l.total)) ? Math.round(Number(l.total) * 100) / 100 : null
+      }));
+    }
+    res.status(200).json({ dados });
+  } catch (err) {
+    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao ler a foto." });
+  }
+}
+
 // api/receipt.ts
 import { createClient as createClient9 } from "@supabase/supabase-js";
 var supabaseUrl9 = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 var serviceRoleKey8 = process.env.SUPABASE_SERVICE_ROLE_KEY;
-async function handler10(req, res) {
+async function handler11(req, res) {
   if (req.method !== "GET") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2574,7 +2652,7 @@ async function handler10(req, res) {
 }
 
 // api/reset-reader.ts
-async function handler11(req, res) {
+async function handler12(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2711,7 +2789,7 @@ function describePaymentMethod(source) {
   const brand = typeof tx.card?.type === "string" ? tx.card.type : null;
   return brand ? `${base} \xB7 ${brand}` : base;
 }
-async function handler12(req, res) {
+async function handler13(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2813,7 +2891,7 @@ var sumupApiKey4 = process.env.SUMUP_API_KEY;
 var sumupMerchantCode4 = process.env.SUMUP_MERCHANT_CODE;
 var sumupReaderId = process.env.SUMUP_READER_ID;
 var sumupAffiliateKey2 = process.env.SUMUP_AFFILIATE_KEY;
-async function handler13(req, res) {
+async function handler14(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
@@ -2941,8 +3019,8 @@ async function handler13(req, res) {
 }
 
 // api/translate.ts
-import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
-var geminiApiKey2 = process.env.GEMINI_API_KEY;
+import { GoogleGenAI as GoogleGenAI3 } from "@google/genai";
+var geminiApiKey3 = process.env.GEMINI_API_KEY;
 var TARGET_LANGS = ["fr", "it", "en", "pt", "es"];
 var LANG_NAMES = {
   fr: "French",
@@ -2971,12 +3049,12 @@ function buildSchema(fields) {
     required: [...TARGET_LANGS]
   };
 }
-async function handler14(req, res) {
+async function handler15(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
   }
-  if (!geminiApiKey2) {
+  if (!geminiApiKey3) {
     res.status(500).json({ error: "Servidor n\xE3o configurado (GEMINI_API_KEY ausente)." });
     return;
   }
@@ -2997,7 +3075,7 @@ async function handler14(req, res) {
     return;
   }
   const source = Object.fromEntries(fields.map((f) => [f, texts[f].trim()]));
-  const client = new GoogleGenAI2({ apiKey: geminiApiKey2 });
+  const client = new GoogleGenAI3({ apiKey: geminiApiKey3 });
   try {
     const interaction = await client.interactions.create({
       model: "gemini-3.6-flash",
@@ -3023,17 +3101,17 @@ ${JSON.stringify(source, null, 2)}`,
 }
 
 // api/tuco-voz.ts
-import { GoogleGenAI as GoogleGenAI3 } from "@google/genai";
-var geminiApiKey3 = process.env.GEMINI_API_KEY;
-var MODEL2 = "gemini-3.1-flash-tts-preview";
+import { GoogleGenAI as GoogleGenAI4 } from "@google/genai";
+var geminiApiKey4 = process.env.GEMINI_API_KEY;
+var MODEL3 = "gemini-3.1-flash-tts-preview";
 var VOZ = "Puck";
 var MAX_CARACTERES = 1500;
-async function handler15(req, res) {
+async function handler16(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "M\xE9todo n\xE3o permitido." });
     return;
   }
-  if (!geminiApiKey3) {
+  if (!geminiApiKey4) {
     res.status(500).json({ error: "Servidor n\xE3o configurado (GEMINI_API_KEY ausente)." });
     return;
   }
@@ -3052,9 +3130,9 @@ async function handler15(req, res) {
   });
   let comecou = false;
   try {
-    const client = new GoogleGenAI3({ apiKey: geminiApiKey3 });
+    const client = new GoogleGenAI4({ apiKey: geminiApiKey4 });
     const stream = await client.interactions.create({
-      model: MODEL2,
+      model: MODEL3,
       input: `Fale em portugu\xEAs do Brasil, como o Tuco, um tucano mascote simp\xE1tico e bem-humorado: tom animado e caloroso, ritmo natural e leve, sem exagero. Leia exatamente o texto abaixo:
 
 ${texto}`,
@@ -3101,12 +3179,13 @@ var routes = {
   "device-status": handler7,
   health: handler8,
   "order-status": handler9,
-  receipt: handler10,
-  "reset-reader": handler11,
-  "sumup-confirm-payment": handler12,
-  "sumup-create-checkout": handler13,
-  translate: handler14,
-  "tuco-voz": handler15
+  "read-receipt": handler10,
+  receipt: handler11,
+  "reset-reader": handler12,
+  "sumup-confirm-payment": handler13,
+  "sumup-create-checkout": handler14,
+  translate: handler15,
+  "tuco-voz": handler16
 };
 var root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 var distDir = path.join(root, "dist");
@@ -3174,8 +3253,8 @@ function decorate(res) {
 }
 async function handleApi(req, res, url) {
   const name = url.pathname.replace(/^\/api\//, "").replace(/\/$/, "");
-  const handler16 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
-  if (!handler16) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
+  const handler17 = Object.prototype.hasOwnProperty.call(routes, name) ? routes[name] : void 0;
+  if (!handler17) return sendJson(res, 404, { error: "Rota n\xE3o encontrada." });
   const r = req;
   r.query = Object.fromEntries(url.searchParams);
   r.body = void 0;
@@ -3192,7 +3271,7 @@ async function handleApi(req, res, url) {
     }
   }
   try {
-    await handler16(r, decorate(res));
+    await handler17(r, decorate(res));
     if (res.statusCode >= 500) registrarFalhaServidor("codigo", `/api/${name} respondeu ${res.statusCode}`);
   } catch (e) {
     console.error(`[api/${name}]`, e);

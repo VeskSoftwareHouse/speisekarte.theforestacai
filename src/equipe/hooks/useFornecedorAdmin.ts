@@ -63,5 +63,5 @@ export function useFornecedorAdmin() {
     await fetchAll()
   }
 
-  return { fornecedores, loading, error, createFornecedor, updateFornecedor, deleteFornecedor }
+  return { reload: fetchAll, fornecedores, loading, error, createFornecedor, updateFornecedor, deleteFornecedor }
 }

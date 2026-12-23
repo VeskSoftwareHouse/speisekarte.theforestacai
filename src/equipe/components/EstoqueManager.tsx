@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Menu,
   Percent,
+  Receipt,
   ShoppingCart,
   Skull,
   Truck,
@@ -13,7 +14,9 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import type { Fornecedor, Imposto, Insumo, InventarioWithItens, OrderWithItems, PedidoCompraWithItens } from '@shared/types'
+import type { Fornecedor, Imposto, Insumo, InventarioWithItens, MovimentacaoEstoque, OrderWithItems, PedidoCompraWithItens } from '@shared/types'
+import { UNIDADE_LABEL } from '@shared/unidadeLabel'
+import { formatQuantidade } from '@shared/formatQuantidade'
 import { useFornecedorAdmin } from '../hooks/useFornecedorAdmin'
 import { useInsumoAdmin } from '../hooks/useInsumoAdmin'
 import { useComprasAdmin } from '../hooks/useComprasAdmin'
@@ -38,6 +41,7 @@ import PerdaFormModal from './PerdaFormModal'
 import FechamentoPanel from './FechamentoPanel'
 import FechamentoPreviewModal from './FechamentoPreviewModal'
 import VisaoGeralPanel from './VisaoGeralPanel'
+import RecibosPanel from './RecibosPanel'
 import ImpostoPanel from './ImpostoPanel'
 import ImpostoFormModal from './ImpostoFormModal'
 import ConfirmDialog from './ConfirmDialog'
@@ -52,7 +56,7 @@ type DeleteTarget =
   | { kind: 'imposto'; item: Imposto }
 
 // Visão Geral, Fornecedores, Insumos, Compras, Movimentações, Inventário,
-// Perdas, Fechamento, Impostos — módulo completo do plano de estoque.
+// Perdas, Fechamento, Impostos, Meus recibos — módulo completo do plano de estoque.
 type Tab =
   | 'visaogeral'
   | 'fornecedores'
@@ -63,6 +67,7 @@ type Tab =
   | 'perdas'
   | 'fechamento'
   | 'impostos'
+  | 'recibos'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'visaogeral', label: 'Visão Geral', icon: LayoutDashboard },
@@ -74,14 +79,21 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'perdas', label: 'Perdas', icon: Skull },
   { id: 'fechamento', label: 'Fechamento', icon: CheckCheck },
   { id: 'impostos', label: 'Impostos', icon: Percent },
+  { id: 'recibos', label: 'Meus recibos', icon: Receipt },
 ]
+
+/** Inventário e Perdas ficam ocultos do menu por enquanto: o código e os dados continuam (a Visão Geral ainda usa as perdas), só não há atalho. */
+const ABAS_OCULTAS: Tab[] = ['inventario', 'perdas']
+const TABS_VISIVEIS = TABS.filter((t) => !ABAS_OCULTAS.includes(t.id))
 
 interface Props {
   currentUserId: string
+  accessToken: string
 }
 
-export default function EstoqueManager({ currentUserId }: Props) {
+export default function EstoqueManager({ currentUserId, accessToken }: Props) {
   const {
+    reload: reloadFornecedores,
     fornecedores,
     loading: fornecedoresLoading,
     error: fornecedoresError,
@@ -94,6 +106,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
     useInsumoAdmin()
 
   const {
+    reload: reloadCompras,
     pedidos,
     loading: comprasLoading,
     error: comprasError,
@@ -110,6 +123,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
     loading: movimentosLoading,
     error: movimentosError,
     lancarMovimentoManual,
+    apagarMovimento,
     reload: reloadMovimentos,
   } = useEstoqueMovimentos(currentUserId)
 
@@ -151,6 +165,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
   const [perdaForm, setPerdaForm] = useState(false)
   const [impostoForm, setImpostoForm] = useState<'new' | Imposto | null>(null)
   const [fechamentoSelecionados, setFechamentoSelecionados] = useState<OrderWithItems[] | null>(null)
+  const [movimentoApagar, setMovimentoApagar] = useState<MovimentacaoEstoque | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   // Fornecedor com pedido de compra já registrado não pode ser excluído (FK
   // em pedidos_compra) — ver DeleteBlockedError. Oferece desativar em vez
@@ -163,6 +178,11 @@ export default function EstoqueManager({ currentUserId }: Props) {
     for (const f of fornecedores) map[f.id] = f
     return map
   }, [fornecedores])
+
+  const insumosAtivos = useMemo(
+    () => insumos.filter((i) => i.ativo).map((i) => ({ id: i.id, nome: i.nome, unidade: i.unidade })),
+    [insumos],
+  )
 
   const insumosById = useMemo(() => {
     const map: Record<string, Insumo> = {}
@@ -229,7 +249,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
   return (
     <main className="menu-manager">
       <div className="menu-manager__tabs menu-manager__tabs--estoque">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {TABS_VISIVEIS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             className={`menu-manager__tab ${tab === id ? 'menu-manager__tab--active' : ''}`}
@@ -241,8 +261,8 @@ export default function EstoqueManager({ currentUserId }: Props) {
         ))}
       </div>
 
-      {/* Mesmas 9 abas de cima, só que num menu que abre por cima em telas
-          estreitas — nove abas lado a lado não cabem nem rolando direito. */}
+      {/* Mesmas abas de cima, só que num menu que abre por cima em telas
+          estreitas — abas demais lado a lado não cabem nem rolando direito. */}
       <div className="submenu-hamburger">
         <button
           className="submenu-hamburger__toggle"
@@ -255,7 +275,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
         </button>
         {menuOpen && (
           <nav className="submenu-hamburger__menu" aria-label="Seções do estoque">
-            {TABS.map(({ id, label, icon: Icon }) => (
+            {TABS_VISIVEIS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 className={`submenu-hamburger__item ${tab === id ? 'submenu-hamburger__item--active' : ''}`}
@@ -313,7 +333,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'fornecedores' && fornecedoresLoading && <p className="equipe-app__status">Carregando fornecedores…</p>}
       {tab === 'fornecedores' && !fornecedoresLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <FornecedorPanel
             fornecedores={fornecedores}
             onAdd={() => setFornecedorForm('new')}
@@ -325,7 +345,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'insumos' && insumosLoading && <p className="equipe-app__status">Carregando insumos…</p>}
       {tab === 'insumos' && !insumosLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <InsumoPanel
             insumos={insumos}
             saldoPorInsumo={saldoPorInsumo}
@@ -338,7 +358,7 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'compras' && comprasLoading && <p className="equipe-app__status">Carregando compras…</p>}
       {tab === 'compras' && !comprasLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <CompraPanel
             pedidos={pedidos}
             fornecedoresById={fornecedoresById}
@@ -355,19 +375,20 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'movimentacoes' && movimentosLoading && <p className="equipe-app__status">Carregando movimentações…</p>}
       {tab === 'movimentacoes' && !movimentosLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <MovimentacaoPanel
             insumos={insumos}
             saldoPorInsumo={saldoPorInsumo}
             movimentos={movimentos}
             onAdd={() => setMovimentoForm(true)}
+            onDelete={setMovimentoApagar}
           />
         </div>
       )}
 
       {tab === 'inventario' && inventariosLoading && <p className="equipe-app__status">Carregando inventários…</p>}
       {tab === 'inventario' && !inventariosLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <InventarioPanel
             inventarios={inventarios}
             onAdd={() => setInventarioForm(true)}
@@ -378,14 +399,14 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'perdas' && perdasLoading && <p className="equipe-app__status">Carregando perdas…</p>}
       {tab === 'perdas' && !perdasLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <PerdaPanel perdas={perdas} insumosById={insumosById} onAdd={() => setPerdaForm(true)} />
         </div>
       )}
 
       {tab === 'fechamento' && fechamentoLoading && <p className="equipe-app__status">Carregando pedidos…</p>}
       {tab === 'fechamento' && !fechamentoLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <FechamentoPanel
             orders={pedidosParaFechar}
             onCloseSelected={setFechamentoSelecionados}
@@ -397,13 +418,26 @@ export default function EstoqueManager({ currentUserId }: Props) {
 
       {tab === 'impostos' && impostosLoading && <p className="equipe-app__status">Carregando impostos…</p>}
       {tab === 'impostos' && !impostosLoading && (
-        <div className="menu-manager__single">
+        <div className="menu-manager__wide">
           <ImpostoPanel
             impostos={impostos}
             insumosById={insumosById}
             onAdd={() => setImpostoForm('new')}
             onEdit={(i) => setImpostoForm(i)}
             onDelete={(i) => setDeleteTarget({ kind: 'imposto', item: i })}
+          />
+        </div>
+      )}
+
+      {tab === 'recibos' && (
+        <div className="menu-manager__wide">
+          <RecibosPanel
+            accessToken={accessToken}
+            userId={currentUserId}
+            insumos={insumosAtivos}
+            onEstoqueMudou={async () => {
+              await Promise.all([reloadFornecedores(), reloadCompras(), reloadMovimentos()])
+            }}
           />
         </div>
       )}
@@ -434,13 +468,16 @@ export default function EstoqueManager({ currentUserId }: Props) {
       {compraForm && (
         <CompraFormModal
           pedido={compraForm === 'new' ? null : compraForm}
-          fornecedores={fornecedores}
           insumos={insumos}
           impostos={impostos}
           saldoPorInsumo={saldoPorInsumo}
           onClose={() => setCompraForm(null)}
           onSave={async (input, itens) => {
-            if (compraForm === 'new') await createPedido(input, itens)
+            if (compraForm === 'new') {
+              await createPedido(input, itens)
+              // A compra já nasce recebida: o saldo e as movimentações mudaram.
+              await reloadMovimentos()
+            }
             else await updatePedido(compraForm.id, input, itens)
           }}
         />
@@ -526,6 +563,25 @@ export default function EstoqueManager({ currentUserId }: Props) {
           }
           onConfirm={handleDeleteConfirmed}
           onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {movimentoApagar && (
+        <ConfirmDialog
+          title="Apagar movimentação?"
+          message={`${insumosById[movimentoApagar.insumo_id]?.nome ?? 'Insumo'}: ${movimentoApagar.quantidade > 0 ? '+' : ''}${formatQuantidade(movimentoApagar.quantidade)} ${insumosById[movimentoApagar.insumo_id] ? UNIDADE_LABEL[insumosById[movimentoApagar.insumo_id].unidade] : ''}. O saldo do insumo será recalculado sem este lançamento. ${movimentoApagar.origem_tipo ? 'Ele veio de uma compra ou recibo: a compra continua registrada, só esta entrada some do estoque. ' : ''}Essa ação não pode ser desfeita.`}
+          confirmLabel="Apagar"
+          onCancel={() => setMovimentoApagar(null)}
+          onConfirm={async () => {
+            const mov = movimentoApagar
+            setMovimentoApagar(null)
+            setActionError(null)
+            try {
+              await apagarMovimento(mov.id)
+            } catch (err) {
+              setActionError(err instanceof Error ? err.message : 'Não foi possível apagar a movimentação.')
+            }
+          }}
         />
       )}
 

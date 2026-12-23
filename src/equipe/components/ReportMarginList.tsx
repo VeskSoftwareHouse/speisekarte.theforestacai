@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { formatCHF } from '@shared/format'
 import { UNIDADE_LABEL } from '@shared/unidadeLabel'
+import { formatQuantidade } from '@shared/formatQuantidade'
 import type { Insumo } from '@shared/types'
 import { formatPercent } from '../reportMetrics'
 import type { MarginRow } from '../lucroCalc'
@@ -14,10 +15,6 @@ interface Props {
 }
 
 /** Poucas casas decimais bastam pra ler a quantidade de um insumo numa receita (ex: "0,364"). */
-function formatQuantidade(quantidade: number): string {
-  return quantidade.toLocaleString('pt-BR', { maximumFractionDigits: 3 })
-}
-
 /**
  * Margem por produto: receita, custo (a partir da composição/vínculo atuais
  * e do custo médio das compras já recebidas) e o que sobra. Quando algum

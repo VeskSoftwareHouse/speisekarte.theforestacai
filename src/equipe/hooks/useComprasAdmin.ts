@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@shared/supabaseClient'
 import { retryLoad } from '@shared/retryLoad'
-import type { PedidoCompraItem, PedidoCompraStatus, PedidoCompraWithItens } from '@shared/types'
+import type { PedidoCompraItem, PedidoCompraWithItens } from '@shared/types'
 
 export interface PedidoCompraItemInput {
   insumo_id: string
@@ -9,9 +9,8 @@ export interface PedidoCompraItemInput {
   valor_unitario: number | null
 }
 
+/** O cadastro pede só as observações: compra nova nasce como rascunho e, ao editar, o status e o fornecedor ficam como estavam. */
 export interface PedidoCompraInput {
-  fornecedor_id: string
-  status: PedidoCompraStatus
   observacoes: string | null
 }
 
@@ -56,9 +55,25 @@ export function useComprasAdmin(currentUserId: string) {
     fetchAll()
   }, [fetchAll])
 
+  /**
+   * Cadastra a compra JÁ COMO RECEBIDA: grava o pedido, os itens e as entradas
+   * no estoque de uma vez (quem cadastra uma compra é porque ela já aconteceu).
+   * As entradas vão por último; se qualquer passo falhar, o que já foi gravado
+   * é desfeito, para nunca sobrar uma compra sem estoque ou estoque sem compra.
+   */
   async function createPedido(input: PedidoCompraInput, itens: PedidoCompraItemInput[]) {
-    const { data: pedido, error: err } = await supabase.from('pedidos_compra').insert(input).select().single()
-    if (err) throw new Error(err.message)
+    const agora = new Date().toISOString()
+    const { data: pedido, error: err } = await supabase
+      .from('pedidos_compra')
+      .insert({ ...input, fornecedor_id: null, status: 'recebido', recebido_em: agora })
+      .select()
+      .single()
+    if (err) {
+      if (/fornecedor_id/.test(err.message) && /null/i.test(err.message)) {
+        throw new Error('Falta rodar supabase/migracao-compra-sem-fornecedor.sql no Supabase para cadastrar compras sem fornecedor.')
+      }
+      throw new Error(err.message)
+    }
     if (itens.length > 0) {
       const { error: itemsErr } = await supabase
         .from('pedido_compra_itens')
@@ -66,6 +81,20 @@ export function useComprasAdmin(currentUserId: string) {
       if (itemsErr) {
         await supabase.from('pedidos_compra').delete().eq('id', pedido.id)
         throw new Error(itemsErr.message)
+      }
+      const { error: movErr } = await supabase.from('movimentacoes_estoque').insert(
+        itens.map((it) => ({
+          insumo_id: it.insumo_id,
+          quantidade: it.quantidade,
+          tipo: 'entrada_compra' as const,
+          origem_tipo: 'pedido_compra',
+          origem_id: pedido.id,
+          criado_por: currentUserId,
+        })),
+      )
+      if (movErr) {
+        await supabase.from('pedidos_compra').delete().eq('id', pedido.id)
+        throw new Error(movErr.message)
       }
     }
     await fetchAll()
@@ -126,5 +155,5 @@ export function useComprasAdmin(currentUserId: string) {
     await fetchAll()
   }
 
-  return { pedidos, loading, error, createPedido, updatePedido, deletePedido, receberPedido, cancelarPedido }
+  return { reload: fetchAll, pedidos, loading, error, createPedido, updatePedido, deletePedido, receberPedido, cancelarPedido }
 }

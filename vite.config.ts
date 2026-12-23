@@ -15,6 +15,9 @@ export default defineConfig({
   server: {
     port: Number(process.env.PORT) || 5173,
     strictPort: false,
+    // Só no desenvolvimento: as rotas /api (IA dos recibos, SumUp…) vêm do servidor local
+    // (npm run build:server && PORT=4180 npm run start:local).
+    proxy: { '/api': 'http://localhost:4180' },
   },
   resolve: {
     alias: {

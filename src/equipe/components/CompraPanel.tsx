@@ -39,7 +39,7 @@ export default function CompraPanel({
         <h2>Compras</h2>
         <button className="btn btn-primary admin-add-btn" onClick={onAdd}>
           <Plus size={18} strokeWidth={2.5} />
-          Novo pedido
+          Nova compra
         </button>
       </header>
 
@@ -67,7 +67,11 @@ export default function CompraPanel({
             <article key={pedido.id} className="admin-product-row">
               <div className="admin-product-row__info">
                 <div className="admin-product-row__title">
-                  <strong>{fornecedoresById[pedido.fornecedor_id]?.nome ?? 'Fornecedor removido'}</strong>
+                  <strong>
+                    {pedido.fornecedor_id
+                      ? (fornecedoresById[pedido.fornecedor_id]?.nome ?? 'Fornecedor removido')
+                      : `Compra de ${new Date(pedido.criado_em).toLocaleDateString('pt-BR')}`}
+                  </strong>
                   <span className={`status-pill status-pill--${pedido.status}`}>{STATUS_LABEL[pedido.status]}</span>
                 </div>
                 <p className="admin-product-row__desc">

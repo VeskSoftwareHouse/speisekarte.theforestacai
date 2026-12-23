@@ -1,6 +1,7 @@
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import type { Insumo } from '@shared/types'
 import { UNIDADE_LABEL } from '@shared/unidadeLabel'
+import { formatQuantidade } from '@shared/formatQuantidade'
 import { formatCHF } from '@shared/format'
 
 interface Props {
@@ -40,13 +41,13 @@ export default function InsumoPanel({ insumos, saldoPorInsumo, onAdd, onEdit, on
               </div>
               {insumo.estoque_maximo != null && (
                 <p className="admin-product-row__desc">
-                  Estoque: {saldoPorInsumo[insumo.id] ?? 0} / {insumo.estoque_maximo} {UNIDADE_LABEL[insumo.unidade]} (
+                  Estoque: {formatQuantidade(saldoPorInsumo[insumo.id] ?? 0)} / {formatQuantidade(insumo.estoque_maximo)} {UNIDADE_LABEL[insumo.unidade]} (
                   {Math.min(100, Math.round(((saldoPorInsumo[insumo.id] ?? 0) / insumo.estoque_maximo) * 100))}%)
                 </p>
               )}
               {insumo.estoque_minimo != null && (
                 <p className="admin-product-row__desc">
-                  Alerta de saldo baixo abaixo de {insumo.estoque_minimo} {UNIDADE_LABEL[insumo.unidade]}
+                  Alerta de saldo baixo abaixo de {formatQuantidade(insumo.estoque_minimo)} {UNIDADE_LABEL[insumo.unidade]}
                 </p>
               )}
               {insumo.valor_unitario_padrao != null && (

@@ -909,7 +909,7 @@ create policy "authenticated delete menu_item_insumos" on menu_item_insumos for 
 -- ---------------------------------------------------------------------
 create table if not exists pedidos_compra (
   id            uuid primary key default gen_random_uuid(),
-  fornecedor_id uuid not null references fornecedores(id),
+  fornecedor_id uuid references fornecedores(id),
   status        text not null default 'rascunho'
                   check (status in ('rascunho', 'aguardando_recebimento', 'recebido', 'cancelado')),
   observacoes   text,
@@ -1472,3 +1472,84 @@ begin
     alter publication supabase_realtime add table order_cups;
   end if;
 end $$;
+
+-- =====================================================================
+-- Meus recibos (Estoque) — mesma coisa de migracao-recibos.sql
+-- =====================================================================
+-- Aba "Meus recibos" (Estoque): recibos de compra com foto, faturamento lançado
+-- à mão e pedidos aos fornecedores. Rode uma vez no SQL Editor do Supabase.
+-- Dados financeiros: só a equipe logada lê e escreve; as fotos ficam num bucket
+-- PRIVADO (o painel abre cada uma por um link temporário).
+
+create table if not exists recibos (
+  id          uuid primary key default gen_random_uuid(),
+  loja        text not null,
+  valor       numeric(12,2) not null check (valor >= 0),
+  data        date not null,
+  categoria   text not null default 'outros',
+  observacao  text,
+  foto_path   text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists recibos_data_idx on recibos (data);
+
+create table if not exists faturamento_manual (
+  id          uuid primary key default gen_random_uuid(),
+  data        date not null,
+  descricao   text not null,
+  valor       numeric(12,2) not null check (valor >= 0),
+  created_at  timestamptz not null default now()
+);
+create index if not exists faturamento_manual_data_idx on faturamento_manual (data);
+
+create table if not exists pedidos_fornecedor (
+  id          uuid primary key default gen_random_uuid(),
+  data        date not null,
+  fornecedor  text not null,
+  descricao   text,
+  foto_path   text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists pedidos_fornecedor_data_idx on pedidos_fornecedor (data);
+
+alter table recibos            enable row level security;
+alter table faturamento_manual enable row level security;
+alter table pedidos_fornecedor enable row level security;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['recibos', 'faturamento_manual', 'pedidos_fornecedor'] loop
+    execute format('drop policy if exists "authenticated all %1$s" on %1$I', t);
+    execute format(
+      'create policy "authenticated all %1$s" on %1$I for all using (auth.uid() is not null) with check (auth.uid() is not null)',
+      t
+    );
+  end loop;
+end $$;
+
+insert into storage.buckets (id, name, public)
+values ('recibos', 'recibos', false)
+on conflict (id) do nothing;
+
+drop policy if exists "authenticated read recibos"   on storage.objects;
+drop policy if exists "authenticated upload recibos" on storage.objects;
+drop policy if exists "authenticated update recibos" on storage.objects;
+drop policy if exists "authenticated delete recibos" on storage.objects;
+
+create policy "authenticated read recibos"   on storage.objects for select using (bucket_id = 'recibos' and auth.uid() is not null);
+create policy "authenticated upload recibos" on storage.objects for insert with check (bucket_id = 'recibos' and auth.uid() is not null);
+create policy "authenticated update recibos" on storage.objects for update using (bucket_id = 'recibos' and auth.uid() is not null) with check (bucket_id = 'recibos' and auth.uid() is not null);
+create policy "authenticated delete recibos" on storage.objects for delete using (bucket_id = 'recibos' and auth.uid() is not null);
+
+-- Meus recibos ↔ estoque: compra gerada pelo recibo (ver migracao-recibos-estoque.sql).
+alter table recibos add column if not exists pedido_compra_id uuid references pedidos_compra(id) on delete set null;
+
+-- Permite apagar movimentações de estoque pelo painel (aba Movimentações).
+-- O saldo de cada insumo é a soma das movimentações, então se recalcula sozinho.
+drop policy if exists "authenticated delete movimentacoes_estoque" on movimentacoes_estoque;
+create policy "authenticated delete movimentacoes_estoque" on movimentacoes_estoque for delete using (auth.uid() is not null);
+
+-- Compras sem fornecedor (cadastro simplificado).
+alter table pedidos_compra alter column fornecedor_id drop not null;

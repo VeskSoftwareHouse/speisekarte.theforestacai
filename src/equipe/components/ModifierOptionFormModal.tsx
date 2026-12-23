@@ -6,6 +6,21 @@ import { UNIDADE_LABEL } from '@shared/unidadeLabel'
 import { translationsFor } from '../autoTranslate'
 import type { ModifierOptionInput } from '../hooks/useModifierAdmin'
 
+/**
+ * A quantidade padrão é DIGITADA em gramas (ou mL, ou unidades), que é como a
+ * equipe pesa o adicional, mas fica GUARDADA na unidade do insumo (kg, L...),
+ * que é a que a baixa de estoque e o custo já usam. Esta tabela faz a ponte:
+ * quantas unidades de tela cabem em 1 unidade do insumo.
+ */
+const FATOR_TELA: Record<Insumo['unidade'], { fator: number; rotulo: string }> = {
+  kg: { fator: 1000, rotulo: 'gramas' },
+  g: { fator: 1, rotulo: 'gramas' },
+  l: { fator: 1000, rotulo: 'mL' },
+  ml: { fator: 1, rotulo: 'mL' },
+  unidade: { fator: 1, rotulo: 'unidades' },
+}
+const arredondar = (n: number, casas: number) => Math.round(n * 10 ** casas) / 10 ** casas
+
 interface Props {
   option: ModifierOption | null
   groups: Modifier[]
@@ -33,7 +48,11 @@ export default function ModifierOptionFormModal({
   const [ordem, setOrdem] = useState(option?.ordem ?? 0)
   const [fotoUrl, setFotoUrl] = useState(option?.foto_url ?? '')
   const [insumoId, setInsumoId] = useState(option?.insumo_id ?? '')
-  const [quantidadePadrao, setQuantidadePadrao] = useState(option?.quantidade_padrao ?? '')
+  const [quantidadePadrao, setQuantidadePadrao] = useState<number | ''>(() => {
+    if (option?.quantidade_padrao == null) return ''
+    const u = insumos.find((i) => i.id === option.insumo_id)?.unidade
+    return arredondar(option.quantidade_padrao * (u ? FATOR_TELA[u].fator : 1), 3)
+  })
   const [permiteVarias, setPermiteVarias] = useState((option?.quantidade_maxima ?? 1) > 1)
   const [quantidadeMaxima, setQuantidadeMaxima] = useState(option?.quantidade_maxima ?? 3)
   const [uploading, setUploading] = useState(false)
@@ -55,6 +74,9 @@ export default function ModifierOptionFormModal({
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
+
+  const unidadeInsumo = insumos.find((i) => i.id === insumoId)?.unidade
+  const fatorTela = unidadeInsumo ? FATOR_TELA[unidadeInsumo].fator : 1
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -79,7 +101,7 @@ export default function ModifierOptionFormModal({
         ordem,
         foto_url: fotoUrl.trim() || null,
         insumo_id: insumoId || null,
-        quantidade_padrao: insumoId ? Number(quantidadePadrao) : null,
+        quantidade_padrao: insumoId ? arredondar(Number(quantidadePadrao) / fatorTela, 6) : null,
         quantidade_maxima: permiteVarias ? Number(quantidadeMaxima) : null,
       })
       onClose()
@@ -208,23 +230,22 @@ export default function ModifierOptionFormModal({
           {insumoId && (
             <label className="admin-form__field">
               <span>
-                Quantidade padrão
-                {(() => {
-                  const u = insumos.find((i) => i.id === insumoId)?.unidade
-                  return u ? ` (${UNIDADE_LABEL[u]})` : ''
-                })()}
+                Quantidade padrão{unidadeInsumo ? ` (${FATOR_TELA[unidadeInsumo].rotulo})` : ''}
               </span>
               <input
                 type="number"
                 min={0}
-                step="0.001"
+                step="any"
                 value={quantidadePadrao}
                 onChange={(e) => setQuantidadePadrao(e.target.value === '' ? '' : Number(e.target.value))}
-                placeholder="Ex: 200"
+                placeholder="Ex: 20"
                 required
               />
               <p className="admin-form__hint">
-                Consumido a cada vez que esta opção é escolhida (mesma unidade do insumo).
+                Consumido a cada vez que esta opção é escolhida
+                {unidadeInsumo === 'kg' || unidadeInsumo === 'l'
+                  ? ` (o estoque é controlado em ${UNIDADE_LABEL[unidadeInsumo]}; a conversão é automática).`
+                  : '.'}
               </p>
             </label>
           )}

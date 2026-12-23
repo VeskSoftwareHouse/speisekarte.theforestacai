@@ -8,6 +8,8 @@ export interface StringDict {
   /** Selo do copo campeão do mês, ex: "Copo campeão do mês · dezembro". */
   championLabel: string
   championCta: string
+  /** Frases do Tuco quando alguém escolhe o copo campeão, separadas por "|" (uma é sorteada). */
+  championQuips: string
   greetingTitle: string
   greetingSubtitle: string
   kitchenNotice: string
@@ -112,6 +114,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'Empfehlungen',
     championLabel: 'Becher des Monats',
     championCta: 'Jetzt probieren',
+    championQuips: "Ahh, das wirst du nicht bereuen!|Da läuft mir das Wasser im Schnabel zusammen!|Das ist mein Liebling des Monats!|Kenner! Der Tuco ist begeistert.",
     greetingTitle: 'Hallo! Worauf hast du heute Lust?',
     greetingSubtitle: 'Stelle es dir selbst zusammen oder wähle eine unserer Optionen',
     kitchenNotice: 'Bestellungen werden direkt an die Küche gesendet',
@@ -196,6 +199,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'Nos coups de cœur',
     championLabel: 'Coupe du mois',
     championCta: 'Je goûte',
+    championQuips: "Ahh, tu ne vas pas le regretter !|J'en ai déjà l'eau au bec !|C'est mon préféré du mois !|Un vrai connaisseur ! Tuco approuve.",
     greetingTitle: "Bonjour ! Qu'est-ce que ce sera aujourd'hui ?",
     greetingSubtitle: "Composez à votre façon ou choisissez l'une de nos options",
     kitchenNotice: 'Les commandes passées ici sont envoyées directement en cuisine',
@@ -280,6 +284,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'In evidenza',
     championLabel: 'Coppa del mese',
     championCta: 'Voglio provarla',
+    championQuips: "Ahh, non te ne pentirai!|Mi viene già l'acquolina in becco!|È il mio preferito del mese!|Da intenditori! Il Tuco approva.",
     greetingTitle: 'Ciao! Cosa ti va oggi?',
     greetingSubtitle: 'Componi a modo tuo o scegli una delle nostre proposte',
     kitchenNotice: 'Gli ordini effettuati qui vengono inviati direttamente in cucina',
@@ -364,6 +369,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'Highlights',
     championLabel: 'Cup of the month',
     championCta: 'Try it now',
+    championQuips: "Ahh, you won't regret this!|My beak is already watering!|That's my favourite this month!|Great taste! Tuco approves.",
     greetingTitle: 'Hi! What will it be today?',
     greetingSubtitle: 'Build it your way or pick one of our options',
     kitchenNotice: 'Orders placed here are sent straight to the kitchen',
@@ -448,6 +454,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'Destaques',
     championLabel: 'Copo campeão do mês',
     championCta: 'Quero este',
+    championQuips: "Ahh, você não vai se arrepender!|Nossa, já deu água no meu bico!|Esse é o meu favorito do mês!|Escolha de quem entende! O Tuco aprova.",
     greetingTitle: 'Olá! O que vai ser hoje?',
     greetingSubtitle: 'Monte do seu jeito ou escolha uma das nossas opções',
     kitchenNotice: 'Pedidos feitos aqui são enviados direto para a cozinha',
@@ -532,6 +539,7 @@ export const STRINGS: Record<LanguageCode, StringDict> = {
     navFeatured: 'Destacados',
     championLabel: 'Copa del mes',
     championCta: 'Quiero probarla',
+    championQuips: "¡Ahh, no te vas a arrepentir!|¡Uy, ya se me hace agua el pico!|¡Es mi favorito del mes!|¡Elección de quien sabe! Tuco aprueba.",
     greetingTitle: '¡Hola! ¿Qué va a ser hoy?',
     greetingSubtitle: 'Arma tu pedido a tu manera o elige una de nuestras opciones',
     kitchenNotice: 'Los pedidos hechos aquí se envían directo a la cocina',

@@ -161,7 +161,7 @@ export default function App() {
         <MenuManager key="usuarios" section="usuarios" accessToken={session.access_token} currentUserId={user!.id} />
       )}
 
-      {tab === 'estoque' && <EstoqueManager currentUserId={user!.id} />}
+      {tab === 'estoque' && <EstoqueManager currentUserId={user!.id} accessToken={session.access_token} />}
 
       {tab === 'relatorios' && <ReportsPanel />}
 

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Crown, Info, Plus } from 'lucide-react'
 import type { MenuItemWithModifiers } from '@shared/types'
 import { formatCHF } from '@shared/format'
@@ -36,16 +37,88 @@ interface Props {
   onIngredients?: () => void
 }
 
+/** Duração da animação de saída do balão (bate com vt-fala-sai no CSS). */
+const SAIDA_MS = 320
+/** Se o áudio não tocar (sem som, bloqueado), o balão some depois disto. */
+const BALAO_SEM_AUDIO_MS = 3000
+
 export default function ChampionHero({ item, onOpen, withCta = true, onIngredients }: Props) {
   const { lang, t } = useLanguage()
+  const [fala, setFala] = useState<string | null>(null)
+  /** O balão some devagar: fica montado só o tempo da animação de saída. */
+  const [saindo, setSaindo] = useState(false)
+  const saiTimer = useRef<number | undefined>(undefined)
+  const sumir = useRef<number | undefined>(undefined)
+  const audio = useRef<HTMLAudioElement | null>(null)
+
+  const calar = () => {
+    window.clearTimeout(sumir.current)
+    audio.current?.pause()
+    audio.current = null
+  }
+  useEffect(
+    () => () => {
+      window.clearTimeout(saiTimer.current)
+      calar()
+    },
+    [],
+  )
+
+  // Baixa as falas do idioma atual (~15 KB cada) de antemão: ao tocar, o
+  // Tuco começa a falar sem esperar a rede.
+  useEffect(() => {
+    if (!withCta) return
+    t('championQuips')
+      .split('|')
+      .forEach((_, i) => {
+        const pre = new Audio(`/brand/voz-tuco/${lang}-${i}.mp3`)
+        pre.preload = 'auto'
+      })
+    // t muda a cada render; só o idioma importa aqui.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, withCta])
+
+  /** Onde dá para pedir, o Tuco comenta a escolha em voz alta (áudio gravado,
+   * um por frase e idioma). O copo entra no pedido NA HORA do toque: a fala
+   * corre em paralelo e nunca atrasa o pedido. */
+  function escolher(card: HTMLElement) {
+    onOpen(card)
+    if (!withCta) return
+    calar()
+    window.clearTimeout(saiTimer.current)
+    setSaindo(false)
+    const frases = t('championQuips').split('|')
+    const i = Math.floor(Math.random() * frases.length)
+    setFala(frases[i])
+    const esconder = () => {
+      setSaindo(true)
+      saiTimer.current = window.setTimeout(() => {
+        setFala(null)
+        setSaindo(false)
+      }, SAIDA_MS)
+    }
+    try {
+      const som = new Audio(`/brand/voz-tuco/${lang}-${i}.mp3`)
+      audio.current = som
+      som.onended = esconder
+      som.onerror = () => {
+        sumir.current = window.setTimeout(esconder, BALAO_SEM_AUDIO_MS)
+      }
+      som.play().catch(() => {
+        sumir.current = window.setTimeout(esconder, BALAO_SEM_AUDIO_MS)
+      })
+    } catch {
+      sumir.current = window.setTimeout(esconder, BALAO_SEM_AUDIO_MS)
+    }
+  }
   const month = useMonthName()
   const label = useChampionLabel()(item)
   const nome = translatedField(item.nome_i18n, lang, item.nome) ?? item.nome
   const desc = translatedField(item.descricao_i18n, lang, item.descricao)
 
   return (
-    <section className="champion">
-      <button type="button" className="champion__card" onClick={(e) => onOpen(e.currentTarget)}>
+    <section className={`champion${fala ? ' champion--falando' : ''}`}>
+      <button type="button" className="champion__card" onClick={(e) => escolher(e.currentTarget)}>
         {/* O mês gravado em grande no ouro: muda sozinho a cada virada, e é ele
             que conta ao cliente que este copo é a novidade de agora. */}
         <span className="champion__month" aria-hidden>
@@ -71,6 +144,11 @@ export default function ChampionHero({ item, onOpen, withCta = true, onIngredien
         {/* O Tuco de joinha ao lado do botão. O rodapé (preço e botão) fica mais
             estreito que a coluna, então o texto nunca passa por baixo dele. */}
         <img className="champion__tuco" src="/brand/tucano-joia.webp" alt="" width={150} height={165} decoding="async" />
+        {fala && (
+          <span className={`champion__fala${saindo ? ' champion__fala--sai' : ''}`} role="status">
+            {fala}
+          </span>
+        )}
         <div className="champion__niche">
           <div className="champion__photo">
             {item.foto_url && <img {...productPhoto(item.foto_url)} alt={nome} />}

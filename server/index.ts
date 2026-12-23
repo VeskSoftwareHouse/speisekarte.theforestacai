@@ -23,6 +23,7 @@ import createTwintOrder from '../api/create-twint-order'
 import deviceStatus from '../api/device-status'
 import health from '../api/health'
 import orderStatus from '../api/order-status'
+import readReceipt from '../api/read-receipt'
 import receipt from '../api/receipt'
 import resetReader from '../api/reset-reader'
 import sumupConfirmPayment from '../api/sumup-confirm-payment'
@@ -43,6 +44,7 @@ const routes: Record<string, Handler> = {
   'device-status': deviceStatus,
   health,
   'order-status': orderStatus,
+  'read-receipt': readReceipt,
   receipt,
   'reset-reader': resetReader,
   'sumup-confirm-payment': sumupConfirmPayment,

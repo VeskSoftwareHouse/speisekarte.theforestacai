@@ -296,7 +296,8 @@ export type PedidoCompraStatus = 'rascunho' | 'aguardando_recebimento' | 'recebi
 
 export interface PedidoCompra {
   id: string
-  fornecedor_id: string
+  /** Opcional: o cadastro simplificado de compra não pede fornecedor. */
+  fornecedor_id: string | null
   status: PedidoCompraStatus
   observacoes: string | null
   criado_em: string

@@ -3505,6 +3505,12 @@ body {
 }
 
 /* --- Gorjetas --- */
+/* Estoque: todas as abas com a mesma largura do menu de abas */
+.menu-manager__wide {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
 .menu-manager__single {
   max-width: 720px;
   margin: 0 auto;

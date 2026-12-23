@@ -509,6 +509,76 @@ html[data-totem] .champion__tuco { animation: vt-tuco 5s ease-in-out infinite !i
   html[data-totem] .champion__tuco { animation: none !important; }
 }
 
+/* O balão do Tuco: roxo-escuro com aro de ouro (a mesma dupla do carimbo do
+   campeão), com o rabinho apontando para a cabeça dele. Aparece quando alguém
+   escolhe o copo campeão e some quando a fala termina. Só opacity e transform. */
+.champion__fala {
+  position: absolute;
+  z-index: 2;
+  right: 236px;
+  bottom: 164px;
+  width: max-content;
+  max-width: 264px;
+  padding: 14px 20px 15px;
+  border: 2px solid #f0cf6e;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #4a22a8 0%, #2c1263 100%);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow:
+    0 12px 24px rgba(40, 20, 90, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  /* A animação nasce e morre no rabinho, que fica na boca do Tuco. */
+  transform-origin: calc(100% - 121px) 100%;
+  will-change: transform, opacity;
+  animation: vt-fala 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* O rabinho: um losango girado, com o mesmo aro, escondido pela metade de cima. */
+.champion__fala::after {
+  content: '';
+  position: absolute;
+  right: 112px;
+  bottom: -11px;
+  width: 18px;
+  height: 18px;
+  background: #2c1263;
+  border-right: 2px solid #f0cf6e;
+  border-bottom: 2px solid #f0cf6e;
+  border-radius: 0 0 6px 0;
+  transform: rotate(45deg);
+}
+@keyframes vt-fala {
+  0% { opacity: 0; transform: translateY(14px) scale(0.86); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.champion__fala--sai {
+  animation: vt-fala-sai 0.32s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+@keyframes vt-fala-sai {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.92); }
+}
+/* Enquanto fala, o Tuco dá um pulinho animado em vez do ciclo calmo. */
+.champion--falando .champion__tuco { animation: vt-tuco-fala 0.55s ease-out 2; }
+html[data-totem] .champion--falando .champion__tuco { animation: vt-tuco-fala 0.55s ease-out 2 !important; }
+@keyframes vt-tuco-fala {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-18px) rotate(-4deg) scale(1.03, 0.97); }
+  65% { transform: translateY(0) rotate(2deg) scale(1.03, 0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .champion__fala,
+  .champion--falando .champion__tuco,
+  html[data-totem] .champion--falando .champion__tuco { animation: none !important; }
+}
+
 /* O carimbo de campeão, no alto do arco: disco roxo com aro de ouro, coroa
    parada no centro e o título girando em volta. Só transform, numa camada
    própria (will-change): a placa de vídeo gira o anel sem repintar a página. */
@@ -628,6 +698,9 @@ html[data-totem] .dashboard .cart-panel__footer { padding-bottom: 24px; }
   html:not([data-totem]) .champion__photo { flex: 0 1 232px; margin: 0 auto; min-height: 338px; }
   html:not([data-totem]) .champion__stamp { left: 14px; top: 34px; width: 92px; height: 92px; }
   html:not([data-totem]) .champion__tuco { right: 10px; bottom: 10px; width: 100px; }
+  html:not([data-totem]) .champion__fala { right: 24px; bottom: 112px; max-width: 210px; font-size: 0.95rem; }
+  html:not([data-totem]) .champion__fala { transform-origin: calc(100% - 52px) 100%; }
+  html:not([data-totem]) .champion__fala::after { right: 44px; }
   html:not([data-totem]) .champion__foot { max-width: calc(100% - 104px); }
   html:not([data-totem]) .champion__text { padding: 96px 22px 92px; }
   html:not([data-totem]) .champion__name { font-size: 2.15rem; }
