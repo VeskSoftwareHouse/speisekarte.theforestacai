@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { Loader, Search, X } from 'lucide-react'
 import type { ItemGasto } from '../hooks/useItensRecibos'
 import { UNIDADE_LABEL } from '@shared/unidadeLabel'
 import { formatQuantidade } from '@shared/formatQuantidade'
@@ -15,6 +15,11 @@ interface Props {
   setSelecionados: (v: string[]) => void
   busca: string
   setBusca: (v: string) => void
+  /** Recibos com foto cujos itens ainda não foram lidos. */
+  semItens: number
+  lendo: { feitos: number; total: number } | null
+  onLerAntigos: () => void
+  onParar: () => void
 }
 
 /** Itens que a busca ou a seleção está olhando agora. */
@@ -25,7 +30,7 @@ export function itensAtivos(itens: ItemGasto[], selecionados: string[], busca: s
   return itens.filter((i) => termos.some((t) => normalizar(i.nome).includes(t)))
 }
 
-export default function GastoPorItem({ itens, periodo, setPeriodo, rotuloPeriodo, selecionados, setSelecionados, busca, setBusca }: Props) {
+export default function GastoPorItem({ itens, periodo, setPeriodo, rotuloPeriodo, selecionados, setSelecionados, busca, setBusca, semItens, lendo, onLerAntigos, onParar }: Props) {
   const [abrirTodos, setAbrirTodos] = useState(false)
 
   const porNome = useMemo(() => {
@@ -76,9 +81,23 @@ export default function GastoPorItem({ itens, periodo, setPeriodo, rotuloPeriodo
         />
       </label>
 
+      {lendo ? (
+        <div className="rec__gasto-ler" role="status">
+          <span><Loader size={16} className="spin" /> Lendo recibos… {lendo.feitos} de {lendo.total}</span>
+          <i><b style={{ width: `${lendo.total ? (lendo.feitos / lendo.total) * 100 : 0}%` }} /></i>
+          <button onClick={onParar}>Parar</button>
+        </div>
+      ) : (
+        semItens > 0 && (
+          <button className="rec__gasto-ler-btn" onClick={onLerAntigos}>
+            Ler itens de {semItens} recibo{semItens > 1 ? 's' : ''} com foto
+          </button>
+        )
+      )}
+
       {porNome.length === 0 ? (
         <p className="rec__vazio">
-          Ainda não há itens em {rotuloPeriodo}. Ao guardar um recibo com os itens confirmados, o gasto de cada um aparece aqui.
+          Ainda não há itens em {rotuloPeriodo}. Os novos recibos guardam os itens sozinhos; para os antigos, toque em “Ler itens” acima.
         </p>
       ) : (
         <>
@@ -111,7 +130,7 @@ export default function GastoPorItem({ itens, periodo, setPeriodo, rotuloPeriodo
               return (
                 <button key={x.nome} className={`rec__barra${on ? ' on' : ''}`} onClick={() => alterna(x.nome)} aria-pressed={on}>
                   <span>
-                    {x.nome} <small>{formatQuantidade(x.qtd)} {UNIDADE_LABEL[x.unidade as keyof typeof UNIDADE_LABEL] ?? x.unidade}</small>
+                    {x.nome} <small>{x.unidade ? `${formatQuantidade(x.qtd)} ${UNIDADE_LABEL[x.unidade as keyof typeof UNIDADE_LABEL] ?? x.unidade}` : `${x.compras}×`}</small>
                   </span>
                   <span className="rec__valor">{dinheiro(x.total)}</span>
                   <span className="rec__trilho"><i style={{ width: `${(x.total / maxItem) * 100}%`, background: 'var(--color-primary-light)' }} /></span>
@@ -125,7 +144,7 @@ export default function GastoPorItem({ itens, periodo, setPeriodo, rotuloPeriodo
               {abrirTodos ? 'Ver menos' : `Ver todos os ${visiveis.length} itens`}
             </button>
           )}
-          <p className="rec__gasto-nota">Toque nos itens para somar vários (ex.: todas as frutas). Só entram recibos com itens confirmados.</p>
+          <p className="rec__gasto-nota">Toque nos itens para somar vários (ex.: todas as frutas). Só entram recibos com os itens lidos.</p>
         </>
       )}
     </div>

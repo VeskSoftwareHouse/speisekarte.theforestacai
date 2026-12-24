@@ -24,6 +24,18 @@ export interface ItemCompraRecibo {
   total: number | null
 }
 
+/** Linha de produto de um recibo (o que foi comprado e quanto custou), lida pela IA e conferida por você. */
+export interface ProdutoLido {
+  nome: string
+  desc: string
+  total: number | null
+}
+
+export interface ReciboProduto extends ProdutoLido {
+  id: string
+  recibo_id: string
+}
+
 export interface InsumoResumo {
   id: string
   nome: string
@@ -86,7 +98,7 @@ export function blobParaBase64(blob: Blob): Promise<string> {
  * mensagem legível para o painel mostrar; quem chama preenche à mão nesse caso.
  */
 export async function lerFoto<T>(
-  modo: 'recibo' | 'extrato' | 'pedido',
+  modo: 'recibo' | 'extrato' | 'pedido' | 'itens',
   fotos: Blob[],
   accessToken: string,
   insumos?: InsumoResumo[],
@@ -111,15 +123,18 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
   const [recibos, setRecibos] = useState<Recibo[]>([])
   const [faturamento, setFaturamento] = useState<Faturamento[]>([])
   const [pedidos, setPedidos] = useState<PedidoFornecedor[]>([])
+  const [produtos, setProdutos] = useState<ReciboProduto[]>([])
   const [fotos, setFotos] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const fetchAll = useCallback(async () => {
-    const [r, f, p] = await Promise.all([
+    const [r, f, p, pr] = await Promise.all([
       retryLoad(() => supabase.from('recibos').select('*').order('data', { ascending: false }), (x) => !!x.error),
       retryLoad(() => supabase.from('faturamento_manual').select('*').order('data', { ascending: false }), (x) => !!x.error),
       retryLoad(() => supabase.from('pedidos_fornecedor').select('*').order('data', { ascending: false }), (x) => !!x.error),
+      // Tabela nova: se ainda não existe, o resto do painel segue funcionando.
+      supabase.from('recibo_itens').select('id, recibo_id, nome, descricao, total'),
     ])
     const falha = r.error ?? f.error ?? p.error
     if (falha) {
@@ -137,6 +152,11 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
     setRecibos(rs)
     setFaturamento(fs)
     setPedidos(ps)
+    setProdutos(
+      pr.error
+        ? []
+        : (pr.data ?? []).map((x) => ({ id: x.id, recibo_id: x.recibo_id, nome: x.nome, desc: x.descricao ?? '', total: x.total != null ? Number(x.total) : null })),
+    )
     setError(null)
     setLoading(false)
 
@@ -189,7 +209,7 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
    * entradas em movimentacoes_estoque (a última escrita, porque o histórico é
    * imutável). Em qualquer falha antes das entradas, desfaz o que foi criado.
    */
-  async function salvarComCompra(input: ReciboInput, foto_path: string | null, itens: ItemCompraRecibo[], reciboExistenteId?: string) {
+  async function salvarComCompra(input: ReciboInput, foto_path: string | null, itens: ItemCompraRecibo[], reciboExistenteId?: string): Promise<string> {
     if (input.data < ESTOQUE_DESDE) throw new Error('Só recibos de dezembro de 2026 em diante dão entrada no estoque.')
     const fornecedor_id = await fornecedorDaLoja(input.loja)
     const quando = new Date(`${input.data}T12:00:00`).toISOString()
@@ -247,9 +267,34 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
       await desfazer()
       throw new Error(errMov.message)
     }
+    return recibo.id as string
   }
 
-  async function salvarRecibo(input: ReciboInput, atual: Recibo | null, novaFoto: Blob | null, itens: ItemCompraRecibo[] = []) {
+  /** Troca os produtos guardados do recibo pelos informados. Devolve um aviso se não foi possível. */
+  async function gravarProdutos(reciboId: string, lista: ProdutoLido[]): Promise<string | null> {
+    const { error: errDel } = await supabase.from('recibo_itens').delete().eq('recibo_id', reciboId)
+    if (errDel) return semTabela(errDel.message)
+    const validos = lista.filter((p) => p.nome.trim())
+    if (validos.length) {
+      const { error: errIns } = await supabase
+        .from('recibo_itens')
+        .insert(validos.map((p) => ({ recibo_id: reciboId, nome: p.nome.trim(), descricao: p.desc || null, total: p.total })))
+      if (errIns) return semTabela(errIns.message)
+    }
+    return null
+  }
+  const semTabela = (m: string) =>
+    /relation .* does not exist|schema cache/i.test(m)
+      ? 'Recibo guardado, mas os itens não: falta rodar supabase/migracao-recibo-itens.sql no Supabase.'
+      : 'Recibo guardado, mas não consegui guardar os itens: ' + m
+
+  async function salvarRecibo(
+    input: ReciboInput,
+    atual: Recibo | null,
+    novaFoto: Blob | null,
+    itens: ItemCompraRecibo[] = [],
+    produtosNovos?: ProdutoLido[],
+  ): Promise<string | null> {
     let foto_path = atual?.foto_path ?? null
     if (novaFoto) {
       const novo = await enviarFoto(novaFoto)
@@ -258,29 +303,77 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
     }
     const comCompra = itens.length > 0 && !atual?.pedido_compra_id
     if (comCompra && !atual) {
+      let novoId: string
       try {
-        await salvarComCompra(input, foto_path, itens)
+        novoId = await salvarComCompra(input, foto_path, itens)
       } catch (e) {
         if (novaFoto && foto_path) void apagarFoto(foto_path)
         throw e
       }
+      const aviso = produtosNovos ? await gravarProdutos(novoId, produtosNovos) : null
       await fetchAll()
       await onEstoqueMudou()
-      return
+      return aviso
     }
     const linha = { ...input, foto_path, updated_at: new Date().toISOString() }
-    const { error: err } = atual
-      ? await supabase.from('recibos').update(linha).eq('id', atual.id)
-      : await supabase.from('recibos').insert(linha)
+    const { data: salvo, error: err } = atual
+      ? await supabase.from('recibos').update(linha).eq('id', atual.id).select('id').single()
+      : await supabase.from('recibos').insert(linha).select('id').single()
     if (err) throw new Error(err.message)
     // Recibo já guardado que agora dá entrada no estoque (ex.: os de dezembro importados).
     if (comCompra && atual) {
       await salvarComCompra(input, foto_path, itens, atual.id)
+      const aviso = produtosNovos ? await gravarProdutos(atual.id, produtosNovos) : null
       await fetchAll()
       await onEstoqueMudou()
-      return
+      return aviso
     }
+    const aviso = produtosNovos ? await gravarProdutos(salvo.id as string, produtosNovos) : null
     await fetchAll()
+    return aviso
+  }
+
+  /**
+   * Lê as fotos dos recibos que ainda não têm itens e guarda o que foi comprado.
+   * Um por vez; para no primeiro erro (por exemplo, cota da IA do dia acabou).
+   */
+  async function lerItensAntigos(
+    accessToken: string,
+    progresso: (feitos: number, total: number) => void,
+    cancelado: () => boolean,
+  ): Promise<{ lidos: number; semItens: number; restantes: number; erro: string | null }> {
+    const comItens = new Set(produtos.map((p) => p.recibo_id))
+    const fila = recibos.filter((r) => r.foto_path && fotos[r.foto_path] && !comItens.has(r.id))
+    const res = { lidos: 0, semItens: 0, restantes: 0, erro: null as string | null }
+    for (let i = 0; i < fila.length; i++) {
+      if (cancelado()) {
+        res.restantes = fila.length - i
+        break
+      }
+      progresso(i, fila.length)
+      const r = fila[i]
+      try {
+        const resp = await fetch(fotos[r.foto_path!])
+        if (!resp.ok) throw new Error('Não consegui abrir a foto guardada.')
+        const blob = await reduzirFoto(await resp.blob())
+        const v = await lerFoto<{ products?: { name: string; desc?: string; total: number | null }[] }>('itens', [blob], accessToken)
+        const lista = (v.products ?? []).map((p) => ({ nome: p.name, desc: p.desc ?? '', total: p.total }))
+        if (lista.length === 0) {
+          res.semItens++
+          continue
+        }
+        const aviso = await gravarProdutos(r.id, lista)
+        if (aviso) throw new Error(aviso)
+        res.lidos++
+      } catch (e) {
+        res.erro = e instanceof Error ? e.message : 'erro'
+        res.restantes = fila.length - i
+        break
+      }
+    }
+    progresso(fila.length, fila.length)
+    await fetchAll()
+    return res
   }
 
   /** Apaga o recibo; se ele gerou uma compra, estorna as entradas e cancela a compra. */
@@ -374,10 +467,12 @@ export function useRecibos(userId: string, onEstoqueMudou: () => Promise<void>) 
     recibos,
     faturamento,
     pedidos,
+    produtos,
     fotos,
     loading,
     error,
     salvarRecibo,
+    lerItensAntigos,
     anexarFotos,
     apagarRecibo,
     lancarFaturamento,

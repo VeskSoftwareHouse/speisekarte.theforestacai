@@ -272,3 +272,19 @@
 .rec__gasto .rec__barra > span:first-child { grid-column: 1; font-weight: 600; font-size: 0.92rem; }
 .rec__gasto .rec__barra > .rec__valor { grid-column: 2; grid-row: 1; font-size: 0.92rem; }
 .rec__gasto .rec__barra > .rec__trilho { grid-column: 1 / -1; grid-row: 2; }
+.rec__gasto-ler-btn { width: 100%; min-height: 42px; margin-bottom: var(--space-3); border: 1px dashed var(--color-primary-light); border-radius: 12px; background: var(--color-bg); font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--color-primary); }
+.rec__gasto-ler { display: grid; gap: 8px; padding: 12px; margin-bottom: var(--space-3); border-radius: 12px; background: var(--color-bg); font-size: 0.88rem; }
+.rec__gasto-ler > span { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.rec__gasto-ler > span svg { animation: rec-gira 0.9s linear infinite; color: var(--color-primary); }
+.rec__gasto-ler i { display: block; height: 6px; border-radius: 99px; background: var(--color-border); overflow: hidden; }
+.rec__gasto-ler i b { display: block; height: 100%; background: var(--color-primary); transition: width 0.3s; }
+.rec__gasto-ler button { justify-self: start; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-primary); padding: 0; }
+@keyframes rec-gira { to { transform: rotate(360deg); } }
+
+/* itens lidos do recibo (alimentam o Gasto por item) */
+.rec-prod { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg); }
+.rec-prod h3 { margin: 0; font-size: 0.98rem; }
+.rec-prod small { color: var(--color-text-muted, #6b6480); font-size: 0.8rem; }
+.rec-prod__linha { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.rec-prod__linha input { min-height: 38px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); font: inherit; font-size: 0.9rem; }
+.rec-prod__linha em { font-style: normal; font-weight: 600; font-size: 0.88rem; }

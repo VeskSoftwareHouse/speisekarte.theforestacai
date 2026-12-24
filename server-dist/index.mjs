@@ -2547,8 +2547,10 @@ import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
 var geminiApiKey2 = process.env.GEMINI_API_KEY;
 var MODEL2 = "gemini-3.6-flash";
 var CATEGORIAS = "comida (Comida e supermercado), restaurante (Restaurante e caf\xE9), material (Material e loja), eletro (Eletrodom\xE9sticos), casa (Casa e contas), transporte (Transporte), saude (Sa\xFAde e farm\xE1cia), roupa (Roupas), outros (Outros)";
+var PRODUTOS = '"products": uma entrada para cada linha de produto comprado, no formato {"name": nome gen\xE9rico do produto em portugu\xEAs, no singular, com inicial mai\xFAscula e sem marca nem tamanho (ex.: Banana, Morango, Mirtilo, Leite, P\xE3o, Queijo, Sab\xE3o), "desc": o texto da linha como est\xE1 impresso, "total": valor pago por essa linha como n\xFAmero}. Reconhe\xE7a alem\xE3o, franc\xEAs e italiano (Bananen = Banana, Erdbeeren = Morango, Heidelbeeren = Mirtilo, Himbeeren = Framboesa, Milch = Leite). N\xE3o inclua linhas de total, subtotal, IVA/MWST, troco, pagamento ou pontos; um desconto sobre um produto reduz o total dessa linha, e desconto geral n\xE3o vira linha.';
 var PROMPTS = {
-  recibo: `Leia este recibo/cupom de compra (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Identifique a loja pelo nome ou logotipo impresso. Escolha a categoria pelos produtos comprados e pelo tipo de loja. Responda s\xF3 com JSON: {"store": nome da loja, "amount": valor total pago como n\xFAmero, "date": "AAAA-MM-DD" ou null, "cat": uma destas chaves: ${CATEGORIAS}}. Se n\xE3o souber um campo, use null.`,
+  itens: `Leia este recibo/cupom de compra (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Responda s\xF3 com JSON: {${PRODUTOS}}. Se n\xE3o conseguir ler, devolva {"products": []}.`,
+  recibo: `Leia este recibo/cupom de compra (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Identifique a loja pelo nome ou logotipo impresso. Escolha a categoria pelos produtos comprados e pelo tipo de loja. Responda s\xF3 com JSON: {"store": nome da loja, "amount": valor total pago como n\xFAmero, "date": "AAAA-MM-DD" ou null, "cat": uma destas chaves: ${CATEGORIAS}, ${PRODUTOS}}. Se n\xE3o souber um campo, use null.`,
   extrato: 'Leia este extrato banc\xE1rio ou de cart\xE3o (pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Liste s\xF3 as sa\xEDdas de dinheiro (compras, pagamentos, d\xE9bitos), n\xE3o os cr\xE9ditos nem saldos. Responda s\xF3 com JSON: {"items":[{"date":"AAAA-MM-DD","desc":nome curto do estabelecimento ou descri\xE7\xE3o,"amount":valor positivo como n\xFAmero}]}.',
   pedido: 'Leia esta foto de um pedido a fornecedor (nota de encomenda, confirma\xE7\xE3o, e-mail, lista ou fatura; pode estar em alem\xE3o, franc\xEAs, italiano, portugu\xEAs ou ingl\xEAs). Identifique o fornecedor pelo nome ou logotipo. Responda s\xF3 com JSON: {"sup": nome do fornecedor, "date": "AAAA-MM-DD" do pedido ou null, "items":[{"qty": quantidade com unidade como texto, "desc": produto}]}. Se n\xE3o souber um campo, use null.'
 };
@@ -2603,6 +2605,14 @@ async function handler10(req, res) {
       return;
     }
     const dados = JSON.parse(texto);
+    if (modo === "recibo" || modo === "itens") {
+      const brutos = Array.isArray(dados?.products) ? dados.products : [];
+      dados.products = brutos.filter((p) => typeof p?.name === "string" && p.name.trim()).slice(0, 120).map((p) => ({
+        name: p.name.trim().slice(0, 60),
+        desc: String(p.desc ?? "").slice(0, 100),
+        total: p.total != null && !isNaN(Number(p.total)) ? Math.round(Number(p.total) * 100) / 100 : null
+      }));
+    }
     if (modo === "recibo") {
       const ids = new Set(insumos.map((i) => i.id));
       const linhas = Array.isArray(dados?.lines) ? dados.lines : [];

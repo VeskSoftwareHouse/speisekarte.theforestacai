@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@shared/supabaseClient'
-import type { Recibo } from './useRecibos'
+import type { Recibo, ReciboProduto } from './useRecibos'
 
 /** Um item comprado (de um recibo que deu entrada no estoque) com o quanto custou. */
 export interface ItemGasto {
@@ -21,19 +21,34 @@ interface Linha {
   insumos: { nome: string; unidade: string } | { nome: string; unidade: string }[] | null
 }
 
+const cap = (n: string) => {
+  const t = n.trim()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
 /**
- * Itens de todos os recibos que viraram compra no estoque. Os recibos só com
- * valor (sem itens confirmados) não aparecem aqui: o painel não sabe o que há neles.
+ * Itens de todos os recibos: os produtos lidos de cada recibo e, para os que
+ * ainda não têm essa leitura mas deram entrada no estoque, os itens da compra.
+ * Recibos sem nenhum dos dois não aparecem: o painel não sabe o que há neles.
  */
-export function useItensRecibos(recibos: Recibo[]) {
+export function useItensRecibos(recibos: Recibo[], produtos: ReciboProduto[]) {
   const [itens, setItens] = useState<ItemGasto[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
+    const porId = new Map(recibos.map((r) => [r.id, r]))
+    const doProduto: ItemGasto[] = []
+    const comProdutos = new Set<string>()
+    for (const p of produtos) {
+      const r = porId.get(p.recibo_id)
+      if (!r) continue
+      comProdutos.add(r.id)
+      doProduto.push({ reciboId: r.id, data: r.data, loja: r.loja, nome: cap(p.nome), unidade: '', quantidade: 1, total: p.total ?? 0 })
+    }
     const porPedido = new Map<string, Recibo>()
-    for (const r of recibos) if (r.pedido_compra_id) porPedido.set(r.pedido_compra_id, r)
+    for (const r of recibos) if (r.pedido_compra_id && !comProdutos.has(r.id)) porPedido.set(r.pedido_compra_id, r)
     if (porPedido.size === 0) {
-      setItens([])
+      setItens(doProduto)
       return
     }
     let vivo = true
@@ -59,19 +74,19 @@ export function useItensRecibos(recibos: Recibo[]) {
           reciboId: r.id,
           data: r.data,
           loja: r.loja,
-          nome: ins.nome,
+          nome: cap(ins.nome),
           unidade: ins.unidade,
           quantidade,
           total: Math.round(quantidade * Number(l.valor_unitario ?? 0) * 100) / 100,
         })
       }
-      setItens(lista)
+      setItens([...doProduto, ...lista])
       setLoading(false)
     })()
     return () => {
       vivo = false
     }
-  }, [recibos])
+  }, [recibos, produtos])
 
   return { itens, loading }
 }

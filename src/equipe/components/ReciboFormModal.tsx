@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Camera, ImagePlus, Loader, Plus, Trash2, X } from 'lucide-react'
-import { lerFoto, reduzirFoto, type InsumoResumo, type ItemCompraRecibo, type Recibo, type ReciboInput } from '../hooks/useRecibos'
+import { lerFoto, reduzirFoto, type InsumoResumo, type ItemCompraRecibo, type ProdutoLido, type Recibo, type ReciboInput } from '../hooks/useRecibos'
 import { CATEGORIAS_RECIBO, ESTOQUE_DESDE, dinheiro, formatarData, normalizar } from './recibosUtil'
 
 interface Props {
@@ -11,10 +11,12 @@ interface Props {
   existentes: Recibo[]
   /** Insumos do estoque: a IA casa as linhas do recibo com eles e o recibo dá entrada. */
   insumos: InsumoResumo[]
+  /** Itens já guardados deste recibo (para conferir e corrigir). */
+  produtosIniciais?: ProdutoLido[]
   inicial?: Partial<ReciboInput>
   dataPadrao: string
   onClose: () => void
-  onSave: (input: ReciboInput, novaFoto: Blob | null, itens: ItemCompraRecibo[]) => Promise<void>
+  onSave: (input: ReciboInput, novaFoto: Blob | null, itens: ItemCompraRecibo[], produtos?: ProdutoLido[]) => Promise<void>
 }
 
 interface LinhaLida {
@@ -42,9 +44,10 @@ interface Leitura {
   date: string | null
   cat: string | null
   lines?: LinhaLida[]
+  products?: { name: string; desc?: string; total: number | null }[]
 }
 
-export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existentes, insumos, inicial, dataPadrao, onClose, onSave }: Props) {
+export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existentes, insumos, produtosIniciais, inicial, dataPadrao, onClose, onSave }: Props) {
   const [loja, setLoja] = useState(recibo?.loja ?? inicial?.loja ?? '')
   const [valor, setValor] = useState(recibo ? String(recibo.valor) : inicial?.valor != null ? String(inicial.valor) : '')
   const [data, setData] = useState(recibo?.data ?? inicial?.data ?? dataPadrao)
@@ -58,6 +61,9 @@ export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existe
   const [duplicidadeAvisada, setDuplicidadeAvisada] = useState<string | null>(null)
   const [itens, setItens] = useState<ItemForm[]>([])
   const [darEntrada, setDarEntrada] = useState(false)
+  const [produtos, setProdutos] = useState<ProdutoLido[]>(() => (produtosIniciais ?? []).map((p) => ({ nome: p.nome, desc: p.desc, total: p.total })))
+  /** Só manda os itens para gravar quando foram lidos de novo ou mexidos aqui. */
+  const [produtosMexidos, setProdutosMexidos] = useState(false)
   const [detectado, setDetectado] = useState(false)
   const proximaChave = useRef(1)
   const jaDeuEntrada = !!recibo?.pedido_compra_id
@@ -130,6 +136,11 @@ export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existe
         setData(d)
         extra = ` Este recibo é de ${new Date(d + 'T00:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })} e será guardado nesse mês.`
       }
+      if (v?.products) {
+        setProdutos(v.products.map((p) => ({ nome: p.name, desc: p.desc ?? '', total: p.total })))
+        setProdutosMexidos(true)
+        if (v.products.length) extra += ` Li ${v.products.length} produto${v.products.length > 1 ? 's' : ''} para o gasto por item.`
+      }
       if (v?.cat && CATEGORIAS_RECIBO.some((c) => c.id === v.cat)) setCategoria(v.cat)
       if (!jaDeuEntrada && v?.lines?.length && (!v.date || v.date >= ESTOQUE_DESDE) && d >= ESTOQUE_DESDE) {
         setItens(
@@ -187,6 +198,7 @@ export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existe
         { loja: loja.trim(), valor: Math.round(v * 100) / 100, data, categoria, observacao: observacao.trim() || null },
         foto,
         lancar,
+        produtosMexidos ? produtos : undefined,
       )
       onClose()
     } catch (err) {
@@ -258,6 +270,38 @@ export default function ReciboFormModal({ recibo, fotoAtual, accessToken, existe
             <span>Observação</span>
             <textarea rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Opcional" />
           </label>
+
+          {produtos.length > 0 && (
+            <section className="rec-prod">
+              <h3>Itens do recibo ({produtos.length})</h3>
+              <small>Usados no “Gasto por item”. Corrija o nome ou tire o que não for produto.</small>
+              {produtos.map((p, i) => (
+                <div key={i} className="rec-prod__linha" title={p.desc || undefined}>
+                  <input
+                    value={p.nome}
+                    aria-label="Nome do item"
+                    onChange={(e) => {
+                      setProdutos(produtos.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))
+                      setProdutosMexidos(true)
+                    }}
+                  />
+                  <em>{p.total != null ? dinheiro(p.total) : '—'}</em>
+                  <button
+                    type="button"
+                    className="rec-compra__x"
+                    aria-label={`Tirar ${p.nome}`}
+                    onClick={() => {
+                      setProdutos(produtos.filter((_, j) => j !== i))
+                      setProdutosMexidos(true)
+                    }}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+              <small>Soma dos itens: {dinheiro(produtos.reduce((a, p) => a + (p.total ?? 0), 0))}</small>
+            </section>
+          )}
 
           {insumos.length > 0 && !jaDeuEntrada && !dentroDoPeriodo && (
             <p className="admin-form__hint">Só recibos de dezembro de 2026 em diante dão entrada no estoque. Este fica só como despesa.</p>

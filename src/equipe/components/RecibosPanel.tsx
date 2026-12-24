@@ -6,6 +6,7 @@ import {
   useRecibos,
   type InsumoResumo,
   type ItemCompraRecibo,
+  type ProdutoLido,
   type PedidoFornecedor,
   type Recibo,
   type ReciboInput,
@@ -53,8 +54,8 @@ const soma = (l: { valor: number }[]) => l.reduce((a, r) => a + r.valor, 0)
 
 export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMudou }: Props) {
   const dados = useRecibos(userId, onEstoqueMudou)
-  const { recibos, faturamento, pedidos, fotos } = dados
-  const { itens: itensGastos } = useItensRecibos(recibos)
+  const { recibos, faturamento, pedidos, fotos, produtos } = dados
+  const { itens: itensGastos } = useItensRecibos(recibos, produtos)
 
   const [aba, setAba] = useState<Aba>('mes')
   const [ym, setYm] = useState(hoje().slice(0, 7))
@@ -63,6 +64,28 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
   const [form, setForm] = useState<{ recibo: Recibo | null; inicial?: Partial<ReciboInput> } | null>(null)
   const [apagar, setApagar] = useState<Recibo | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [lerAntigos, setLerAntigos] = useState(false)
+  const [lendoAntigos, setLendoAntigos] = useState<{ feitos: number; total: number } | null>(null)
+  const parar = useRef(false)
+  const comProdutos = useMemo(() => new Set(produtos.map((p) => p.recibo_id)), [produtos])
+  const semItens = useMemo(() => recibos.filter((r) => r.foto_path && fotos[r.foto_path] && !comProdutos.has(r.id)).length, [recibos, fotos, comProdutos])
+
+  async function rodarLeituraAntiga() {
+    setLerAntigos(false)
+    parar.current = false
+    setLendoAntigos({ feitos: 0, total: semItens })
+    const r = await dados.lerItensAntigos(accessToken, (feitos, total) => setLendoAntigos({ feitos, total }), () => parar.current)
+    setLendoAntigos(null)
+    const partes = [`${r.lidos} recibo${r.lidos === 1 ? '' : 's'} lido${r.lidos === 1 ? '' : 's'}`]
+    if (r.semItens) partes.push(`${r.semItens} sem itens legíveis`)
+    setAviso(
+      r.erro
+        ? `Parei: ${r.erro} ${partes.join(', ')}. Faltam ${r.restantes}; toque de novo mais tarde para continuar.`
+        : r.restantes
+          ? `Leitura pausada. ${partes.join(', ')}. Faltam ${r.restantes}.`
+          : `Pronto: ${partes.join(', ')}.`,
+    )
+  }
 
   const ano = ym.slice(0, 4)
   const anos = useMemo(
@@ -73,10 +96,14 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
 
   const dataPadrao = ym === hoje().slice(0, 7) ? hoje() : ym + '-01'
 
-  async function salvar(input: ReciboInput, novaFoto: Blob | null, itens: ItemCompraRecibo[]) {
-    await dados.salvarRecibo(input, form?.recibo ?? null, novaFoto, itens)
+  async function salvar(input: ReciboInput, novaFoto: Blob | null, itens: ItemCompraRecibo[], produtosNovos?: ProdutoLido[]) {
+    const falha = await dados.salvarRecibo(input, form?.recibo ?? null, novaFoto, itens, produtosNovos)
     setYm(input.data.slice(0, 7))
     setCatFiltro(null)
+    if (falha) {
+      setAviso(falha)
+      return
+    }
     setAviso(itens.length ? `Recibo guardado e ${itens.length} ${itens.length > 1 ? 'itens somados' : 'item somado'} ao estoque.` : 'Recibo guardado.')
   }
 
@@ -120,6 +147,10 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
           <VistaMes
             recibos={recibos}
             itensGastos={itensGastos}
+            semItens={semItens}
+            lendoAntigos={lendoAntigos}
+            onLerAntigos={() => setLerAntigos(true)}
+            onPararLeitura={() => (parar.current = true)}
             doMes={doMes}
             ym={ym}
             setYm={(v) => {
@@ -169,10 +200,20 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
           accessToken={accessToken}
           existentes={recibos}
           insumos={insumos}
+          produtosIniciais={form.recibo ? produtos.filter((p) => p.recibo_id === form.recibo!.id) : []}
           inicial={form.inicial}
           dataPadrao={dataPadrao}
           onClose={() => setForm(null)}
           onSave={salvar}
+        />
+      )}
+      {lerAntigos && (
+        <ConfirmDialog
+          title="Ler os itens dos recibos antigos?"
+          message={`A IA vai olhar a foto de ${semItens} recibo${semItens === 1 ? '' : 's'} e guardar o que foi comprado em cada um, para somar o gasto por item. Leva cerca de ${Math.max(1, Math.round(semItens * 0.15))} min e usa a cota diária da IA (100 leituras por dia): se acabar, ela para e você continua depois. A leitura pode errar; confira os itens abrindo o recibo.`}
+          confirmLabel="Ler agora"
+          onCancel={() => setLerAntigos(false)}
+          onConfirm={rodarLeituraAntiga}
         />
       )}
       {apagar && (
@@ -205,10 +246,14 @@ function Miniatura({ r, fotos }: { r: Recibo; fotos: Record<string, string> }) {
 }
 
 function VistaMes({
-  recibos, itensGastos, doMes, ym, setYm, catFiltro, setCatFiltro, busca, setBusca, fotos, onAbrir, onApagar,
+  recibos, itensGastos, semItens, lendoAntigos, onLerAntigos, onPararLeitura, doMes, ym, setYm, catFiltro, setCatFiltro, busca, setBusca, fotos, onAbrir, onApagar,
 }: {
   recibos: Recibo[]
   itensGastos: ItemGasto[]
+  semItens: number
+  lendoAntigos: { feitos: number; total: number } | null
+  onLerAntigos: () => void
+  onPararLeitura: () => void
   doMes: Recibo[]
   ym: string
   setYm: (v: string) => void
@@ -349,6 +394,10 @@ function VistaMes({
         setSelecionados={setItemSel}
         busca={itemBusca}
         setBusca={setItemBusca}
+        semItens={semItens}
+        lendo={lendoAntigos}
+        onLerAntigos={onLerAntigos}
+        onParar={onPararLeitura}
       />
       </aside>
 

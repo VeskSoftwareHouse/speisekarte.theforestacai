@@ -11,12 +11,23 @@ const CATEGORIAS =
   'eletro (Eletrodomésticos), casa (Casa e contas), transporte (Transporte), saude (Saúde e farmácia), ' +
   'roupa (Roupas), outros (Outros)'
 
+/** Linhas de produto do recibo, com nome genérico para somar o gasto por item (Bananen e Banane bio viram "Banana"). */
+const PRODUTOS =
+  '"products": uma entrada para cada linha de produto comprado, no formato {"name": nome genérico do produto em português, no singular, ' +
+  'com inicial maiúscula e sem marca nem tamanho (ex.: Banana, Morango, Mirtilo, Leite, Pão, Queijo, Sabão), "desc": o texto da linha como está impresso, ' +
+  '"total": valor pago por essa linha como número}. Reconheça alemão, francês e italiano (Bananen = Banana, Erdbeeren = Morango, Heidelbeeren = Mirtilo, ' +
+  'Himbeeren = Framboesa, Milch = Leite). Não inclua linhas de total, subtotal, IVA/MWST, troco, pagamento ou pontos; ' +
+  'um desconto sobre um produto reduz o total dessa linha, e desconto geral não vira linha.'
+
 const PROMPTS: Record<string, string> = {
+  itens:
+    'Leia este recibo/cupom de compra (pode estar em alemão, francês, italiano, português ou inglês). ' +
+    `Responda só com JSON: {${PRODUTOS}}. Se não conseguir ler, devolva {"products": []}.`,
   recibo:
     'Leia este recibo/cupom de compra (pode estar em alemão, francês, italiano, português ou inglês). ' +
     'Identifique a loja pelo nome ou logotipo impresso. Escolha a categoria pelos produtos comprados e pelo tipo de loja. ' +
     'Responda só com JSON: {"store": nome da loja, "amount": valor total pago como número, "date": "AAAA-MM-DD" ou null, ' +
-    `"cat": uma destas chaves: ${CATEGORIAS}}. Se não souber um campo, use null.`,
+    `"cat": uma destas chaves: ${CATEGORIAS}, ${PRODUTOS}}. Se não souber um campo, use null.`,
   extrato:
     'Leia este extrato bancário ou de cartão (pode estar em alemão, francês, italiano, português ou inglês). ' +
     'Liste só as saídas de dinheiro (compras, pagamentos, débitos), não os créditos nem saldos. ' +
@@ -100,6 +111,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return
     }
     const dados = JSON.parse(texto)
+    if (modo === 'recibo' || modo === 'itens') {
+      const brutos = Array.isArray(dados?.products) ? dados.products : []
+      dados.products = brutos
+        .filter((p: { name?: unknown }) => typeof p?.name === 'string' && p.name.trim())
+        .slice(0, 120)
+        .map((p: { name: string; desc?: unknown; total?: unknown }) => ({
+          name: p.name.trim().slice(0, 60),
+          desc: String(p.desc ?? '').slice(0, 100),
+          total: p.total != null && !isNaN(Number(p.total)) ? Math.round(Number(p.total) * 100) / 100 : null,
+        }))
+    }
     if (modo === 'recibo') {
       const ids = new Set(insumos.map((i) => i.id))
       const linhas = Array.isArray(dados?.lines) ? dados.lines : []
