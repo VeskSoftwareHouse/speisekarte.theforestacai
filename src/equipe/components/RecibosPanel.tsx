@@ -14,6 +14,7 @@ import {
 import { useVendasMes } from '../hooks/useVendasMes'
 import { useItensRecibos, type ItemGasto } from '../hooks/useItensRecibos'
 import GastoPorItem, { itensAtivos } from './GastoPorItem'
+import PrevisaoCompras from './PrevisaoCompras'
 import ReciboFormModal from './ReciboFormModal'
 import ConfirmDialog from './ConfirmDialog'
 import {
@@ -32,12 +33,13 @@ import {
 } from './recibosUtil'
 import '../recibos.css'
 
-type Aba = 'mes' | 'arquivo' | 'planilha' | 'pedidos'
+type Aba = 'mes' | 'arquivo' | 'planilha' | 'pedidos' | 'previsao'
 const ABAS: { id: Aba; nome: string }[] = [
   { id: 'mes', nome: 'Mês' },
   { id: 'arquivo', nome: 'Arquivo' },
   { id: 'planilha', nome: 'Planilha' },
   { id: 'pedidos', nome: 'Pedidos' },
+  { id: 'previsao', nome: 'Previsão' },
 ]
 
 interface Props {
@@ -180,6 +182,7 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
             onAbrir={(r) => setForm({ recibo: r })}
           />
         )}
+        {aba === 'previsao' && <PrevisaoCompras itens={itensGastos} />}
         {aba === 'pedidos' && (
           <VistaPedidos
             pedidos={pedidos}
