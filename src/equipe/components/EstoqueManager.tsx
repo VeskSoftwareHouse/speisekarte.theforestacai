@@ -163,7 +163,7 @@ export default function EstoqueManager({ currentUserId, accessToken }: Props) {
   const [insumoForm, setInsumoForm] = useState<'new' | Insumo | null>(null)
   const [compraForm, setCompraForm] = useState<'new' | PedidoCompraWithItens | null>(null)
   const [movimentoForm, setMovimentoForm] = useState(false)
-  const [ajusteEstoque, setAjusteEstoque] = useState<{ focoId: string | null } | null>(null)
+  const [ajusteEstoque, setAjusteEstoque] = useState<{ focoId: string } | null>(null)
   const [inventarioForm, setInventarioForm] = useState(false)
   const [perdaForm, setPerdaForm] = useState(false)
   const [impostoForm, setImpostoForm] = useState<'new' | Imposto | null>(null)

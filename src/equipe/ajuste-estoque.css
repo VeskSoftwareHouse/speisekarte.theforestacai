@@ -19,3 +19,9 @@
 .visao-geral__insumo-card { cursor: pointer; }
 .visao-geral__insumo-card:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 @media (max-width: 480px) { .ajuste__linha { grid-template-columns: minmax(0, 1fr) 112px 44px; } }
+.visao-geral__insumo-card { cursor: default; }
+.visao-geral__insumo-card__nome { padding-inline-end: 26px; }
+.visao-geral__insumo-card__ajustar { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-primary) 9%, transparent); color: var(--color-primary); opacity: 0.55; transition: opacity 0.15s, background 0.15s, transform 0.15s; }
+.visao-geral__insumo-card:hover .visao-geral__insumo-card__ajustar, .visao-geral__insumo-card__ajustar:focus-visible { opacity: 1; background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.visao-geral__insumo-card__ajustar:active { transform: scale(0.92); }
+@media (hover: none) { .visao-geral__insumo-card__ajustar { opacity: 0.85; } }

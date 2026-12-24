@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import type { Imposto, Insumo, MovimentacaoEstoque, PedidoCompraWithItens, Perda } from '@shared/types'
 import { MOTIVO_PERDA_LABEL, MOVIMENTACAO_TIPO_LABEL } from '@shared/types'
 import { formatCHF } from '@shared/format'
@@ -29,8 +29,8 @@ interface Props {
   perdas: Perda[]
   pedidosCompra: PedidoCompraWithItens[]
   impostos: Imposto[]
-  /** Abre o ajuste manual do estoque (opcionalmente já em um insumo). */
-  onAjustar: (focoId: string | null) => void
+  /** Abre o ajuste manual do estoque de um insumo. */
+  onAjustar: (insumoId: string) => void
 }
 
 /**
@@ -79,14 +79,7 @@ export default function VisaoGeralPanel({ insumos, saldoPorInsumo, movimentos, p
       </div>
 
       <section className="visao-geral__insumos">
-        <div className="visao-geral__insumos-cab">
-          <h2 className="visao-geral__insumos-title">Estoque por insumo</h2>
-          {insumos.some((i) => i.ativo) && (
-            <button className="btn btn-outline" onClick={() => onAjustar(null)}>
-              <SlidersHorizontal size={16} /> Atualizar estoque
-            </button>
-          )}
-        </div>
+        <h2 className="visao-geral__insumos-title">Estoque por insumo</h2>
         {insumos.length === 0 ? (
           <p className="admin-panel__empty">Nenhum insumo cadastrado ainda.</p>
         ) : (
@@ -101,12 +94,15 @@ export default function VisaoGeralPanel({ insumos, saldoPorInsumo, movimentos, p
                   <div
                     key={i.id}
                     className={`visao-geral__insumo-card ${baixo ? 'visao-geral__insumo-card--warn' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    title="Toque para informar quanto tem"
-                    onClick={() => onAjustar(i.id)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onAjustar(i.id))}
                   >
+                    <button
+                      className="visao-geral__insumo-card__ajustar"
+                      onClick={() => onAjustar(i.id)}
+                      aria-label={`Atualizar estoque de ${i.nome}`}
+                      title="Atualizar estoque"
+                    >
+                      <PenLine size={14} strokeWidth={2.2} />
+                    </button>
                     {pctCheio != null && (
                       <div
                         className="visao-geral__insumo-card__gauge"

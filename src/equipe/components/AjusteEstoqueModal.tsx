@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { Insumo } from '@shared/types'
 import { UNIDADE_LABEL } from '@shared/unidadeLabel'
 import { formatQuantidade } from '@shared/formatQuantidade'
-import { normalizar } from './recibosUtil'
 import '../ajuste-estoque.css'
 
 export interface AjusteEstoque {
@@ -16,8 +15,8 @@ export interface AjusteEstoque {
 interface Props {
   insumos: Insumo[]
   saldoPorInsumo: Record<string, number>
-  /** Insumo que abriu o ajuste (clique no card): aparece primeiro, com o campo em foco. */
-  focoId: string | null
+  /** Insumo do card que abriu o ajuste: só ele aparece. */
+  focoId: string
   onClose: () => void
   onSave: (ajustes: AjusteEstoque[]) => Promise<void>
 }
@@ -34,7 +33,6 @@ const lerNumero = (t: string) => {
  */
 export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, onClose, onSave }: Props) {
   const [valores, setValores] = useState<Record<string, string>>({})
-  const [busca, setBusca] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const foco = useRef<HTMLInputElement>(null)
@@ -44,11 +42,8 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
     foco.current?.select()
   }, [])
 
-  const ativos = insumos
-    .filter((i) => i.ativo)
-    .sort((a, b) => (a.id === focoId ? -1 : b.id === focoId ? 1 : 0))
-  const q = normalizar(busca.trim())
-  const lista = q ? ativos.filter((i) => normalizar(i.nome).includes(q)) : ativos
+  const ativos = insumos.filter((i) => i.id === focoId)
+  const lista = ativos
 
   const mudancas: AjusteEstoque[] = []
   for (const i of ativos) {
@@ -83,21 +78,17 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
     <div className="admin-modal-overlay" onClick={onClose}>
       <div className="admin-modal admin-modal--sm" onClick={(e) => e.stopPropagation()}>
         <header className="admin-modal__header">
-          <h2>Atualizar estoque</h2>
+          <h2>Atualizar {ativos[0]?.nome ?? 'estoque'}</h2>
           <button className="admin-modal__close" onClick={onClose} aria-label="Fechar">
             <X size={20} strokeWidth={2} />
           </button>
         </header>
 
         <form className="admin-form ajuste" onSubmit={salvar}>
-          <p className="admin-form__hint">Informe quanto você tem de cada insumo agora. Só os que você mudar são ajustados, e a diferença fica registrada nas movimentações.</p>
-          <label className="ajuste__busca">
-            <Search size={16} aria-hidden />
-            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar insumo" aria-label="Buscar insumo" />
-          </label>
+          <p className="admin-form__hint">Informe quanto você tem agora. A diferença para o sistema fica registrada nas movimentações.</p>
 
           <div className="ajuste__lista">
-            {lista.map((i, idx) => {
+            {lista.map((i) => {
               const atual = saldoPorInsumo[i.id] ?? 0
               const txt = valores[i.id] ?? ''
               const n = txt === '' ? null : lerNumero(txt)
@@ -112,7 +103,7 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
                   </div>
                   <label className="ajuste__campo">
                     <input
-                      ref={(focoId ? i.id === focoId : idx === 0) ? foco : undefined}
+                      ref={foco}
                       type="text"
                       inputMode="decimal"
                       placeholder={formatQuantidade(atual)}
@@ -126,14 +117,13 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
                 </div>
               )
             })}
-            {lista.length === 0 && <p className="admin-panel__empty">Nenhum insumo com esse nome.</p>}
           </div>
 
           {erro && <p className="equipe-app__error" role="alert">{erro}</p>}
           <div className="admin-form__actions">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button>
             <button type="submit" className="btn btn-primary" disabled={salvando}>
-              {mudancas.length ? `Salvar ${mudancas.length} ajuste${mudancas.length > 1 ? 's' : ''}` : 'Salvar'}
+              Salvar
             </button>
           </div>
         </form>
