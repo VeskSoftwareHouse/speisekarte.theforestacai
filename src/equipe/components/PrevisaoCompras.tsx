@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ItemGasto } from '../hooks/useItensRecibos'
+import type { InsumoResumo } from '../hooks/useRecibos'
 import { dinheiro, formatarData, hoje as hojeStr, lerData } from './recibosUtil'
 
 export interface Previsao {
@@ -15,6 +16,42 @@ export interface Previsao {
   /** Passou muito da data prevista: talvez tenha parado de comprar. */
   parou: boolean
   gastoMedio: number
+}
+
+/** Minúsculas, sem acento e cada palavra no singular (morangos = morango). */
+const raiz = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
+    .join(' ')
+
+/**
+ * Descobre de qual insumo da loja é um item de recibo: mesmo nome (singular ou
+ * plural) ou nome do item que contém o nome inteiro do insumo ("Banana prata"
+ * é a Banana). Nunca o contrário: "Leite" não vira "Leite em pó". Em caso de
+ * mais de um, vale o insumo de nome mais longo.
+ */
+export function insumoDoItem(nomeItem: string, insumos: InsumoResumo[]): InsumoResumo | null {
+  const item = raiz(nomeItem)
+  if (!item) return null
+  let melhor: InsumoResumo | null = null
+  let tam = 0
+  for (const i of insumos) {
+    const r = raiz(i.nome)
+    if (!r) continue
+    const casa = item === r || ` ${item} `.includes(` ${r} `)
+    if (casa && r.length > tam) {
+      melhor = i
+      tam = r.length
+    }
+  }
+  return melhor
 }
 
 const DIA = 86_400_000
@@ -90,9 +127,18 @@ const quando = (p: Previsao) =>
 
 const CONFIANCA = { alta: 'Padrão firme', media: 'Padrão razoável', baixa: 'Poucos dados' } as const
 
-export default function PrevisaoCompras({ itens, hoje = hojeStr() }: { itens: ItemGasto[]; hoje?: string }) {
+export default function PrevisaoCompras({ itens, insumos, hoje = hojeStr() }: { itens: ItemGasto[]; insumos: InsumoResumo[]; hoje?: string }) {
   const [busca, setBusca] = useState('')
-  const { previsoes, semPadrao } = useMemo(() => preverCompras(itens, hoje), [itens, hoje])
+  // Só o que é insumo da loja; cada item vira o nome do insumo cadastrado.
+  const dosInsumos = useMemo(() => {
+    const out: ItemGasto[] = []
+    for (const i of itens) {
+      const ins = insumoDoItem(i.nome, insumos)
+      if (ins) out.push({ ...i, nome: ins.nome })
+    }
+    return out
+  }, [itens, insumos])
+  const { previsoes, semPadrao } = useMemo(() => preverCompras(dosInsumos, hoje), [dosInsumos, hoje])
 
   const q = busca.trim().toLowerCase()
   const ativos = previsoes.filter((p) => !p.parou && (!q || p.nome.toLowerCase().includes(q)))
@@ -100,7 +146,13 @@ export default function PrevisaoCompras({ itens, hoje = hojeStr() }: { itens: It
   const urgentes = previsoes.filter((p) => !p.parou && p.dias <= 7)
 
   if (previsoes.length === 0 && semPadrao.length === 0) {
-    return <p className="rec__vazio">Ainda não há itens lidos nos recibos. Quando houver compras de um mesmo item em dias diferentes, a previsão aparece aqui.</p>
+    return (
+      <p className="rec__vazio">
+        {insumos.length === 0
+          ? 'Cadastre os insumos da loja no Estoque: a previsão só considera o que é insumo.'
+          : 'Ainda não há compras de insumos nos recibos. Quando um insumo (banana, morango…) for comprado em dias diferentes, a previsão aparece aqui.'}
+      </p>
+    )
   }
 
   return (
@@ -162,7 +214,7 @@ export default function PrevisaoCompras({ itens, hoje = hojeStr() }: { itens: It
         </details>
       )}
       <p className="rec__gasto-nota">
-        A previsão usa a data dos recibos e o intervalo típico entre as últimas compras de cada item. Quanto mais recibos, mais certa ela fica. O ponto à direita mostra a confiança: verde firme, amarelo razoável, cinza poucos dados.
+        A previsão vale só para os insumos cadastrados no estoque e usa a data dos recibos e o intervalo típico entre as últimas compras de cada item. Quanto mais recibos, mais certa ela fica. O ponto à direita mostra a confiança: verde firme, amarelo razoável, cinza poucos dados.
       </p>
     </div>
   )

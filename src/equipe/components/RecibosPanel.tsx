@@ -182,7 +182,7 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
             onAbrir={(r) => setForm({ recibo: r })}
           />
         )}
-        {aba === 'previsao' && <PrevisaoCompras itens={itensGastos} />}
+        {aba === 'previsao' && <PrevisaoCompras itens={itensGastos} insumos={insumos} />}
         {aba === 'pedidos' && (
           <VistaPedidos
             pedidos={pedidos}
