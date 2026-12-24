@@ -1,0 +1,21 @@
+/* Atualizar estoque na mão (Visão Geral) */
+.ajuste__busca { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); border: 1px solid transparent; }
+.ajuste__busca:focus-within { background: var(--color-surface); border-color: var(--color-primary-light); }
+.ajuste__busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; outline: none; }
+.ajuste__lista { display: grid; max-height: 50vh; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.ajuste__linha { display: grid; grid-template-columns: minmax(0, 1fr) 128px 56px; gap: 10px; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--color-border); }
+.ajuste__linha.mudou { background: color-mix(in srgb, var(--color-primary) 6%, transparent); border-radius: 10px; }
+.ajuste__nome { display: grid; min-width: 0; }
+.ajuste__nome b { font-size: 0.95rem; overflow-wrap: anywhere; }
+.ajuste__nome small { color: var(--color-text-muted, #6b6480); font-size: 0.8rem; }
+.ajuste__campo { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.ajuste__campo:focus-within { border-color: var(--color-primary-light); }
+.ajuste__campo input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; font: inherit; font-weight: 600; text-align: end; outline: none; }
+.ajuste__campo em { font-style: normal; font-size: 0.8rem; color: var(--color-text-muted, #6b6480); }
+.ajuste__dif { font-size: 0.82rem; font-weight: 700; text-align: end; }
+.ajuste__dif.mais { color: var(--color-success); }
+.ajuste__dif.menos { color: var(--color-danger); }
+.visao-geral__insumos-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.visao-geral__insumo-card { cursor: pointer; }
+.visao-geral__insumo-card:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+@media (max-width: 480px) { .ajuste__linha { grid-template-columns: minmax(0, 1fr) 112px 44px; } }

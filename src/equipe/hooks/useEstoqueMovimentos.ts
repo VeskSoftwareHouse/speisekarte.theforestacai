@@ -72,6 +72,28 @@ export function useEstoqueMovimentos(currentUserId: string) {
   }
 
   /**
+   * Acerta o estoque com a contagem real: para cada insumo lança a diferença
+   * entre o que você informou e o saldo do sistema (entrada ou saída de ajuste).
+   */
+  async function ajustarEstoque(ajustes: { insumo_id: string; novoSaldo: number; saldoAnterior: number }[]) {
+    const linhas = ajustes
+      .map((a) => ({ ...a, dif: Math.round((a.novoSaldo - a.saldoAnterior) * 1000) / 1000 }))
+      .filter((a) => a.dif !== 0)
+      .map((a) => ({
+        insumo_id: a.insumo_id,
+        quantidade: a.dif,
+        tipo: (a.dif > 0 ? 'entrada_ajuste_inventario' : 'saida_ajuste_inventario') as MovimentacaoTipo,
+        origem_tipo: 'ajuste_manual',
+        observacoes: `Ajuste manual: estava ${a.saldoAnterior}, contado ${a.novoSaldo}`,
+        criado_por: currentUserId,
+      }))
+    if (linhas.length === 0) return
+    const { error: err } = await supabase.from('movimentacoes_estoque').insert(linhas)
+    if (err) throw new Error(err.message)
+    await fetchAll()
+  }
+
+  /**
    * Apaga uma movimentação (o saldo é a soma de todas, então ele se corrige
    * sozinho). Sem a policy de delete o banco ignora o pedido sem erro, por isso
    * confere se alguma linha foi mesmo removida.
@@ -83,5 +105,5 @@ export function useEstoqueMovimentos(currentUserId: string) {
     await fetchAll()
   }
 
-  return { movimentos, saldoPorInsumo, loading, error, lancarMovimentoManual, apagarMovimento, reload: fetchAll }
+  return { movimentos, saldoPorInsumo, loading, error, lancarMovimentoManual, ajustarEstoque, apagarMovimento, reload: fetchAll }
 }

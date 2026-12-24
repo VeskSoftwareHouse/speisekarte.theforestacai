@@ -41,6 +41,7 @@ import PerdaFormModal from './PerdaFormModal'
 import FechamentoPanel from './FechamentoPanel'
 import FechamentoPreviewModal from './FechamentoPreviewModal'
 import VisaoGeralPanel from './VisaoGeralPanel'
+import AjusteEstoqueModal from './AjusteEstoqueModal'
 import RecibosPanel from './RecibosPanel'
 import ImpostoPanel from './ImpostoPanel'
 import ImpostoFormModal from './ImpostoFormModal'
@@ -123,6 +124,7 @@ export default function EstoqueManager({ currentUserId, accessToken }: Props) {
     loading: movimentosLoading,
     error: movimentosError,
     lancarMovimentoManual,
+    ajustarEstoque,
     apagarMovimento,
     reload: reloadMovimentos,
   } = useEstoqueMovimentos(currentUserId)
@@ -161,6 +163,7 @@ export default function EstoqueManager({ currentUserId, accessToken }: Props) {
   const [insumoForm, setInsumoForm] = useState<'new' | Insumo | null>(null)
   const [compraForm, setCompraForm] = useState<'new' | PedidoCompraWithItens | null>(null)
   const [movimentoForm, setMovimentoForm] = useState(false)
+  const [ajusteEstoque, setAjusteEstoque] = useState<{ focoId: string | null } | null>(null)
   const [inventarioForm, setInventarioForm] = useState(false)
   const [perdaForm, setPerdaForm] = useState(false)
   const [impostoForm, setImpostoForm] = useState<'new' | Imposto | null>(null)
@@ -328,6 +331,7 @@ export default function EstoqueManager({ currentUserId, accessToken }: Props) {
           perdas={perdas}
           pedidosCompra={pedidos}
           impostos={impostos}
+          onAjustar={(focoId) => setAjusteEstoque({ focoId })}
         />
       )}
 
@@ -480,6 +484,16 @@ export default function EstoqueManager({ currentUserId, accessToken }: Props) {
             }
             else await updatePedido(compraForm.id, input, itens)
           }}
+        />
+      )}
+
+      {ajusteEstoque && (
+        <AjusteEstoqueModal
+          insumos={insumos}
+          saldoPorInsumo={saldoPorInsumo}
+          focoId={ajusteEstoque.focoId}
+          onClose={() => setAjusteEstoque(null)}
+          onSave={ajustarEstoque}
         />
       )}
 
