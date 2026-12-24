@@ -246,3 +246,29 @@
 /* mensagem de status do recibo, com o ícone girando enquanto a IA lê a foto */
 .rec-msg { display: flex; align-items: center; gap: 8px; }
 .rec-msg svg { flex: 0 0 auto; color: var(--color-primary); }
+
+/* gasto por item: soma o que foi comprado de cada insumo (e de vários juntos) */
+.rec__lateral { position: static; }
+.rec__gasto { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.rec__gasto-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--space-3); }
+.rec__gasto-cab .rec__sec { margin: 0; }
+.rec__gasto-per { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--color-bg); }
+.rec__gasto-per button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted, #6b6480); }
+.rec__gasto-per button.on { background: var(--color-primary); color: #fff; }
+.rec__gasto-busca { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-bottom: var(--space-3); border-radius: 12px; background: var(--color-bg); border: 1px solid transparent; }
+.rec__gasto-busca:focus-within { background: var(--color-surface); border-color: var(--color-primary-light); }
+.rec__gasto-busca svg { flex: 0 0 auto; color: var(--color-text-muted, #6b6480); }
+.rec__gasto-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 0.92rem; outline: none; }
+.rec__gasto-total { position: relative; display: grid; gap: 2px; padding: 12px 14px; margin-bottom: var(--space-3); border-radius: 14px; color: #fff; background: linear-gradient(160deg, #4a22a8, #2c1263); }
+.rec__gasto-total small { opacity: 0.8; font-size: 0.8rem; padding-inline-end: 64px; }
+.rec__gasto-total b { font-size: 1.5rem; line-height: 1.15; }
+.rec__gasto-total span { font-size: 0.82rem; opacity: 0.8; }
+.rec__gasto-limpar { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; font: inherit; font-size: 0.78rem; font-weight: 600; }
+.rec__gasto-lista { display: grid; }
+.rec__gasto .rec__barra small { margin-inline-start: 4px; color: var(--color-text-muted, #6b6480); font-weight: 500; }
+.rec__gasto-mais { margin: 6px 0 0; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 0.86rem; font-weight: 600; color: var(--color-primary); }
+.rec__gasto-nota { margin: var(--space-3) 0 0; font-size: 0.78rem; color: var(--color-text-muted, #6b6480); }
+.rec__gasto .rec__barra { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 8px 10px; }
+.rec__gasto .rec__barra > span:first-child { grid-column: 1; font-weight: 600; font-size: 0.92rem; }
+.rec__gasto .rec__barra > .rec__valor { grid-column: 2; grid-row: 1; font-size: 0.92rem; }
+.rec__gasto .rec__barra > .rec__trilho { grid-column: 1 / -1; grid-row: 2; }

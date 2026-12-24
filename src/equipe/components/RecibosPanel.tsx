@@ -11,6 +11,8 @@ import {
   type ReciboInput,
 } from '../hooks/useRecibos'
 import { useVendasMes } from '../hooks/useVendasMes'
+import { useItensRecibos, type ItemGasto } from '../hooks/useItensRecibos'
+import GastoPorItem, { itensAtivos } from './GastoPorItem'
 import ReciboFormModal from './ReciboFormModal'
 import ConfirmDialog from './ConfirmDialog'
 import {
@@ -52,6 +54,7 @@ const soma = (l: { valor: number }[]) => l.reduce((a, r) => a + r.valor, 0)
 export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMudou }: Props) {
   const dados = useRecibos(userId, onEstoqueMudou)
   const { recibos, faturamento, pedidos, fotos } = dados
+  const { itens: itensGastos } = useItensRecibos(recibos)
 
   const [aba, setAba] = useState<Aba>('mes')
   const [ym, setYm] = useState(hoje().slice(0, 7))
@@ -116,6 +119,7 @@ export default function RecibosPanel({ accessToken, userId, insumos, onEstoqueMu
         {aba === 'mes' && (
           <VistaMes
             recibos={recibos}
+            itensGastos={itensGastos}
             doMes={doMes}
             ym={ym}
             setYm={(v) => {
@@ -201,9 +205,10 @@ function Miniatura({ r, fotos }: { r: Recibo; fotos: Record<string, string> }) {
 }
 
 function VistaMes({
-  recibos, doMes, ym, setYm, catFiltro, setCatFiltro, busca, setBusca, fotos, onAbrir, onApagar,
+  recibos, itensGastos, doMes, ym, setYm, catFiltro, setCatFiltro, busca, setBusca, fotos, onAbrir, onApagar,
 }: {
   recibos: Recibo[]
+  itensGastos: ItemGasto[]
   doMes: Recibo[]
   ym: string
   setYm: (v: string) => void
@@ -216,6 +221,16 @@ function VistaMes({
   onApagar: (r: Recibo) => void
 }) {
   const ano = ym.slice(0, 4)
+  const [periodoItem, setPeriodoItem] = useState<'mes' | 'ano'>('mes')
+  const [itemSel, setItemSel] = useState<string[]>([])
+  const [itemBusca, setItemBusca] = useState('')
+  const itensPeriodo = useMemo(
+    () => itensGastos.filter((i) => i.data.startsWith(periodoItem === 'mes' ? ym : ano)),
+    [itensGastos, periodoItem, ym, ano],
+  )
+  const ativosItem = useMemo(() => itensAtivos(itensPeriodo, itemSel, itemBusca), [itensPeriodo, itemSel, itemBusca])
+  const idsItem = useMemo(() => new Set(ativosItem.map((i) => i.reciboId)), [ativosItem])
+  const filtrandoItem = ativosItem.length > 0
   const totais = Array.from({ length: 12 }, (_, i) =>
     soma(recibos.filter((r) => r.data.startsWith(`${ano}-${pad(i + 1)}`))),
   )
@@ -244,9 +259,10 @@ function VistaMes({
   const maiorCompra = doMes.reduce<Recibo | null>((a, r) => (!a || r.valor > a.valor ? r : a), null)
 
   const q = busca.trim().toLowerCase()
-  const lista = (q ? recibos : doMes)
+  const lista = (q ? recibos : filtrandoItem && periodoItem === 'ano' ? recibos.filter((r) => r.data.startsWith(ano)) : doMes)
     .filter(
       (r) =>
+        (!filtrandoItem || idsItem.has(r.id)) &&
         (!catFiltro || categoriaDe(r.categoria).id === catFiltro) &&
         (!q || `${r.loja} ${r.observacao ?? ''} ${categoriaDe(r.categoria).nome}`.toLowerCase().includes(q)),
     )
@@ -324,10 +340,20 @@ function VistaMes({
           </button>
         ))
       )}
+      <GastoPorItem
+        itens={itensPeriodo}
+        periodo={periodoItem}
+        setPeriodo={setPeriodoItem}
+        rotuloPeriodo={periodoItem === 'mes' ? nomeDoMes(ym).toLowerCase() : ano}
+        selecionados={itemSel}
+        setSelecionados={setItemSel}
+        busca={itemBusca}
+        setBusca={setItemBusca}
+      />
       </aside>
 
       <div className="rec__lista">
-      <h3 className="rec__sec">{q ? 'Busca em todos os meses' : catFiltro ? `${categoriaDe(catFiltro).nome} do mês` : 'Recibos do mês'}</h3>
+      <h3 className="rec__sec">{q ? 'Busca em todos os meses' : filtrandoItem ? 'Recibos com os itens escolhidos' : catFiltro ? `${categoriaDe(catFiltro).nome} do mês` : 'Recibos do mês'}</h3>
       <input className="rec__busca" type="search" placeholder="Buscar em todos os meses" aria-label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} />
       {lista.length === 0 && (
         <p className="rec__vazio">{catFiltro || q ? 'Nada encontrado com esse filtro.' : 'Toque em “Novo recibo” para guardar o primeiro deste mês.'}</p>
