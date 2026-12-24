@@ -1,20 +1,21 @@
-/* Atualizar estoque na mão (Visão Geral) */
-.ajuste__busca { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); border: 1px solid transparent; }
-.ajuste__busca:focus-within { background: var(--color-surface); border-color: var(--color-primary-light); }
-.ajuste__busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; outline: none; }
-.ajuste__lista { display: grid; max-height: 50vh; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
-.ajuste__linha { display: grid; grid-template-columns: minmax(0, 1fr) 128px 56px; gap: 10px; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--color-border); }
-.ajuste__linha.mudou { background: color-mix(in srgb, var(--color-primary) 6%, transparent); border-radius: 10px; }
-.ajuste__nome { display: grid; min-width: 0; }
-.ajuste__nome b { font-size: 0.95rem; overflow-wrap: anywhere; }
-.ajuste__nome small { color: var(--color-text-muted, #6b6480); font-size: 0.8rem; }
-.ajuste__campo { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
-.ajuste__campo:focus-within { border-color: var(--color-primary-light); }
-.ajuste__campo input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; font: inherit; font-weight: 600; text-align: end; outline: none; }
-.ajuste__campo em { font-style: normal; font-size: 0.8rem; color: var(--color-text-muted, #6b6480); }
-.ajuste__dif { font-size: 0.82rem; font-weight: 700; text-align: end; }
-.ajuste__dif.mais { color: var(--color-success); }
-.ajuste__dif.menos { color: var(--color-danger); }
+/* Atualizar estoque de um insumo (Visão Geral). Usa a régua do .compra-form (campos 12px, botões 42px). */
+.compra-form.ajuste-modal { max-width: 440px; }
+.ajuste-modal .aj-insumo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--cf-raio); background: var(--color-bg); }
+.ajuste-modal .aj-insumo b { font-size: 1.05rem; }
+.ajuste-modal .aj-insumo span { font-size: 0.88rem; color: var(--color-text-muted, #6b6480); }
+.ajuste-modal .aj-insumo strong { color: var(--color-ink, inherit); font-variant-numeric: tabular-nums; }
+.ajuste-modal .aj-campo { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 18px; border: 1.5px solid var(--color-border); border-radius: var(--cf-raio); background: var(--color-surface); transition: border-color 0.15s, box-shadow 0.15s; }
+.ajuste-modal .aj-campo:focus-within { border-color: var(--color-primary-light, var(--color-primary)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.ajuste-modal .aj-campo input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none; font: inherit; font-size: 1.7rem; font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
+.ajuste-modal .aj-campo input::placeholder { color: var(--color-text-muted, #9a93ad); opacity: 0.5; }
+.ajuste-modal .aj-campo em { font-style: normal; font-weight: 600; color: var(--color-text-muted, #6b6480); min-width: 1.6em; }
+.ajuste-modal .aj-dif { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--cf-raio); background: var(--color-bg); color: var(--color-text-muted, #6b6480); font-size: 0.9rem; font-weight: 600; }
+.ajuste-modal .aj-dif strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.ajuste-modal .aj-dif.mais { background: color-mix(in srgb, var(--color-success) 12%, transparent); color: var(--color-success); }
+.ajuste-modal .aj-dif.menos { background: color-mix(in srgb, var(--color-danger) 10%, transparent); color: var(--color-danger); }
+.ajuste-modal .aj-nota { margin: 0; font-size: 0.8rem; color: var(--color-text-muted, #6b6480); }
+.ajuste-modal .cf-btn--principal:disabled { opacity: 0.5; box-shadow: none; }
+
 .visao-geral__insumos-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .visao-geral__insumo-card { cursor: pointer; }
 .visao-geral__insumo-card:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }

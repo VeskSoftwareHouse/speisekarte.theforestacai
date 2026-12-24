@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import type { Insumo } from '@shared/types'
 import { UNIDADE_LABEL } from '@shared/unidadeLabel'
 import { formatQuantidade } from '@shared/formatQuantidade'
+import '../compra-form.css'
 import '../ajuste-estoque.css'
 
 export interface AjusteEstoque {
@@ -43,7 +44,6 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
   }, [])
 
   const ativos = insumos.filter((i) => i.id === focoId)
-  const lista = ativos
 
   const mudancas: AjusteEstoque[] = []
   for (const i of ativos) {
@@ -74,56 +74,67 @@ export default function AjusteEstoqueModal({ insumos, saldoPorInsumo, focoId, on
     }
   }
 
+  const insumo = ativos[0]
+  const atual = insumo ? (saldoPorInsumo[insumo.id] ?? 0) : 0
+  const un = insumo ? UNIDADE_LABEL[insumo.unidade] : ''
+  const txt = insumo ? (valores[insumo.id] ?? '') : ''
+  const n = txt === '' ? null : lerNumero(txt)
+  const dif = n != null ? Math.round((n - atual) * 1000) / 1000 : null
+
   return (
     <div className="admin-modal-overlay" onClick={onClose}>
-      <div className="admin-modal admin-modal--sm" onClick={(e) => e.stopPropagation()}>
+      <div className="admin-modal compra-form ajuste-modal" onClick={(e) => e.stopPropagation()}>
         <header className="admin-modal__header">
-          <h2>Atualizar {ativos[0]?.nome ?? 'estoque'}</h2>
+          <h2>Atualizar estoque</h2>
           <button className="admin-modal__close" onClick={onClose} aria-label="Fechar">
             <X size={20} strokeWidth={2} />
           </button>
         </header>
 
-        <form className="admin-form ajuste" onSubmit={salvar}>
-          <p className="admin-form__hint">Informe quanto você tem agora. A diferença para o sistema fica registrada nas movimentações.</p>
+        <form className="admin-form" onSubmit={salvar}>
+          {insumo && (
+            <>
+              <div className="aj-insumo">
+                <b>{insumo.nome}</b>
+                <span>
+                  No sistema: <strong>{formatQuantidade(atual)} {un}</strong>
+                </span>
+              </div>
 
-          <div className="ajuste__lista">
-            {lista.map((i) => {
-              const atual = saldoPorInsumo[i.id] ?? 0
-              const txt = valores[i.id] ?? ''
-              const n = txt === '' ? null : lerNumero(txt)
-              const dif = n != null ? Math.round((n - atual) * 1000) / 1000 : null
-              return (
-                <div key={i.id} className={`ajuste__linha${dif ? ' mudou' : ''}`}>
-                  <div className="ajuste__nome">
-                    <b>{i.nome}</b>
-                    <small>
-                      Sistema: {formatQuantidade(atual)} {UNIDADE_LABEL[i.unidade]}
-                    </small>
-                  </div>
-                  <label className="ajuste__campo">
-                    <input
-                      ref={foco}
-                      type="text"
-                      inputMode="decimal"
-                      placeholder={formatQuantidade(atual)}
-                      value={txt}
-                      onChange={(e) => setValores({ ...valores, [i.id]: e.target.value })}
-                      aria-label={`Quanto tem de ${i.nome}`}
-                    />
-                    <em>{UNIDADE_LABEL[i.unidade]}</em>
-                  </label>
-                  {dif ? <span className={`ajuste__dif ${dif > 0 ? 'mais' : 'menos'}`}>{dif > 0 ? '+' : ''}{formatQuantidade(dif)}</span> : <span />}
-                </div>
-              )
-            })}
-          </div>
+              <label className="cf-secao">
+                <span className="cf-rotulo">Quanto você tem agora</span>
+                <span className="aj-campo">
+                  <input
+                    ref={foco}
+                    type="text"
+                    inputMode="decimal"
+                    placeholder={formatQuantidade(atual)}
+                    value={txt}
+                    onChange={(e) => setValores({ ...valores, [insumo.id]: e.target.value })}
+                    aria-label={`Quanto tem de ${insumo.nome}`}
+                  />
+                  <em>{un}</em>
+                </span>
+              </label>
+
+              <div className={`aj-dif${dif ? (dif > 0 ? ' mais' : ' menos') : ''}`} aria-live="polite">
+                <span>{dif ? 'Será lançado um ajuste de' : 'Digite o valor para ver a diferença'}</span>
+                {dif ? (
+                  <strong>
+                    {dif > 0 ? '+' : ''}
+                    {formatQuantidade(dif)} {un}
+                  </strong>
+                ) : null}
+              </div>
+              <p className="aj-nota">A diferença fica registrada nas movimentações, e você pode apagá-la se errar.</p>
+            </>
+          )}
 
           {erro && <p className="equipe-app__error" role="alert">{erro}</p>}
-          <div className="admin-form__actions">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button>
-            <button type="submit" className="btn btn-primary" disabled={salvando}>
-              Salvar
+          <div className="cf-acoes">
+            <button type="button" className="cf-btn cf-btn--claro" onClick={onClose}>Cancelar</button>
+            <button type="submit" className="cf-btn cf-btn--principal" disabled={salvando || !dif}>
+              {salvando ? 'Salvando…' : 'Salvar ajuste'}
             </button>
           </div>
         </form>
