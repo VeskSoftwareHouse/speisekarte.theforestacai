@@ -116,19 +116,61 @@ export function preverCompras(itens: ItemGasto[], hoje: string): { previsoes: Pr
   return { previsoes, semPadrao }
 }
 
-const quando = (p: Previsao) =>
-  p.dias < 0
-    ? `atrasada ${-p.dias} dia${p.dias === -1 ? '' : 's'}`
-    : p.dias === 0
-      ? 'hoje'
-      : p.dias === 1
-        ? 'amanhã'
-        : `em ${p.dias} dias`
-
 const CONFIANCA = { alta: 'Padrão firme', media: 'Padrão razoável', baixa: 'Poucos dados' } as const
+
+const curta = (d: string) => lerData(d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')
+
+type Filtro = 'todos' | 'atrasados' | 'semana'
+
+/** Em qual grupo da lista o item entra, pela urgência. */
+function grupoDe(p: Previsao): 'atrasados' | 'semana' | 'mes' | 'depois' {
+  if (p.dias < 0) return 'atrasados'
+  if (p.dias <= 7) return 'semana'
+  if (p.dias <= 30) return 'mes'
+  return 'depois'
+}
+const GRUPOS = [
+  { id: 'atrasados', titulo: 'Já passou da data', dica: 'Provavelmente está na hora de comprar' },
+  { id: 'semana', titulo: 'Esta semana', dica: 'Próximos 7 dias' },
+  { id: 'mes', titulo: 'Neste mês', dica: 'Entre 8 e 30 dias' },
+  { id: 'depois', titulo: 'Mais adiante', dica: 'Daqui a mais de 30 dias' },
+] as const
+
+function Linha({ p }: { p: Previsao }) {
+  const g = grupoDe(p)
+  // Quanto do intervalo já passou desde a última compra (a barra enche até a data prevista).
+  const passou = Math.min(1, Math.max(0, (p.intervalo - p.dias) / p.intervalo))
+  const numero = p.dias === 0 ? 'Hoje' : Math.abs(p.dias)
+  const legenda = p.dias === 0 ? 'é hoje' : p.dias < 0 ? (p.dias === -1 ? 'dia de atraso' : 'dias de atraso') : p.dias === 1 ? 'dia' : 'dias'
+  return (
+    <div className={`prev__linha prev__linha--${g}`} title={`Gasto médio por compra: ${dinheiro(p.gastoMedio)}`}>
+      <div className="prev__dias">
+        <b>{numero}</b>
+        <small>{legenda}</small>
+      </div>
+      <div className="prev__corpo">
+        <div className="prev__nome">
+          <b>{p.nome}</b>
+          <span className={`prev__conf prev__conf--${p.confianca}`}>{CONFIANCA[p.confianca]}</span>
+        </div>
+        <div className="prev__barra" aria-hidden>
+          <i style={{ width: `${passou * 100}%` }} />
+        </div>
+        <small className="prev__detalhe">
+          Compra a cada ~{p.intervalo} dia{p.intervalo === 1 ? '' : 's'} · {p.compras} compras · última em {formatarData(p.ultima)}
+        </small>
+      </div>
+      <div className="prev__quando">
+        <small>Previsto para</small>
+        <strong>{curta(p.proxima)}</strong>
+      </div>
+    </div>
+  )
+}
 
 export default function PrevisaoCompras({ itens, insumos, hoje = hojeStr() }: { itens: ItemGasto[]; insumos: InsumoResumo[]; hoje?: string }) {
   const [busca, setBusca] = useState('')
+  const [filtro, setFiltro] = useState<Filtro>('todos')
   // Só o que é insumo da loja; cada item vira o nome do insumo cadastrado.
   const dosInsumos = useMemo(() => {
     const out: ItemGasto[] = []
@@ -140,11 +182,6 @@ export default function PrevisaoCompras({ itens, insumos, hoje = hojeStr() }: { 
   }, [itens, insumos])
   const { previsoes, semPadrao } = useMemo(() => preverCompras(dosInsumos, hoje), [dosInsumos, hoje])
 
-  const q = busca.trim().toLowerCase()
-  const ativos = previsoes.filter((p) => !p.parou && (!q || p.nome.toLowerCase().includes(q)))
-  const parados = previsoes.filter((p) => p.parou && (!q || p.nome.toLowerCase().includes(q)))
-  const urgentes = previsoes.filter((p) => !p.parou && p.dias <= 7)
-
   if (previsoes.length === 0 && semPadrao.length === 0) {
     return (
       <p className="rec__vazio">
@@ -155,43 +192,64 @@ export default function PrevisaoCompras({ itens, insumos, hoje = hojeStr() }: { 
     )
   }
 
+  const q = busca.trim().toLowerCase()
+  const vivos = previsoes.filter((p) => !p.parou)
+  const parados = previsoes.filter((p) => p.parou && (!q || p.nome.toLowerCase().includes(q)))
+  const atrasados = vivos.filter((p) => p.dias < 0)
+  const semana = vivos.filter((p) => p.dias >= 0 && p.dias <= 7)
+  const lista = vivos.filter(
+    (p) =>
+      (!q || p.nome.toLowerCase().includes(q)) &&
+      (filtro === 'todos' || (filtro === 'atrasados' ? p.dias < 0 : p.dias <= 7)),
+  )
+
   return (
     <div className="prev">
-      <div className="prev__topo">
-        <div className="prev__resumo">
-          <small>Para comprar nos próximos 7 dias</small>
-          <b>{urgentes.length} {urgentes.length === 1 ? 'item' : 'itens'}</b>
-          <span>
-            {urgentes.length
-              ? urgentes.slice(0, 4).map((p) => p.nome).join(', ') + (urgentes.length > 4 ? ` e mais ${urgentes.length - 4}` : '')
-              : 'Nada previsto para esta semana'}
-          </span>
+      <div className="prev__stats">
+        <button className={`prev__stat prev__stat--atraso${filtro === 'atrasados' ? ' on' : ''}`} onClick={() => setFiltro(filtro === 'atrasados' ? 'todos' : 'atrasados')}>
+          <b>{atrasados.length}</b>
+          <span>Já passaram da data</span>
+        </button>
+        <button className={`prev__stat prev__stat--semana${filtro === 'semana' ? ' on' : ''}`} onClick={() => setFiltro(filtro === 'semana' ? 'todos' : 'semana')}>
+          <b>{atrasados.length + semana.length}</b>
+          <span>Comprar até 7 dias</span>
+        </button>
+        <div className="prev__stat prev__stat--total">
+          <b>{vivos.length}</b>
+          <span>Insumos acompanhados</span>
         </div>
-        <input className="rec__busca" type="search" placeholder="Buscar item" aria-label="Buscar item" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
-      {ativos.length === 0 && <p className="rec__vazio">{q ? 'Nenhum item com esse nome.' : 'Ainda não há itens comprados mais de uma vez em dias diferentes.'}</p>}
-      <div className="prev__lista">
-        {ativos.map((p) => (
-          <div key={p.nome} className={`prev__linha${p.dias < 0 ? ' atrasado' : p.dias <= 3 ? ' logo' : ''}`}>
-            <div className="prev__nome">
-              <b>{p.nome}</b>
-              <small>
-                a cada ~{p.intervalo} dia{p.intervalo === 1 ? '' : 's'} · {p.compras} compras · última em {formatarData(p.ultima)} · ~{dinheiro(p.gastoMedio)} por compra
-              </small>
-            </div>
-            <div className="prev__quando">
-              <strong>{formatarData(p.proxima)}</strong>
-              <span className="prev__selo">{quando(p)}</span>
-            </div>
-            <i className={`prev__conf ${p.confianca}`} title={CONFIANCA[p.confianca]} aria-label={CONFIANCA[p.confianca]} />
-          </div>
-        ))}
+      <div className="prev__filtros">
+        <input className="rec__busca" type="search" placeholder="Buscar insumo" aria-label="Buscar insumo" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        {filtro !== 'todos' && (
+          <button className="prev__limpar" onClick={() => setFiltro('todos')}>Mostrar todos</button>
+        )}
       </div>
+
+      {lista.length === 0 && <p className="rec__vazio">{q || filtro !== 'todos' ? 'Nenhum insumo nesse filtro.' : 'Ainda não há insumos comprados mais de uma vez em dias diferentes.'}</p>}
+      {GRUPOS.map((g) => {
+        const itensGrupo = lista.filter((p) => grupoDe(p) === g.id)
+        if (itensGrupo.length === 0) return null
+        return (
+          <section key={g.id} className={`prev__grupo prev__grupo--${g.id}`}>
+            <header>
+              <h3>{g.titulo}</h3>
+              <span>{itensGrupo.length}</span>
+              <small>{g.dica}</small>
+            </header>
+            <div className="prev__lista">
+              {itensGrupo.map((p) => (
+                <Linha key={p.nome} p={p} />
+              ))}
+            </div>
+          </section>
+        )
+      })}
 
       {parados.length > 0 && (
         <details className="prev__mais">
-          <summary>Passou muito da data: parou de comprar? ({parados.length})</summary>
+          <summary>Passou muito da data, será que parou de comprar? <span>{parados.length}</span></summary>
           <div className="prev__chips">
             {parados.map((p) => (
               <span key={p.nome} title={`Última compra em ${formatarData(p.ultima)}`}>
@@ -203,18 +261,18 @@ export default function PrevisaoCompras({ itens, insumos, hoje = hojeStr() }: { 
       )}
       {semPadrao.length > 0 && !q && (
         <details className="prev__mais">
-          <summary>Comprados uma vez só, ainda sem padrão ({semPadrao.length})</summary>
+          <summary>Comprados uma vez só, ainda sem padrão <span>{semPadrao.length}</span></summary>
           <div className="prev__chips">
-            {semPadrao.map((s) => (
-              <span key={s.nome} title={`Comprado em ${formatarData(s.ultima)}`}>
-                {s.nome}
+            {semPadrao.map((x) => (
+              <span key={x.nome} title={`Comprado em ${formatarData(x.ultima)}`}>
+                {x.nome}
               </span>
             ))}
           </div>
         </details>
       )}
       <p className="rec__gasto-nota">
-        A previsão vale só para os insumos cadastrados no estoque e usa a data dos recibos e o intervalo típico entre as últimas compras de cada item. Quanto mais recibos, mais certa ela fica. O ponto à direita mostra a confiança: verde firme, amarelo razoável, cinza poucos dados.
+        Vale só para os insumos cadastrados no estoque. A data prevista é a última compra somada ao intervalo típico entre as compras anteriores; quanto mais recibos, mais certa ela fica. A barra de cada insumo mostra quanto desse intervalo já passou.
       </p>
     </div>
   )
